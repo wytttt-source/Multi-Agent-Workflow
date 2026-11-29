@@ -3,7 +3,7 @@
 
 覆盖七组：
     RepairPolicyTest       —— 策略只改"走哪条路"，不改判定（R1~R4）
-    RepairRuleTest         —— 规则编号只做命名，不改变任何路径选择（N1~N13；v2.6 增 R6、R4>R6、conflict 注入入口）
+    RepairRuleTest         —— 规则编号只做命名，不改变任何路径选择（N1~N14；v2.6 增 R6、R4>R6、conflict 注入入口）
     InjectFaultTest        —— 首轮受控缺陷只作用于第一轮，且形态可被门控识别（F1~F9）
     RepairTraceTest        —— 按轮轨迹与修复结果四态（T1~T2）
     AnswerCompletenessTest —— 补检索重写后的完整性复核（K1~K3）
@@ -216,6 +216,21 @@ class RepairRuleTest(unittest.TestCase):
             decision = self._decide("内容不合格", "回答过短", run_stats=dict(self.MARKS))
         self.assertEqual((decision["repair_path"], decision["_rule"]),
                          ("rewrite", "R2_answer_gap"))
+
+    def test_n14_injected_conflict_blocks_pass_verdict(self):
+        # 裁判给「通过」也不放行：答案自报两源矛盾时，确定性门控必须先否决，R6 才有机会执行
+        # （X1·H 实测：342 字 / 4 引用的矛盾答案被裁判一次判过，R6 完全轮不到）
+        cited = LONG + "\n\n【来源】细胞结构 | https://a.com/1"
+        gate = content_gate(cited, SOURCES, EVIDENCE)
+        state = _state(result=cited, run_stats=dict(self.MARKS))
+        etype, reason, hit = nodes._apply_pass_gate(state, "通过", "回答完整", gate)
+        self.assertEqual((etype, hit), ("内容不合格", "证据冲突"))
+        decision = nodes._decide_next(state, etype, reason)
+        self.assertEqual((decision["repair_path"], decision["_rule"]),
+                         ("free", "R6_conflict"))
+        # 没有注入标记（A~D 组的真实记录）时，同一份答案照旧判通过 —— 既有结果一格不动
+        self.assertEqual(
+            nodes._apply_pass_gate(_state(result=cited), "通过", "回答完整", gate)[0], "通过")
 
     def test_n13_fixed_arm_keeps_rule_but_changes_path(self):
         # F 臂不许自由反思：规则仍记 R6_conflict（"该换检索式"），实际只能落到 local。

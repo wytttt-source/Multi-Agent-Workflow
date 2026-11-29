@@ -595,6 +595,17 @@ def _apply_pass_gate(state: State, error_type: str, reason: str, gate: dict):
         print("  -> [门控] DISABLE_CONTENT_GATE=True（E2 纯 LLM 反思），跳过确定性否决")
         return error_type, reason, ""
 
+    # v2.6 / X 组：答案自己写着"两份资料结论相反、无法判断哪一个成立"，不得判「通过」。
+    # 为什么放在链首：这不是"内容缺失"，而是"证据本身不可信"——确定性可判，且修法不同：
+    # 同一批互相打架的资料再写一遍（R2）只会把矛盾原样留下，必须换检索式（R6）。
+    # 为什么放在这里而不是判定之后：裁判 LLM 会直接给这种答案判「通过」（X1 实测 342 字/4 引用
+    # 一次过），R6 根本轮不到执行。标记只在 INJECT_FAULT=conflict 的记录里出现，
+    # A~D 组与历史记录一格不动。
+    if _conflict_injected(state):
+        return ("内容不合格",
+                "答案自报两份资料结论相反（相互矛盾），需换检索式找第三方佐证",
+                "证据冲突")
+
     result_len = len((state.get("result") or "").strip())
     if not gate["evidence_nonempty"]:
         return ("降级通过", "回答可读但无外部证据支撑，降级记录（不计入合格样本）",

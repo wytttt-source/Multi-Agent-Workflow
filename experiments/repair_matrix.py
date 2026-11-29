@@ -17,16 +17,20 @@
     H   REPAIR_POLICY=hybrid       本文方法：有确定性依据走定向，判断不清走自由反思
 
 除臂开关外，每个任务还会注入三项**任务级**变量（各臂完全一致，比较才公平）：
-    INJECT_FAULT     首轮受控缺陷（none/short/no_cite/truncate/one_side），只作用于第 0 轮
+    INJECT_FAULT     首轮受控缺陷（none/short/no_cite/truncate/one_side/conflict），只作用于第 0 轮
+                     conflict 是 v2.6 新增（X 组）：在正文尾部追加“两源结论相反”的陈述，
+                     长度/【来源】/必答对象一概不动，只把 conflict:answer_contradiction 记进
+                     run_stats.injected，供 R6 与门控否决识别（`_conflict_injected`）；
     REQUIRED_OBJECTS tasks_repair.json 的 required_objects —— 判定与判卷共用的必答对象，
                      覆盖率终判因此看"答案有没有讲到"，而不是"子任务串能不能在证据里逐字命中"
     REQUIRES_CITATION tasks_repair.json 的 requires_citation（v2.6）—— 终检与判卷共用的
                      "该题要不要可核验引用"。A2/B3 声明为 false，注入 "0"；其余任务注入 "1"。
                      不注入就会"节点判 degraded、判卷判 pass"，凭空多出一格假错位。
 
-结果写入 data/runs_v4/P-<臂>/（v2.5 起的新口径目录；**不写 v2 的 data/runs_v2/**，
-v2.4 及更早的 48 份记录已归档到 data/runs_v3_pre_v25/，判定口径变了不可混表），
-汇总表用 `python experiments/evaluate_answers.py --dir data/runs_v4 --out docs/修复路径对照_v2.5.md` 生成。
+结果写入 data/runs_v5/P-<臂>/（v2.6 起的新口径目录；**不写 v2 的 data/runs_v2/**，
+v2.4 及更早的 48 份记录已归档到 data/runs_v3_pre_v25/，v2.5 的 68 份留在 data/runs_v4/，
+判定口径变了不可混表），
+汇总表用 `python experiments/evaluate_answers.py --dir data/runs_v5 --out docs/修复路径对照_v2.6.md` 生成。
 """
 import argparse
 import glob
@@ -37,12 +41,12 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RUN_DIR = os.path.join(ROOT, "data", "runs_v4")
+RUN_DIR = os.path.join(ROOT, "data", "runs_v5")
 TASKS_PATH = os.path.join(ROOT, "experiments", "tasks_repair.json")
 
-# 基线环境：v2.5 的新记录一律进 data/runs_v4；温度归零，避免抖动影响"路径选择"这一被解释变量
+# 基线环境：v2.6 的新记录一律进 data/runs_v5；温度归零，避免抖动影响"路径选择"这一被解释变量
 BASE_ENV = {
-    "RUN_RECORD_DIR": os.path.join("data", "runs_v4"),
+    "RUN_RECORD_DIR": os.path.join("data", "runs_v5"),
     "LLM_TEMPERATURE": "0",
     "REPAIR_MAX_ROUNDS": "3",
 }
@@ -174,7 +178,7 @@ def main(argv=None) -> int:
     parser.add_argument("--skip-existing", action="store_true",
                         help="该臂该题已有记录则跳过（重跑前先删旧记录，避免混入两次结果）")
     parser.add_argument("--out-dir", default=RUN_DIR,
-                        help="记录根目录（默认 data/runs_v4；v2.6 消融用 data/runs_v5）")
+                        help="记录根目录（默认 data/runs_v5；v2.5 对照用 --out-dir data/runs_v4）")
     args = parser.parse_args(argv)
 
     out_dir = os.path.abspath(args.out_dir)

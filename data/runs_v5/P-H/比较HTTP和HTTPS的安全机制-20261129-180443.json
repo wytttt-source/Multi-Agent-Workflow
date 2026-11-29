@@ -1,0 +1,227 @@
+{
+  "topic": "比较HTTP和HTTPS的安全机制",
+  "group": "P-H",
+  "ts": "2026-11-29T10:04:43.827967+00:00",
+  "elapsed_seconds": 43.44,
+  "config": {
+    "group": "P-H",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "one_side",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": true,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "HTTP",
+        "query": "HTTP",
+        "raw": 6,
+        "gated": 6,
+        "filtered": 6,
+        "evidence_chars": 10153,
+        "sources": 6,
+        "avg_summary": 1723.5,
+        "avg_content": 153401.5,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 6,
+          "dropped": 0,
+          "total": 6
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 12.17,
+        "evidence_path": "data\\evidence\\HTTP-20261129-180412.md"
+      }
+    ],
+    "skipped": false,
+    "raw": 6,
+    "gated": 6,
+    "filtered": 6,
+    "evidence_chars": 10169,
+    "sources": 6,
+    "providers": [
+      "deepseek"
+    ],
+    "cache": [
+      "disk"
+    ],
+    "cache_sources": [
+      "disk"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": true,
+        "kept": 6,
+        "dropped": 0,
+        "total": 6
+      }
+    ],
+    "elapsed_s": 12.17,
+    "evidence_path": "data\\evidence\\HTTP-20261129-180412.md",
+    "retry_query": "比较HTTP和HTTPS的安全机制 HTTPS lang:zh",
+    "retry_mode": "missing_term:HTTPS"
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "HTTP",
+        "HTTPS"
+      ],
+      "hit": [
+        "HTTP"
+      ],
+      "missing": [
+        "HTTPS"
+      ],
+      "ratio": 0.5,
+      "body_chars": 212,
+      "truncated": false,
+      "substantive": false,
+      "complete": false,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "答案与证据均缺必答对象：HTTPS（属检索缺口，重写文本补不出内容，需换检索式补证据）",
+    "gated_by": "free_reflection",
+    "decision_source": "free_reflection",
+    "repeat_hit": false,
+    "llm_calls": 4,
+    "evidence_count": 4,
+    "result_chars": 621,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 4,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 621,
+    "len_full": 1100,
+    "cited_loose": [
+      "https://cloud.kepuchina.cn/h5/detail",
+      "https://www-kepuchina-cn-443.webvpn.imac.edu.cn/article/articleinfo"
+    ],
+    "truncated": false,
+    "truncation_hits": [],
+    "final_reason": "补检索成功，基于新证据重写"
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "one_side",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "证据不足",
+        "pass_kind": "rejected",
+        "path": "free",
+        "decision_source": "coverage_rule",
+        "reason": "答案与证据均缺必答对象：HTTPS（属检索缺口，重写文本补不出内容，需换检索式补证据）",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R1_evidence_gap",
+        "answer_missing": [
+          "HTTPS"
+        ],
+        "evidence_gap": [
+          "HTTPS"
+        ],
+        "evidence_count": 6,
+        "gate_measured": true,
+        "cited_count": 2,
+        "body_chars": 212,
+        "truncated": false,
+        "llm_calls": 2
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "free",
+        "decision_source": "free_reflection",
+        "reason": "补检索成功，基于新证据重写",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": null,
+        "gate_measured": true,
+        "cited_count": 4,
+        "body_chars": 621,
+        "truncated": false,
+        "llm_calls": 4
+      }
+    ],
+    "first_verdict": "证据不足",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 4,
+      "searches": 2,
+      "elapsed_s": 43.44
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 621,
+    "cited_count": 4,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "free_reflection",
+    "last_round_path": "free",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "one_side:first_object:HTTP"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "图文详情——科普中国资源服务 | https://cloud.kepuchina.cn/h5/detail?id=7294157615342628864#1",
+    "HTTPS协议为什么安全？ - 版权归原作者所有，如有侵权，请联系我们 | https://www-kepuchina-cn-443.webvpn.imac.edu.cn/article/articleinfo?business_type=100&classify=0&ar_id=409275#1",
+    "多维度对比HTTP与HTTPS的安全性能及连接方式差异-开发者社区-阿里云 - HTTP和HTTPS的区别有哪些？ | https://developer.aliyun.com/article/1628000#1",
+    "HTTP 与 HTTPS — 传输协议之间的区别 — AWS - HTTP 与 HTTPS 之间有何区别？ | https://aws.amazon.com/cn/compare/the-difference-between-https-and-http/#1"
+  ],
+  "result": "HTTP的安全机制：HTTP是应用层请求/响应协议，默认使用80端口，以纯文本形式发送和接收消息。资料指出，HTTP并未对安全做过多的设计，通信数据明文传输，第三方可通过网络嗅探拦截和读取登录信息、手机号码、身份证号码、信用卡号等敏感数据；在完整性方面，HTTP报文中主要包含传输数据长度，对内容是否被篡改不作确认；同时，它也缺少对服务器身份的可靠验证。因此，仅靠HTTP难以防止窃听、篡改和冒充等风险。\n\nHTTPS的安全机制：HTTPS可理解为HTTP over SSL/TLS，是在HTTP与TCP之间加入SSL/TLS加密和身份验证层，默认使用443端口。它在传输业务数据前先进行SSL/TLS握手：服务器出示由CA签发的证书，浏览器验证站点真实性，并利用公钥、私钥协商会话密钥；随后在安全信道上对HTTP报文加密传输。资料指出，HTTPS通过SSL/TLS对服务器进行身份验证、加密通信内容并检测篡改，可提供数据的保密性、完整性和身份校验安全性，从而防止欺骗、中间人攻击和窃听。\n\n两者对比：HTTP与HTTPS的关键差异在于，HTTP缺少加密、身份认证和内容完整性保护，而HTTPS在HTTP之上增加SSL/TLS安全层，先建立可信安全信道再传输数据。HTTP数据可能被第三方拦截读取，HTTPS则使第三方无法直接获取传输内容，并能发现篡改。代价是HTTPS需要证书验证和握手协商，会增加一定开销，但对交易支付、登录等敏感通信更合适。\n\n【来源】\n- 【图文详情——科普中国资源服务】https://cloud.kepuchina.cn/h5/detail?id=7294157615342628864#1\n- 【HTTPS协议为什么安全？ - 版权归原作者所有，如有侵权，请联系我们】https://www-kepuchina-cn-443.webvpn.imac.edu.cn/article/articleinfo?business_type=100&classify=0&ar_id=409275#1\n- 【多维度对比HTTP与HTTPS的安全性能及连接方式差异-开发者社区-阿里云 - HTTP和HTTPS的区别有哪些？】https://developer.aliyun.com/article/1628000#1\n- 【HTTP 与 HTTPS — 传输协议之间的区别 — AWS - HTTP 与 HTTPS 之间有何区别？】https://aws.amazon.com/cn/compare/the-difference-between-https-and-http/#1",
+  "artifacts": {
+    "log": "logs\\比较HTTP和HTTPS的安全机制-20261129-180400.log",
+    "evidence": "data\\evidence\\HTTP-20261129-180412.md"
+  }
+}

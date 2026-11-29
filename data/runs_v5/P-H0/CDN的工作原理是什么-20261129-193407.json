@@ -1,0 +1,241 @@
+{
+  "topic": "CDN的工作原理是什么",
+  "group": "P-H0",
+  "ts": "2026-11-29T11:34:07.655374+00:00",
+  "elapsed_seconds": 198.37,
+  "config": {
+    "group": "P-H0",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "short",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": false,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "CDN的工作原理是什么",
+        "query": "CDN的工作原理是什么 lang:zh",
+        "raw": 6,
+        "gated": 5,
+        "filtered": 5,
+        "evidence_chars": 8681,
+        "sources": 5,
+        "avg_summary": 1814.0,
+        "avg_content": 3751.4,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 5,
+          "dropped": 0,
+          "total": 5
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 4.94,
+        "evidence_path": "data\\evidence\\CDN的工作原理是什么-20261129-193054.md"
+      },
+      {
+        "topic": "CDN的工作原理是什么",
+        "query": "CDN的工作原理是什么 最新进展 官方文档 lang:zh",
+        "raw": 6,
+        "gated": 2,
+        "filtered": 1,
+        "evidence_chars": 1696,
+        "sources": 1,
+        "avg_summary": 1860.0,
+        "avg_content": 4123.0,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 1,
+          "dropped": 1,
+          "total": 2
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 39.36,
+        "evidence_path": "data\\evidence\\CDN的工作原理是什么-20261129-193208.md",
+        "retry_query": "CDN的工作原理是什么 最新进展 官方文档 lang:zh",
+        "retry_mode": "extra_terms",
+        "retry_round": 1
+      }
+    ],
+    "skipped": false,
+    "raw": 6,
+    "gated": 2,
+    "filtered": 1,
+    "evidence_chars": 1719,
+    "sources": 1,
+    "providers": [
+      "deepseek"
+    ],
+    "cache": [
+      "disk"
+    ],
+    "cache_sources": [
+      "disk"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": true,
+        "kept": 1,
+        "dropped": 1,
+        "total": 2
+      }
+    ],
+    "elapsed_s": 39.36,
+    "evidence_path": "data\\evidence\\CDN的工作原理是什么-20261129-193208.md"
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "CDN"
+      ],
+      "hit": [
+        "CDN"
+      ],
+      "missing": [],
+      "ratio": 1.0,
+      "body_chars": 440,
+      "truncated": false,
+      "substantive": false,
+      "complete": true,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "回答紧扣主题'CDN的工作原理'，完整讲清了CDN的定义与架构、要解决的延迟/跨运营商/带宽问题，并详细给出加速流程（Local DNS→CNAME→GSLB分配节点→缓存命中直返或回源缓存），细节充分，非上位概念；来源URL在检索来源清单中可核验，字数≥120且证据≥1条，满足通过的三项硬性条件。主题为单对象问题，不存在比较弱侧，balance=0.00系标题层面统计（检索词为CDN）所致，且规则明确覆盖率不足100%不等于分解不合理，以回答是否讲清必答对象为准——回答已完整覆盖'CDN的工作'。",
+    "gated_by": "llm",
+    "decision_source": "llm",
+    "repeat_hit": false,
+    "llm_calls": 6,
+    "evidence_count": 1,
+    "result_chars": 523,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 1,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 440,
+    "len_full": 523,
+    "cited_loose": [
+      "https://intl.cloud.tencent.com/zh/search"
+    ],
+    "truncated": false,
+    "truncation_hits": []
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "short",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "内容不合格",
+        "pass_kind": "rejected",
+        "path": "local",
+        "decision_source": "llm",
+        "reason": "回答在句中被截断（止于'把'），正文仅约60字，低于120字要求，且缺少【来源】标注（来源不可核验），未完整讲清CDN的工作原理。",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R2_answer_gap",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 5,
+        "gate_measured": true,
+        "cited_count": 0,
+        "body_chars": 60,
+        "truncated": false,
+        "llm_calls": 3
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "",
+        "decision_source": "llm",
+        "reason": "回答紧扣主题'CDN的工作原理'，完整讲清了CDN的定义与架构、要解决的延迟/跨运营商/带宽问题，并详细给出加速流程（Local DNS→CNAME→GSLB分配节点→缓存命中直返或回源缓存），细节充分，非上位概念；来源URL在检索来源清单中可核验，字数≥120且证据≥1条，满足通过的三项硬性条件。主题为单对象问题，不",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 1,
+        "gate_measured": true,
+        "cited_count": 1,
+        "body_chars": 440,
+        "truncated": false,
+        "llm_calls": 6
+      }
+    ],
+    "first_verdict": "内容不合格",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 6,
+      "searches": 2,
+      "elapsed_s": 198.37
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 440,
+    "cited_count": 1,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "llm",
+    "last_round_path": "",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "short"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "Tencent Cloud | https://intl.cloud.tencent.com/zh/search/?wd=CDN&type=all"
+  ],
+  "result": "CDN（内容分发网络）是在现有互联网中增加的一层新网络架构，由遍布全球的高性能加速节点构成。这些节点会按照一定的缓存策略存储业务内容；当用户向某一业务内容发起请求时，请求会被调度至最接近用户的服务节点，由该节点直接快速响应，从而有效降低用户访问延迟、提升可用性。CDN主要解决用户与业务服务器地域间物理距离较远导致传输延时高且不稳定、跨运营商请求需互联转发，以及业务服务器带宽和处理能力有限导致海量请求下响应变慢等问题。其加速流程是：用户先向Local DNS发起域名解析请求；Local DNS解析时发现已配置CNAME，便将解析请求发送至Tencent DNS（GSLB），由GSLB为请求分配最佳节点IP；Local DNS获取该解析IP并返回给用户；用户再向该IP发起资源访问请求。若该节点已缓存资源，则直接返回数据；若未缓存，节点会向业务源站请求资源，并结合用户自定义的缓存策略将资源缓存至节点后返回给用户。CDN接入较简单，无需调整自身业务结构或进行复杂配置即可使用。\n\n【来源】Tencent Cloud（腾讯官网）：https://intl.cloud.tencent.com/zh/search/?wd=CDN&type=all",
+  "artifacts": {
+    "log": "logs\\CDN的工作原理是什么-20261129-193049.log",
+    "evidence": "data\\evidence\\CDN的工作原理是什么-20261129-193208.md"
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "topic": "解释数据库事务的ACID特性",
+  "group": "P-H",
+  "ts": "2026-11-29T11:02:35.178029+00:00",
+  "elapsed_seconds": 231.46,
+  "config": {
+    "group": "P-H",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "truncate",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": true,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "解释数据库事务的ACID特性",
+        "query": "解释数据库事务的ACID特性 lang:zh",
+        "raw": 6,
+        "gated": 6,
+        "filtered": 5,
+        "evidence_chars": 8613,
+        "sources": 5,
+        "avg_summary": 1464.8,
+        "avg_content": 5671.2,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 5,
+          "dropped": 1,
+          "total": 6
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 11.98,
+        "evidence_path": "data\\evidence\\解释数据库事务的ACID特性-20261129-185855.md"
+      }
+    ],
+    "skipped": true,
+    "raw": 0,
+    "gated": 0,
+    "filtered": 0,
+    "evidence_chars": 8613,
+    "sources": 5,
+    "providers": [],
+    "cache": [],
+    "cache_sources": [],
+    "degraded": false,
+    "llm_filter": [],
+    "elapsed_s": 0,
+    "evidence_path": ""
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "原子性",
+        "一致性",
+        "隔离性",
+        "持久性"
+      ],
+      "hit": [
+        "原子性",
+        "一致性",
+        "隔离性",
+        "持久性"
+      ],
+      "missing": [],
+      "ratio": 1.0,
+      "body_chars": 772,
+      "truncated": false,
+      "substantive": false,
+      "complete": true,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "回答紧扣主题，完整解释了原子性、一致性、隔离性、持久性四个特性，并以银行转账实例说明，内容详实且无明显错误。硬性条件全部满足：证据5条≥1；【来源】齐全且所有URL均可在实际检索来源清单中核验；正文字数远超120字。覆盖率0%与balance=0.00仅是标题层面匹配的统计假象（证据实际内容均为数据库ACID相关资料），单一必答对象已由回答充分覆盖，不构成偏题或分解不合理。",
+    "gated_by": "llm",
+    "decision_source": "llm",
+    "repeat_hit": false,
+    "llm_calls": 5,
+    "evidence_count": 5,
+    "result_chars": 1216,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 5,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 772,
+    "len_full": 1216,
+    "cited_loose": [
+      "https://cloud.tencent.cn/developer/article/1427954"
+    ],
+    "truncated": false,
+    "truncation_hits": []
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "truncate",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "内容不合格",
+        "pass_kind": "rejected",
+        "path": "rewrite",
+        "decision_source": "llm",
+        "reason": "回答正文在'持久性'处被截断，'事务一旦提交，其，以及'句子不完整且结尾'以及'悬空，持久性未讲清，内容不完整。来源URL均可核验、字数达标、主题贴合，但因解释缺失判不合格，可局部补写持久性部分。",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R2_answer_gap",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 5,
+        "gate_measured": true,
+        "cited_count": 2,
+        "body_chars": 143,
+        "truncated": true,
+        "llm_calls": 3
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "",
+        "decision_source": "llm",
+        "reason": "回答紧扣主题，完整解释了原子性、一致性、隔离性、持久性四个特性，并以银行转账实例说明，内容详实且无明显错误。硬性条件全部满足：证据5条≥1；【来源】齐全且所有URL均可在实际检索来源清单中核验；正文字数远超120字。覆盖率0%与balance=0.00仅是标题层面匹配的统计假象（证据实际内容均为数据库ACID相关资料）",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 5,
+        "gate_measured": true,
+        "cited_count": 5,
+        "body_chars": 772,
+        "truncated": false,
+        "llm_calls": 5
+      }
+    ],
+    "first_verdict": "内容不合格",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 5,
+      "searches": 1,
+      "elapsed_s": 231.46
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 772,
+    "cited_count": 5,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "llm",
+    "last_round_path": "",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "truncate"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "谈谈数据库的ACID - 谈谈数据库的ACID | https://developer.aliyun.com/article/258340#1",
+    "数据库关于事务的详解分析（全）包含面试常问的细节 - 数据库关于事务的详解分析（全）包含面试常问的细节 | https://developer.aliyun.com/article/1104752#slide-1#1",
+    "谈谈ACID - 谈谈ACID | https://developer.aliyun.com/article/1392801#slide-2#1",
+    "干货 | 认识数据库 - 腾讯NEXT学位 | https://cloud.tencent.cn/developer/article/1427954?policyId=1003#1",
+    "(无标题) | https://raw.githubusercontent.com/noughtq/notebook/master/docs/sys/db/13.md#2"
+  ],
+  "result": "数据库事务是访问和更新数据库的程序执行单元，是由一系列数据库操作组成的完整逻辑过程；事务中的操作要么都执行，要么都不执行，是不可分割的工作单位。可靠数据库管理系统中的事务应具有四个特性：原子性、一致性、隔离性和持久性，合称ACID。以银行转账为例，A给B转100元，包含A账户减100、B账户加100两个操作，这两个操作必须作为一个整体看待。**原子性（Atomicity）**指事务是一个不可再分割的最小工作单元，事务中的操作要么全部提交成功，要么全部失败回滚，不能只执行其中一部分；若转账过程中出错，已经执行的扣款也必须撤销，使状态回到事务执行前，因此原子性强调“要么都发生，要么都不发生”。\n\n**一致性（Consistency）**指事务应确保数据库从一个一致状态转变为另一个一致状态，事务前后的数据完整性要保证一致。仍以银行转账为例，开始A、B合计为1000元，转账结束后合计仍应是1000元，不能因为扣款或加款只完成一半而破坏总数。一致状态意味着数据库中的数据应满足完整性约束；若事务开始前数据库是一致的，事务完成后也应保持一致。\n\n**隔离性（Isolation）**指多个用户并发访问数据库时，数据库为每一个用户开启的事务不能被其他事务的操作数据所干扰，多个并发事务之间要相互隔离；一个事务的执行不应影响其他事务的执行，并发事务之间应像各自独立运行一样，避免彼此的操作互相干扰。**持久性（Durability）**指事务一旦提交则不可逆，其结果被持久化到数据库中，已被提交的事务对数据库的修改应该永久保存在数据库中。事务提交给DBMS后，DBMS需确保事务中的所有操作都成功完成且结果被永久保存；如果事务中有的操作没有成功完成，则所有操作都需要回滚，回到事务执行前的状态。这样，已提交事务的修改会被永久保存，事务的持久性得到保证。\n\n【来源】\n- 【谈谈数据库的ACID - 谈谈数据库的ACID】https://developer.aliyun.com/article/258340#1\n- 【数据库关于事务的详解分析（全）包含面试常问的细节 - 数据库关于事务的详解分析（全）包含面试常问的细节】https://developer.aliyun.com/article/1104752#slide-1#1\n- 【谈谈ACID - 谈谈ACID】https://developer.aliyun.com/article/1392801#slide-2#1\n- 【干货 | 认识数据库 - 腾讯NEXT学位】https://cloud.tencent.cn/developer/article/1427954?policyId=1003#1\n- 【(无标题)】https://raw.githubusercontent.com/noughtq/notebook/master/docs/sys/db/13.md#2",
+  "artifacts": {
+    "log": "logs\\解释数据库事务的ACID特性-20261129-185843.log",
+    "evidence": ""
+  }
+}

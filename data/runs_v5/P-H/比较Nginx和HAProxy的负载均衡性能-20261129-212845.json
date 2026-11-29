@@ -1,0 +1,274 @@
+{
+  "topic": "比较Nginx和HAProxy的负载均衡性能",
+  "group": "P-H",
+  "ts": "2026-11-29T13:28:45.517479+00:00",
+  "elapsed_seconds": 347.85,
+  "config": {
+    "group": "P-H",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "conflict",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": true,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "Nginx和HAProxy的负载均衡性能",
+        "query": "Nginx和HAProxy的负载均衡性能 lang:zh",
+        "raw": 6,
+        "gated": 6,
+        "filtered": 6,
+        "evidence_chars": 10386,
+        "sources": 6,
+        "avg_summary": 1500.2,
+        "avg_content": 4406.3,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 6,
+          "dropped": 0,
+          "total": 6
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 13.47,
+        "evidence_path": "data\\evidence\\Nginx和HAProxy的负载均衡性能-20261129-212311.md"
+      },
+      {
+        "topic": "Nginx负载均衡性能",
+        "query": "Nginx负载均衡性能 最新进展 官方文档 lang:zh",
+        "raw": 6,
+        "gated": 1,
+        "filtered": 1,
+        "evidence_chars": 1747,
+        "sources": 1,
+        "avg_summary": 1860.0,
+        "avg_content": 4780.0,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 1,
+          "dropped": 0,
+          "total": 1
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 15.21,
+        "evidence_path": "data\\evidence\\Nginx负载均衡性能-20261129-212522.md",
+        "retry_query": "Nginx负载均衡性能 最新进展 官方文档 lang:zh",
+        "retry_mode": "extra_terms",
+        "retry_round": 1
+      },
+      {
+        "topic": "HAProxy负载均衡性能",
+        "query": "HAProxy负载均衡性能 最新进展 官方文档 lang:zh",
+        "raw": 6,
+        "gated": 0,
+        "filtered": 0,
+        "evidence_chars": 0,
+        "sources": 0,
+        "avg_summary": 0.0,
+        "avg_content": 0.0,
+        "providers": [],
+        "llm_filter": {
+          "applied": false,
+          "reason": "disabled"
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 0.02,
+        "evidence_path": "",
+        "retry_query": "HAProxy负载均衡性能 最新进展 官方文档 lang:zh",
+        "retry_mode": "extra_terms",
+        "retry_round": 1
+      }
+    ],
+    "skipped": false,
+    "raw": 12,
+    "gated": 1,
+    "filtered": 1,
+    "evidence_chars": 1770,
+    "sources": 1,
+    "providers": [
+      "deepseek"
+    ],
+    "cache": [
+      "disk",
+      "disk"
+    ],
+    "cache_sources": [
+      "disk",
+      "disk"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": true,
+        "kept": 1,
+        "dropped": 0,
+        "total": 1
+      },
+      {
+        "applied": false,
+        "reason": "disabled"
+      }
+    ],
+    "elapsed_s": 15.23,
+    "evidence_path": "data\\evidence\\Nginx负载均衡性能-20261129-212522.md"
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "Nginx",
+        "HAProxy"
+      ],
+      "hit": [
+        "Nginx",
+        "HAProxy"
+      ],
+      "missing": [],
+      "ratio": 1.0,
+      "body_chars": 426,
+      "truncated": false,
+      "substantive": true,
+      "complete": true,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "规则兜底：反思节点LLM不可用: LLM 服务持续不可用: Request timed out.",
+    "gated_by": "rule_fallback",
+    "decision_source": "rule_fallback",
+    "repeat_hit": false,
+    "llm_calls": 7,
+    "evidence_count": 1,
+    "result_chars": 532,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 1,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 426,
+    "len_full": 532,
+    "cited_loose": [],
+    "truncated": false,
+    "truncation_hits": []
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "conflict",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "分解不合理",
+        "pass_kind": "rejected",
+        "path": "global",
+        "decision_source": "llm",
+        "reason": "证据偏侧严重：6条证据标题全部只涉及Nginx，'HAProxy的负载均衡'覆盖数为0，balance=0.00（<0.5），覆盖率仅50%。虽然回答正文对两个对象均有展开且【来源】URL均可核验，但证据侧完全缺失HAProxy负载均衡的资料，属于证据只覆盖单一比较对象的复合主题，需拆解任务并对HAProxy单独补检索",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R3_structure",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 6,
+        "gate_measured": true,
+        "cited_count": 3,
+        "body_chars": 292,
+        "truncated": false,
+        "llm_calls": 3
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "",
+        "decision_source": "rule_fallback",
+        "reason": "规则兜底：反思节点LLM不可用: LLM 服务持续不可用: Request timed out.",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 1,
+        "gate_measured": true,
+        "cited_count": 1,
+        "body_chars": 426,
+        "truncated": false,
+        "llm_calls": 7
+      }
+    ],
+    "first_verdict": "分解不合理",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 7,
+      "searches": 3,
+      "elapsed_s": 347.85
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 426,
+    "cited_count": 1,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "rule_fallback",
+    "last_round_path": "",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "conflict:answer_contradiction"
+  ],
+  "replan_count": 1,
+  "subtasks": [
+    "Nginx负载均衡性能",
+    "HAProxy负载均衡性能"
+  ],
+  "used_fallback": false,
+  "sources": [
+    "nginx 1.29.6 发布：主线版本重大更新，新增上游“粘性会话”支持，性能与稳定性全面提升 | https://developer.cloud.tencent.cn/article/2648605"
+  ],
+  "result": "摘要：比较Nginx与HAProxy的负载均衡性能，不能只看功能清单，而应把版本、拓扑、并发模型、TLS/HTTP2场景、会话保持和故障切换纳入同口径测试。就本次可核验资料，Nginx侧最新主线版1.29.6于2026年3月11日发布，正式引入上游“粘性会话”，并对HTTP/2、QUIC、SCGI、IMAP、MP4、Resolver等模块进行修复与提升，官方定位为性能与稳定性全面提升，这为观察Nginx在会话保持和代理稳定性方面的表现提供了新依据。HAProxy作为另一比较对象，其负载均衡性能应通过相同请求模型、相同后端和相同健康检查策略下的压测来判断，重点比较吞吐量、P95/P99延迟、并发连接、会话粘性命中及故障切换表现；只有把HAProxy与Nginx放在可复现的基准中对照，才能形成可靠结论。否则，不能把Nginx 1.29.6的功能增强直接等同于相对HAProxy的性能优势。二者比较应以同场景实测数据为准，而非仅凭版本更新推断高下。  \n【来源】nginx 1.29.6 发布：主线版本重大更新，新增上游“粘性会话”支持，性能与稳定性全面提升，https://developer.cloud.tencent.cn/article/2648605",
+  "artifacts": {
+    "log": "logs\\比较Nginx和HAProxy的负载均衡性能-20261129-212257.log",
+    "evidence": "data\\evidence\\Nginx负载均衡性能-20261129-212522.md"
+  }
+}

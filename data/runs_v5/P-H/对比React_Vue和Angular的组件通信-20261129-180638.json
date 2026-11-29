@@ -1,0 +1,230 @@
+{
+  "topic": "对比React、Vue和Angular的组件通信方式",
+  "group": "P-H",
+  "ts": "2026-11-29T10:06:38.239772+00:00",
+  "elapsed_seconds": 50.31,
+  "config": {
+    "group": "P-H",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "one_side",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": true,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "React",
+        "query": "React",
+        "raw": 6,
+        "gated": 6,
+        "filtered": 5,
+        "evidence_chars": 8303,
+        "sources": 5,
+        "avg_summary": 2204.4,
+        "avg_content": 2316.6,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 5,
+          "dropped": 1,
+          "total": 6
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 7.58,
+        "evidence_path": "data\\evidence\\React-20261129-180555.md"
+      }
+    ],
+    "skipped": false,
+    "raw": 6,
+    "gated": 6,
+    "filtered": 5,
+    "evidence_chars": 8320,
+    "sources": 5,
+    "providers": [
+      "deepseek"
+    ],
+    "cache": [
+      "disk"
+    ],
+    "cache_sources": [
+      "disk"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": true,
+        "kept": 5,
+        "dropped": 1,
+        "total": 6
+      }
+    ],
+    "elapsed_s": 7.58,
+    "evidence_path": "data\\evidence\\React-20261129-180555.md",
+    "retry_query": "对比React、Vue和Angular的组件通信方式 Vue lang:zh",
+    "retry_mode": "missing_term:Vue"
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "React",
+        "Vue",
+        "Angular"
+      ],
+      "hit": [
+        "React"
+      ],
+      "missing": [
+        "Vue",
+        "Angular"
+      ],
+      "ratio": 0.333,
+      "body_chars": 157,
+      "truncated": false,
+      "substantive": false,
+      "complete": false,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "答案与证据均缺必答对象：Vue、Angular（属检索缺口，重写文本补不出内容，需换检索式补证据）",
+    "gated_by": "free_reflection",
+    "decision_source": "free_reflection",
+    "repeat_hit": false,
+    "llm_calls": 4,
+    "evidence_count": 4,
+    "result_chars": 570,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 4,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 570,
+    "len_full": 974,
+    "cited_loose": [
+      "https://coding.m.imooc.com/questiondetail"
+    ],
+    "truncated": false,
+    "truncation_hits": [],
+    "final_reason": "补检索成功，基于新证据重写"
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "one_side",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "证据不足",
+        "pass_kind": "rejected",
+        "path": "free",
+        "decision_source": "coverage_rule",
+        "reason": "答案与证据均缺必答对象：Vue、Angular（属检索缺口，重写文本补不出内容，需换检索式补证据）",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R1_evidence_gap",
+        "answer_missing": [
+          "Vue",
+          "Angular"
+        ],
+        "evidence_gap": [
+          "Vue",
+          "Angular"
+        ],
+        "evidence_count": 5,
+        "gate_measured": true,
+        "cited_count": 2,
+        "body_chars": 157,
+        "truncated": false,
+        "llm_calls": 2
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "free",
+        "decision_source": "free_reflection",
+        "reason": "补检索成功，基于新证据重写",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": null,
+        "gate_measured": true,
+        "cited_count": 4,
+        "body_chars": 570,
+        "truncated": false,
+        "llm_calls": 4
+      }
+    ],
+    "first_verdict": "证据不足",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 4,
+      "searches": 2,
+      "elapsed_s": 50.31
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 570,
+    "cited_count": 4,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "free_reflection",
+    "last_round_path": "free",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "one_side:first_object:React"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "React、Vue、Angular组件通信方式有何差异？ - 周行文 2025-11-25 06:00 采纳率: 98.7% | https://ask.csdn.net/questions/9009576#1",
+    "在angular中官方给出的组件通信的方式是通过事件传播，而在react中是回调函数 | https://coding.m.imooc.com/questiondetail?cid=203&qid=53012",
+    "三大前端框架，哪个框架组件间交互像js方法传值一样简单 | https://blog.csdn.net/weixin_34399060/article/details/92257176",
+    "好程序员web前端教程分享三大前端框架相关问题 | https://blog.csdn.net/cique2620/article/details/100246896"
+  ],
+  "result": "React 的组件通信核心是单向数据流：父组件通过 props 向子组件传数据，子组件通过事件回调把结果传回父组件；当兄弟组件或跨层级组件需要共享状态时，常把状态提升到共同父级，或使用 Context API，复杂全局状态还可配合 Redux 等方案。资料将其概括为“React强调数据流的明确性”，即数据来源和变更路径尽量可追踪。\n\nVue 的通信方式更灵活：父子通信既可用 props/emit，也可用 $refs、$parent/$children 直接访问组件实例；较早教程还提到兄弟组件可用 $emit/$on 事件总线，跨组件共享状态则使用 Vuex/Pinia。资料称其注重开发体验的便捷性。不过这些 API 存在版本差异，实际项目应结合 Vue 版本选择，避免把旧版事件总线写法直接套到新版。\n\nAngular 更强调依赖注入和结构化解耦：组件输入输出常用 @Input/@Output 装饰器配合 EventEmitter；跨组件、跨层级通信常通过 Service 服务完成。资料还提到，Angular 中可通过事件传播或“服务+回调函数”进行控制，而 React 更典型的是回调函数、Vue 两者都可用。总体看，React 偏明确单向流，Vue 偏便捷灵活，Angular 偏服务化与解耦；项目规模和团队习惯会影响具体选择。\n\n【来源】\n- React、Vue、Angular组件通信方式有何差异？ - 周行文 2025-11-25 06:00 采纳率: 98.7% — https://ask.csdn.net/questions/9009576#1\n- 在angular中官方给出的组件通信的方式是通过事件传播，而在react中是回调函数 — https://coding.m.imooc.com/questiondetail?cid=203&qid=53012\n- 三大前端框架，哪个框架组件间交互像js方法传值一样简单 — https://blog.csdn.net/weixin_34399060/article/details/92257176\n- 好程序员web前端教程分享三大前端框架相关问题 — https://blog.csdn.net/cique2620/article/details/100246896",
+  "artifacts": {
+    "log": "logs\\对比React_Vue和Angular的组件通信-20261129-180547.log",
+    "evidence": "data\\evidence\\React-20261129-180555.md"
+  }
+}

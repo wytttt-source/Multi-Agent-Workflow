@@ -1,0 +1,240 @@
+{
+  "topic": "解释Docker镜像的分层存储原理",
+  "group": "P-H0",
+  "ts": "2026-11-29T11:29:31.516067+00:00",
+  "elapsed_seconds": 109.0,
+  "config": {
+    "group": "P-H0",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "truncate",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": false,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "解释Docker镜像的分层存储原理",
+        "query": "解释Docker镜像的分层存储原理 lang:zh",
+        "raw": 6,
+        "gated": 6,
+        "filtered": 6,
+        "evidence_chars": 10251,
+        "sources": 6,
+        "avg_summary": 1115.3,
+        "avg_content": 2616.7,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 6,
+          "dropped": 0,
+          "total": 6
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 4.52,
+        "evidence_path": "data\\evidence\\解释Docker镜像的分层存储原理-20261129-192747.md"
+      },
+      {
+        "topic": "解释Docker镜像的分层存储原理",
+        "query": "解释Docker镜像的分层存储原理 最新进展 官方文档 lang:zh",
+        "raw": 6,
+        "gated": 2,
+        "filtered": 2,
+        "evidence_chars": 3293,
+        "sources": 2,
+        "avg_summary": 1037.0,
+        "avg_content": 2634.0,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 2,
+          "dropped": 0,
+          "total": 2
+        },
+        "cache": "network",
+        "cache_source": "network",
+        "degraded": false,
+        "elapsed_s": 4.68,
+        "evidence_path": "data\\evidence\\解释Docker镜像的分层存储原理-20261129-192842.md",
+        "retry_query": "解释Docker镜像的分层存储原理 最新进展 官方文档 lang:zh",
+        "retry_mode": "extra_terms",
+        "retry_round": 1
+      }
+    ],
+    "skipped": false,
+    "raw": 6,
+    "gated": 2,
+    "filtered": 2,
+    "evidence_chars": 3322,
+    "sources": 2,
+    "providers": [
+      "deepseek"
+    ],
+    "cache": [
+      "network"
+    ],
+    "cache_sources": [
+      "network"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": true,
+        "kept": 2,
+        "dropped": 0,
+        "total": 2
+      }
+    ],
+    "elapsed_s": 4.68,
+    "evidence_path": "data\\evidence\\解释Docker镜像的分层存储原理-20261129-192842.md"
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "分层"
+      ],
+      "hit": [
+        "分层"
+      ],
+      "missing": [],
+      "ratio": 1.0,
+      "body_chars": 424,
+      "truncated": false,
+      "substantive": false,
+      "complete": true,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "回答紧扣主题，完整讲解了分层存储原理：不可变层、各层记录文件系统变更、哪些Dockerfile指令生成层、内容寻址与联合文件系统堆叠、容器可写层与写时复制、层复用带来的收益，内容详实且正文远超120字。含【来源】且两条URL均在实际检索来源清单中，证据2条≥1，满足全部通过条件。覆盖率0%与balance=0.00系标题字面匹配产生的度量伪象，本主题为单一解释对象而非多子问题比较，不存在偏侧弱侧问题，判定以回答是否讲清必答对象为准，回答已讲清。",
+    "gated_by": "llm",
+    "decision_source": "llm",
+    "repeat_hit": false,
+    "llm_calls": 6,
+    "evidence_count": 2,
+    "result_chars": 624,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 2,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 424,
+    "len_full": 624,
+    "cited_loose": [],
+    "truncated": false,
+    "truncation_hits": []
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "truncate",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "内容不合格",
+        "pass_kind": "rejected",
+        "path": "local",
+        "decision_source": "llm",
+        "reason": "回答正文在'容器启动时，Docker会在镜像最，以及'处被截断，句子未完成，缺失容器启动时叠加可写层/写时复制等分层存储的关键机制，内容不完整，无法完整解释主题；虽有来源且字数达标，但结尾残缺不能通过。",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R2_answer_gap",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 6,
+        "gate_measured": true,
+        "cited_count": 2,
+        "body_chars": 143,
+        "truncated": true,
+        "llm_calls": 3
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "",
+        "decision_source": "llm",
+        "reason": "回答紧扣主题，完整讲解了分层存储原理：不可变层、各层记录文件系统变更、哪些Dockerfile指令生成层、内容寻址与联合文件系统堆叠、容器可写层与写时复制、层复用带来的收益，内容详实且正文远超120字。含【来源】且两条URL均在实际检索来源清单中，证据2条≥1，满足全部通过条件。覆盖率0%与balance=0.00系标",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 2,
+        "gate_measured": true,
+        "cited_count": 2,
+        "body_chars": 424,
+        "truncated": false,
+        "llm_calls": 6
+      }
+    ],
+    "first_verdict": "内容不合格",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 6,
+      "searches": 2,
+      "elapsed_s": 109.0
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 424,
+    "cited_count": 2,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "llm",
+    "last_round_path": "",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "truncate"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "最新Docker Engine中，是否所有Dockerfile指令都会创建镜像层？ | https://www.volcengine.com/article/1684238",
+    "理解镜像层 | https://docs.dockerd.com.cn/get-started/docker-concepts/building-images/understanding-image-layers/"
+  ],
+  "result": "Docker镜像由多个不可变的层组成，每层记录一组文件系统变更（添加、删除或修改）。构建时并非所有Dockerfile指令都生成文件系统层：在当前默认启用BuildKit的Docker 20.10+中，ADD、COPY、RUN会产生可持久化、影响镜像大小并可被缓存复用的层；FROM、WORKDIR、ENV、EXPOSE、CMD、ENTRYPOINT、LABEL、ARG等主要修改元数据，不形成独立文件系统层，BuildKit只保留真正涉及文件系统变更的层。分层通过内容寻址存储和联合文件系统实现：每个层解压到主机上的独立目录；运行容器时，各镜像层按顺序堆叠成统一文件系统视图，根目录通过chroot指向该统一目录。容器启动时，还会在镜像层之外为运行中的容器创建专用可写目录/可写层；容器对文件系统的修改写入该可写层，原始镜像层保持不变，这体现了写时复制思路。因此同一底层镜像可运行多个容器，层还能被不同镜像复用，减少构建时间、存储空间和分发带宽。\n\n【来源】《最新Docker Engine中，是否所有Dockerfile指令都会创建镜像层？》 https://www.volcengine.com/article/1684238；《理解镜像层》 https://docs.dockerd.com.cn/get-started/docker-concepts/building-images/understanding-image-layers/",
+  "artifacts": {
+    "log": "logs\\解释Docker镜像的分层存储原理-20261129-192742.log",
+    "evidence": "data\\evidence\\解释Docker镜像的分层存储原理-20261129-192842.md"
+  }
+}

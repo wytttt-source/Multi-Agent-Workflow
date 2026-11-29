@@ -1,0 +1,202 @@
+{
+  "topic": "微服务架构中的服务发现是怎么实现的",
+  "group": "P-H",
+  "ts": "2026-11-29T11:22:01.691665+00:00",
+  "elapsed_seconds": 303.34,
+  "config": {
+    "group": "P-H",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "short",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": true,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "微服务架构中的服务发现是怎么实现的",
+        "query": "微服务架构中的服务发现是怎么实现的 lang:zh",
+        "raw": 6,
+        "gated": 6,
+        "filtered": 5,
+        "evidence_chars": 9107,
+        "sources": 5,
+        "avg_summary": 1687.2,
+        "avg_content": 8180.0,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 5,
+          "dropped": 1,
+          "total": 6
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 22.17,
+        "evidence_path": "data\\evidence\\微服务架构中的服务发现是怎么实现的-20261129-191720.md"
+      }
+    ],
+    "skipped": true,
+    "raw": 0,
+    "gated": 0,
+    "filtered": 0,
+    "evidence_chars": 9107,
+    "sources": 5,
+    "providers": [],
+    "cache": [],
+    "cache_sources": [],
+    "degraded": false,
+    "llm_filter": [],
+    "elapsed_s": 0,
+    "evidence_path": ""
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "服务发现"
+      ],
+      "hit": [
+        "服务发现"
+      ],
+      "missing": [],
+      "ratio": 1.0,
+      "body_chars": 1372,
+      "truncated": false,
+      "substantive": false,
+      "complete": true,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "证据5条≥1，【来源】完整且5条URL均可在实际检索来源中核验，正文字数远超120字；回答紧扣主题，从框架侧（Provider/Consumer/注册中心三元角色、Dubbo3应用级发现与Metadata下发、Nacos/Zookeeper/Consul/Etcd/K8s等注册中心）、网关代理侧（APISIX心跳注册、实例列表准实时拉取与代理转发、discovery扩展步骤）及专利方案（节点级服务列表维护、Apollo+Eureka+Ribbon动态代理）完整讲清了服务注册、发现、动态更新与转发链路，已覆盖唯一必答对象'服务发现如何实现'。标题级覆盖率0%与balance=0.00系字面匹配产物，主题为单对象问题、不存在需拆分的多个独立子问题或比较弱侧，不构成分解不合理。",
+    "gated_by": "llm",
+    "decision_source": "llm",
+    "repeat_hit": false,
+    "llm_calls": 6,
+    "evidence_count": 5,
+    "result_chars": 2071,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 5,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 1372,
+    "len_full": 2071,
+    "cited_loose": [],
+    "truncated": false,
+    "truncation_hits": []
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "short",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "内容不合格",
+        "pass_kind": "rejected",
+        "path": "rewrite",
+        "decision_source": "llm",
+        "reason": "回答在句中被截断（止于'并通过心跳保'），正文仅约60字，低于120字硬性要求，且缺失【来源】部分，来源不可核验；同时未完整讲清服务发现的实现机制（缺少消费方订阅、地址推送、容错剔除等必要细节），需补全内容并附可核验来源。",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R2_answer_gap",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 5,
+        "gate_measured": true,
+        "cited_count": 0,
+        "body_chars": 60,
+        "truncated": false,
+        "llm_calls": 3
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "",
+        "decision_source": "llm",
+        "reason": "证据5条≥1，【来源】完整且5条URL均可在实际检索来源中核验，正文字数远超120字；回答紧扣主题，从框架侧（Provider/Consumer/注册中心三元角色、Dubbo3应用级发现与Metadata下发、Nacos/Zookeeper/Consul/Etcd/K8s等注册中心）、网关代理侧（APISIX心跳注册、",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 5,
+        "gate_measured": true,
+        "cited_count": 5,
+        "body_chars": 1372,
+        "truncated": false,
+        "llm_calls": 6
+      }
+    ],
+    "first_verdict": "内容不合格",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 6,
+      "searches": 1,
+      "elapsed_s": 303.34
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 1372,
+    "cited_count": 5,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 1,
+    "last_decision_source": "llm",
+    "last_round_path": "",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "short"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "content/zh-cn/blog/java/codeanalysis/v3-service-discovery.md - dubbo-website - blob: e8fcfd57f5c601b55c1abafc6e53733936f5f0d8 [file] [view] | https://apache.googlesource.com/dubbo-website/+show/5bffcb329a62beb2884a3965b69d07913bc9e63a/content/zh-cn/blog/java/codeanalysis/v3-service-discovery.md#1",
+    "Diff - 5355c21f1600de3dabab364d041f5be3570a939d^! - dubbo-website - 定义好服务之后，服务端（Provider）需要提供服务的具体实现，并将其声明为 Dubbo 服务，而站在服务消费方（Consumer）的视角，通过调用 Dubbo 框架提供的 API 可以获得一个服务代理（stub）对象，然后就可以像使用本地服务一样对服务... | https://apache.googlesource.com/dubbo-website/+/5355c21f1600de3dabab364d041f5be3570a939d%5e%21/content/zh/docs3-building/docs#3",
+    "一种用于微服务的服务注册和服务发现的方法 - 图6为实施例二中将D节点加入序号为3的服务路由表后B、C、D三个节点的服务列表和服务路由表对比图 | https://patents.google.com/patent/CN110677347B/zh#2",
+    "docs/zh/latest/discovery.md - apisix - blob: 6271334ff84b37601487c20a7eac9d7111b48027 [file] [log] [blame] [view] | https://apache.googlesource.com/apisix/+show/1dc78626f4fc2edbce0885c425920be31e73919f/docs/zh/latest/discovery.md#1",
+    "一种动态服务发现的代理方法及装置 - Ribbon Routing Filter路由过滤器12通过Ribbon装置将网关请求转发至服务实例 | https://patents.google.com/patent/CN114125051A/zh#2"
+  ],
+  "result": "微服务中的服务发现，本质是让调用方在实例动态上下线时仍能拿到可用地址。传统 DNS 中，调用方记住固定域名，代理组件按解析后的地址列表把流量透明、均匀地分发到不同后端机器；微服务框架则把这件事做得更动态，一般由服务提供者（Provider）、服务消费者（Consumer）和注册中心（Registry）三类角色配合。以 Dubbo3 应用级服务发现为例，提供者启动后把自身地址注册到注册中心，消费者通过拉取或订阅注册中心特定节点，动态感知提供方地址列表变化；注册中心不只传 IP+Port，还可传实例序列化类型、实例方法列表、方法级定制化配置等 Metadata。Dubbo 采用 Client-Based 服务发现，既可使用 Nacos、Zookeeper、Consul、Etcd 等独立注册中心，也可把服务组织与注册交给 Kubernetes；此外 Dubbo 还引入配置中心、元数据中心，用于服务测试、服务元数据管理、流量管控、动态行为调整等服务治理诉求。SpringCloud 常用的 Eureka 与 Dubbo 常用的 Zookeeper、Nacos 都属于这类注册中心实现，能力比传统 DNS 更丰富。\n\n在网关/代理侧，APISIX 的集成服务发现做法是：服务启动时把服务名、IP、端口等信息上报到注册中心，各服务与注册中心用一定机制（例如心跳）通信；如果注册中心与服务长时间无法通信，就注销该实例，服务下线时删除注册中心里的实例信息。网关会准实时地从注册中心获取服务实例信息，用户经网关请求服务时，网关从获取到的实例列表里选择一个进行代理。APISIX 扩展注册中心的基本步骤包括：在 `apisix/discovery/` 添加注册中心客户端实现，实现初始化用的 `_M.init_worker()` 和获取服务实例节点列表的 `_M.nodes(service_name)`，再把注册中心数据转换为 APISIX 格式；资料以 Eureka 为例说明可在 `apisix/discovery/eureka` 下添加 `init.lua` 实现客户端。常见注册中心包括 Eureka、Etcd、Consul、Nacos、Zookeeper 等。\n\n专利资料还给出一种节点级维护方式：每个节点有唯一节点ID，用 SHA-1 生成 dbit 二进制哈希字符；服务ID按服务名、版本号、分组名等信息生成 (d-1)bit 字符再加 1bit 服务标识，提供服务为 1、消费服务为 0；每个节点在内存中维护只与自己提供或消费相关的服务列表，以服务ID为 key、ArrayList 为 value，列表长度 N 可配置（默认 10），节点启动时先建空列表再逐渐填充。另一种动态服务发现代理方案中，通过 Domain PreLocation Filter 获取 HTTP 请求并解析 URL 得到域名，再基于 Apollo 配置中心配置的域名与服务名称映射关系确定服务名称，通过 Eureka 注册中心得到服务实例的动态 IP 地址，从而实现动态服务发现；Ribbon 装置把网关请求转发至服务实例，实现负载均衡，客户端只需知道域名，因为对应实例 IP 是动态变化的。这样，注册、发现、动态更新与代理转发就串成了微服务服务发现的实现链路。\n\n【来源】\n- 《Dubbo3 应用级服务发现》，https://apache.googlesource.com/dubbo-website/+show/5bffcb329a62beb2884a3965b69d07913bc9e63a/content/zh-cn/blog/java/codeanalysis/v3-service-discovery.md#1\n- 《Diff - 5355c21f1600de3dabab364d041f5be3570a939d^! - dubbo-website - 定义好服务之后，服务端（Provider）需要提供服务的具体实现……》，https://apache.googlesource.com/dubbo-website/+/5355c21f1600de3dabab364d041f5be3570a939d%5e%21/content/zh/docs3-building/docs#3\n- 《一种用于微服务的服务注册和服务发现的方法》，https://patents.google.com/patent/CN110677347B/zh#2\n- 《集成服务发现注册中心》，https://apache.googlesource.com/apisix/+show/1dc78626f4fc2edbce0885c425920be31e73919f/docs/zh/latest/discovery.md#1\n- 《一种动态服务发现的代理方法及装置》，https://patents.google.com/patent/CN114125051A/zh#2",
+  "artifacts": {
+    "log": "logs\\微服务架构中的服务发现是怎么实现的-20261129-191658.log",
+    "evidence": ""
+  }
+}

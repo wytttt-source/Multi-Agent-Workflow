@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""v2.5 修复路径四臂汇总：把 data/runs_v4/P-*/ 的 JSON 变成 docs/修复路径对照_v2.5.md。
+"""v2.6 修复路径四臂汇总：把 data/runs_v5/P-*/ 的 JSON 变成 docs/修复路径对照_v2.6.md。
 
 用法：
-    python experiments/evaluate_answers.py                      # 读 data/runs_v4，写 docs/修复路径对照_v2.5.md
+    python experiments/evaluate_answers.py                      # 读 data/runs_v5，写 docs/修复路径对照_v2.6.md
     python experiments/evaluate_answers.py --stdout              # 只打印不落盘
     python experiments/evaluate_answers.py --dir data/runs_v3 --out docs/修复路径对照.md
                                                                  # 复算 v2.4 的 48 份表（口径相同，可直接对照）
@@ -32,9 +32,14 @@ v2.4 修正（都只改"怎么读"，不改判卷标准）：
       否则"答案自己声明没查到 Kafka"也会算讲清了 Kafka（假 `误否决`）。
 
 v2.5 变更（只改默认值，不改判卷标准）：
-    - 默认记录目录 `data/runs_v4`（17 题 × 4 臂 = 68 份），默认输出 `docs/修复路径对照_v2.5.md`；
     - 修复路径多一条 `rewrite`（复用已有证据、不再检索），表 2/表 4 的「主要路径」会直接显示它；
       判卷不看路径，仍按「必答对象 / 字数 / 截断 / 可核验引用」四项。
+
+v2.6 变更（只改默认值与新增过程列，不改判卷标准）：
+    - 默认记录目录 `data/runs_v5`（A~D 17 题 + X 组冲突 3 题），默认输出
+      `docs/修复路径对照_v2.6.md`；表 1 增「撞上限且终检合格」列（过程撞上限但终稿过关，
+      与"真失败"分开），表 2/4 的 `rule` 里会出现 `R6_conflict`；
+    - 判卷仍走 `utils.final_check`（v2.6.1），与活流程终检、回放脚本同一份实现。
 """
 import argparse
 import glob
@@ -50,8 +55,8 @@ if ROOT not in sys.path:
 from utils import (content_gate, answer_completeness, _body_chars,   # noqa: E402
                    final_check)
 
-DOC_VERSION = "v2.5"   # 只决定报告标题与默认文件名，判卷口径不随版本变
-RUN_DIR = os.path.join(ROOT, "data", "runs_v4")
+DOC_VERSION = "v2.6"   # 只决定报告标题与默认文件名，判卷口径不随版本变
+RUN_DIR = os.path.join(ROOT, "data", "runs_v5")
 TASKS_PATH = os.path.join(ROOT, "experiments", "tasks_repair.json")
 OUT_PATH = os.path.join(ROOT, "docs", "修复路径对照_{0}.md".format(DOC_VERSION))
 
@@ -427,7 +432,8 @@ def render(rows: list, run_dir: str) -> str:
         "",
         "## 表 2　错误类型 × 臂（核心）",
         "",
-        "> 分组来自任务集：A 检索缺口 / B 结构缺陷（3 对象）/ C 内容缺陷。"
+        "> 分组来自任务集：A 检索缺口 / B 结构缺陷（3 对象）/ C 内容缺陷 / D 重写轮专项 / "
+        "X 证据冲突（v2.6 注入 conflict；每臂的 `rule` 都应出现 `R6_conflict`）。"
         "同一行内比较四臂，才能看出\"这类错该走哪条路\"。标 `（n=1）` 的小组只有一个样本，"
         "百分比只作方向参考。",
         "",
@@ -539,8 +545,8 @@ def render(rows: list, run_dir: str) -> str:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="v2.5 修复路径四臂汇总 → docs/修复路径对照_v2.5.md")
-    parser.add_argument("--dir", default=RUN_DIR, help="记录目录（默认 data/runs_v4；v2.4 表用 --dir data/runs_v3）")
+    parser = argparse.ArgumentParser(description="v2.6 修复路径四臂汇总 → docs/修复路径对照_v2.6.md")
+    parser.add_argument("--dir", default=RUN_DIR, help="记录目录（默认 data/runs_v5；v2.4 表用 --dir data/runs_v3）")
     parser.add_argument("--tasks", default=TASKS_PATH, help="任务集 JSON")
     parser.add_argument("--out", default=OUT_PATH, help="输出 Markdown")
     parser.add_argument("--stdout", action="store_true", help="只打印，不写文件")

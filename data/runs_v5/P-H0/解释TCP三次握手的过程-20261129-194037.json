@@ -1,0 +1,239 @@
+{
+  "topic": "解释TCP三次握手的过程",
+  "group": "P-H0",
+  "ts": "2026-11-29T11:40:37.880034+00:00",
+  "elapsed_seconds": 262.22,
+  "config": {
+    "group": "P-H0",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "truncate",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": false,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "解释TCP三次握手的过程",
+        "query": "解释TCP三次握手的过程 lang:zh",
+        "raw": 6,
+        "gated": 6,
+        "filtered": 6,
+        "evidence_chars": 10204,
+        "sources": 6,
+        "avg_summary": 870.3,
+        "avg_content": 2697.0,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 6,
+          "dropped": 0,
+          "total": 6
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 15.27,
+        "evidence_path": "data\\evidence\\解释TCP三次握手的过程-20261129-193630.md"
+      },
+      {
+        "topic": "解释TCP三次握手的过程",
+        "query": "解释TCP三次握手的过程 最新进展 官方文档 lang:zh",
+        "raw": 6,
+        "gated": 0,
+        "filtered": 0,
+        "evidence_chars": 0,
+        "sources": 0,
+        "avg_summary": 0.0,
+        "avg_content": 0.0,
+        "providers": [],
+        "llm_filter": {
+          "applied": false,
+          "reason": "disabled"
+        },
+        "cache": "network",
+        "cache_source": "network",
+        "degraded": false,
+        "elapsed_s": 1.13,
+        "evidence_path": "",
+        "retry_query": "解释TCP三次握手的过程 最新进展 官方文档 lang:zh",
+        "retry_mode": "extra_terms",
+        "retry_round": 1
+      }
+    ],
+    "skipped": false,
+    "raw": 6,
+    "gated": 0,
+    "filtered": 0,
+    "evidence_chars": 0,
+    "sources": 0,
+    "providers": [],
+    "cache": [
+      "network"
+    ],
+    "cache_sources": [
+      "network"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": false,
+        "reason": "disabled"
+      }
+    ],
+    "elapsed_s": 1.13,
+    "evidence_path": ""
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "三次握手"
+      ],
+      "hit": [
+        "三次握手"
+      ],
+      "missing": [],
+      "ratio": 1.0,
+      "body_chars": 354,
+      "truncated": false,
+      "substantive": false,
+      "complete": true,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "回答紧扣主题'解释TCP三次握手的过程'，完整讲清了三次握手每一步的报文字段（SYN/ACK/seq/ack）、双方状态迁移（SYN_SENT→SYN_RCVD→ESTABLISHED）及握手目的（同步序列号、确认收发能力、防历史连接），无偏题或上位概念泛谈；正文约350字≥120字；【来源】中3个URL均可在实际检索来源清单中找到，可核验；证据6条≥1。覆盖率0%与balance=0.00系主题字串与证据标题字面匹配未命中所致，且本主题为单一对象、不构成多子问题拆解，不存在偏侧弱侧问题；以'回答是否讲清必答对象'为准，回答已完整覆盖，故判通过。",
+    "gated_by": "llm",
+    "decision_source": "llm",
+    "repeat_hit": false,
+    "llm_calls": 5,
+    "evidence_count": 6,
+    "result_chars": 645,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 3,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 354,
+    "len_full": 645,
+    "cited_loose": [
+      "https://cloud.tencent.cn/developer/article/1426647",
+      "https://cloud.tencent.cn/developer/article/1776068"
+    ],
+    "truncated": false,
+    "truncation_hits": []
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "truncate",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "内容不合格",
+        "pass_kind": "rejected",
+        "path": "local",
+        "decision_source": "llm",
+        "reason": "回答在第三次握手描述处被截断（以'以及'戛然而止），缺少确认号K+1及双方进入ESTABLISHED状态等关键细节，第三次握手过程未讲完整，内容完整性不足；来源可核验且字数达标，但正文截断导致关键细节缺失。",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R2_answer_gap",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 6,
+        "gate_measured": true,
+        "cited_count": 1,
+        "body_chars": 142,
+        "truncated": true,
+        "llm_calls": 3
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "",
+        "decision_source": "llm",
+        "reason": "回答紧扣主题'解释TCP三次握手的过程'，完整讲清了三次握手每一步的报文字段（SYN/ACK/seq/ack）、双方状态迁移（SYN_SENT→SYN_RCVD→ESTABLISHED）及握手目的（同步序列号、确认收发能力、防历史连接），无偏题或上位概念泛谈；正文约350字≥120字；【来源】中3个URL均可在实际检索",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 6,
+        "gate_measured": true,
+        "cited_count": 3,
+        "body_chars": 354,
+        "truncated": false,
+        "llm_calls": 5
+      }
+    ],
+    "first_verdict": "内容不合格",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 5,
+      "searches": 2,
+      "elapsed_s": 262.22
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 354,
+    "cited_count": 3,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "llm",
+    "last_round_path": "",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "truncate"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "(无标题) | https://raw.githubusercontent.com/iarjian/web-interview/refs/heads/master/docs/http/handshakes_waves.md",
+    "TCP 三次握手和四次挥手 | https://cloud.tencent.cn/developer/article/1426647?policyId=1004",
+    "一文搞懂TCP的三次握手和四次挥手 - 不脱发的程序猿 | https://cloud.tencent.cn/developer/article/1776068?from=15425#1",
+    "TCP/IP协议全解析 三次握手与四次挥手 | https://net.zhiding.cn/network_security_zone/2015/1109/3067104.shtml",
+    "跟着动画学习TCP三次握手和四次挥手 | https://cloud.tencent.cn/developer/article/1185181#1",
+    "跟着动画学习TCP三次握手和四次挥手，及全部面试题 - 跟着动画学习TCP三次握手和四次挥手，及全部面试题 | https://developer.aliyun.com/article/1450165#slide-2#1"
+  ],
+  "result": "TCP建立连接采用三次握手，目的在于交换并确认初始序列号，同时确认双方具备收发能力，防止失效的历史连接请求干扰。第一次握手：客户端向服务器发送SYN=1、seq=x的同步报文，主动打开连接，进入SYN_SENT状态。第二次握手：服务器收到SYN后回复SYN=1、ACK=1、seq=y、ack=x+1的报文，既确认客户端序号，又同步自己的初始序列号，服务器进入SYN_RCVD状态。第三次握手：客户端收到服务器的SYN+ACK后，发送ACK=1、ack=y+1、seq=x+1的确认报文，表示已收到服务器的同步报文并确认其序号；服务器收到该ACK后，双方进入ESTABLISHED状态，连接正式建立。经过三次报文交换，客户端和服务器都确认了对方的发送与接收能力，并完成序列号同步，从而为可靠数据传输奠定基础。\n\n【来源】TCP 三次握手和四次挥手 | https://cloud.tencent.cn/developer/article/1426647?policyId=1004；一文搞懂TCP的三次握手和四次挥手 - 不脱发的程序猿 | https://cloud.tencent.cn/developer/article/1776068?from=15425#1；跟着动画学习TCP三次握手和四次挥手，及全部面试题 - 跟着动画学习TCP三次握手和四次挥手，及全部面试题 | https://developer.aliyun.com/article/1450165#slide-2#1",
+  "artifacts": {
+    "log": "logs\\解释TCP三次握手的过程-20261129-193615.log",
+    "evidence": ""
+  }
+}

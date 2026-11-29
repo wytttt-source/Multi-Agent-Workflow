@@ -1,0 +1,238 @@
+{
+  "topic": "解释HTTP/2的多路复用机制",
+  "group": "P-H0",
+  "ts": "2026-11-29T11:16:50.100834+00:00",
+  "elapsed_seconds": 151.63,
+  "config": {
+    "group": "P-H0",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "truncate",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": false,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "解释HTTP/2的多路复用机制",
+        "query": "解释HTTP/2的多路复用机制 lang:zh",
+        "raw": 6,
+        "gated": 5,
+        "filtered": 3,
+        "evidence_chars": 5214,
+        "sources": 3,
+        "avg_summary": 1815.7,
+        "avg_content": 4337.0,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 3,
+          "dropped": 2,
+          "total": 5
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 17.8,
+        "evidence_path": "data\\evidence\\解释HTTP_2的多路复用机制-20261129-191436.md"
+      },
+      {
+        "topic": "解释HTTP/2的多路复用机制",
+        "query": "解释HTTP/2的多路复用机制 最新进展 官方文档 lang:zh",
+        "raw": 6,
+        "gated": 0,
+        "filtered": 0,
+        "evidence_chars": 0,
+        "sources": 0,
+        "avg_summary": 0.0,
+        "avg_content": 0.0,
+        "providers": [],
+        "llm_filter": {
+          "applied": false,
+          "reason": "disabled"
+        },
+        "cache": "network",
+        "cache_source": "network",
+        "degraded": false,
+        "elapsed_s": 0.87,
+        "evidence_path": "",
+        "retry_query": "解释HTTP/2的多路复用机制 最新进展 官方文档 lang:zh",
+        "retry_mode": "extra_terms",
+        "retry_round": 1
+      }
+    ],
+    "skipped": false,
+    "raw": 6,
+    "gated": 0,
+    "filtered": 0,
+    "evidence_chars": 0,
+    "sources": 0,
+    "providers": [],
+    "cache": [
+      "network"
+    ],
+    "cache_sources": [
+      "network"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": false,
+        "reason": "disabled"
+      }
+    ],
+    "elapsed_s": 0.87,
+    "evidence_path": ""
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "多路复用"
+      ],
+      "hit": [
+        "多路复用"
+      ],
+      "missing": [],
+      "ratio": 1.0,
+      "body_chars": 365,
+      "truncated": false,
+      "substantive": false,
+      "complete": true,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "回答紧扣主题'HTTP/2的多路复用机制'，非上位概念，完整讲清了定义（单连接并发承载多重请求-响应）、实现原理（协议层区分关联、交错传输、按标识归并重组）及收益（减少连接开销、提升利用率与加载效率），细节充分。硬性条件全部满足：证据3条≥1；含【来源】且三条URL均可在实际检索来源中核验；正文约350字≥120。覆盖率0%与balance=0.00仅为标题层面的自动匹配统计问题，且本主题为单一对象、不存在比较弱侧，证据标题实际均含'多路复用/http2'相关内容，回答已完整覆盖唯一必答对象，不构成分解不合理或内容不合格。",
+    "gated_by": "llm",
+    "decision_source": "llm",
+    "repeat_hit": false,
+    "llm_calls": 4,
+    "evidence_count": 3,
+    "result_chars": 665,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 3,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 365,
+    "len_full": 665,
+    "cited_loose": [
+      "https://cloud.tencent.cn/developer/article/1551667",
+      "https://cloud.tencent.com.cn/developer/article/2084194"
+    ],
+    "truncated": false,
+    "truncation_hits": []
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "truncate",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "内容不合格",
+        "pass_kind": "rejected",
+        "path": "local",
+        "decision_source": "coverage_rule",
+        "reason": "答案未覆盖 1/1 个必答对象：多路复用（证据里已有这些对象，属生成缺口，局部重写即可）",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R2_answer_gap",
+        "answer_missing": [
+          "多路复用"
+        ],
+        "evidence_gap": [],
+        "evidence_count": 3,
+        "gate_measured": true,
+        "cited_count": 2,
+        "body_chars": 139,
+        "truncated": true,
+        "llm_calls": 2
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "",
+        "decision_source": "llm",
+        "reason": "回答紧扣主题'HTTP/2的多路复用机制'，非上位概念，完整讲清了定义（单连接并发承载多重请求-响应）、实现原理（协议层区分关联、交错传输、按标识归并重组）及收益（减少连接开销、提升利用率与加载效率），细节充分。硬性条件全部满足：证据3条≥1；含【来源】且三条URL均可在实际检索来源中核验；正文约350字≥120。覆盖",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 3,
+        "gate_measured": true,
+        "cited_count": 3,
+        "body_chars": 365,
+        "truncated": false,
+        "llm_calls": 4
+      }
+    ],
+    "first_verdict": "内容不合格",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 4,
+      "searches": 2,
+      "elapsed_s": 151.63
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 365,
+    "cited_count": 3,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "llm",
+    "last_round_path": "",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "truncate"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "http/2.0“多路复用”实现原理 //转载 - xosg | https://cloud.tencent.cn/developer/article/1551667?policyId=1004#1",
+    "详解：HTTP协议的演进与特性 - 多路复用允许同时通过单一的 HTTP/2 连接发起多重的请求-响应消息 | https://cloud.tencent.com.cn/developer/article/2084194?policyId=1003#3",
+    "http2中多路复用的示例分析 - http2中多路复用的示例分析 | https://m.yisu.com/zixun/588494.html#1"
+  ],
+  "result": "HTTP/2的多路复用，是指在一条HTTP/2连接上同时承载多个请求—响应消息，而不是让每个请求各自占用连接、彼此串行等待。参考资料指出，多路复用允许同时通过单一的HTTP/2连接发起多重的请求—响应消息[2]。从实现原理和示例分析看，其关键在于把并发的多条消息放在同一连接中传输，并在协议层对它们加以区分和关联，使不同请求—响应消息可以并行推进，接收端再按相应标识把属于同一消息的内容归并起来[1][3]。这样，连接不再被单个请求长期独占，多个资源请求能够共享同一条连接，减少为每个请求单独建立连接以及串行等待带来的开销，提升连接利用率和页面资源加载效率。简言之，HTTP/2多路复用不是简单地“同时发请求”，而是让多条请求—响应消息在同一连接内被有序地区分、交错承载并重新组装，从而在单一连接上实现并发通信[1][2][3]。\n【来源】http/2.0“多路复用”实现原理 //转载 - xosg，https://cloud.tencent.cn/developer/article/1551667?policyId=1004#1；详解：HTTP协议的演进与特性 - 多路复用允许同时通过单一的 HTTP/2 连接发起多重的请求-响应消息，https://cloud.tencent.com.cn/developer/article/2084194?policyId=1003#3；http2中多路复用的示例分析 - http2中多路复用的示例分析，https://m.yisu.com/zixun/588494.html#1",
+  "artifacts": {
+    "log": "logs\\解释HTTP_2的多路复用机制-20261129-191418.log",
+    "evidence": ""
+  }
+}

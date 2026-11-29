@@ -72,3 +72,10 @@ data/runs_v4/*.err
 data/runs_v4_infra_timeout/
 data/runs_v4_rule_fallback/
 data/runs_v3_pre_v25/
+
+# v2.6 口径：data/runs_v5/（A~D 17 题 × H/H0 + X 组 3 题 × 4 臂 = 46 格正式批次）随仓库提交，
+#     只忽略运行日志与冒烟批次——
+#       runs_v5_smoke/           试跑批次（验证脚本能跑通，不入表）
+data/runs_v5/*.log
+data/runs_v5/*.err
+data/runs_v5_smoke*/

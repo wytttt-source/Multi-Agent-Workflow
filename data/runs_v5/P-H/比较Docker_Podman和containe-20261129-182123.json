@@ -1,0 +1,233 @@
+{
+  "topic": "比较Docker、Podman和containerd的镜像管理",
+  "group": "P-H",
+  "ts": "2026-11-29T10:21:23.961545+00:00",
+  "elapsed_seconds": 215.75,
+  "config": {
+    "group": "P-H",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "one_side",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": true,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "Docker",
+        "query": "Docker",
+        "raw": 6,
+        "gated": 6,
+        "filtered": 6,
+        "evidence_chars": 10329,
+        "sources": 6,
+        "avg_summary": 2212.2,
+        "avg_content": 7571.2,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 6,
+          "dropped": 0,
+          "total": 6
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 6.05,
+        "evidence_path": "data\\evidence\\Docker-20261129-181754.md"
+      }
+    ],
+    "skipped": false,
+    "raw": 6,
+    "gated": 6,
+    "filtered": 6,
+    "evidence_chars": 10347,
+    "sources": 6,
+    "providers": [
+      "deepseek"
+    ],
+    "cache": [
+      "disk"
+    ],
+    "cache_sources": [
+      "disk"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": true,
+        "kept": 6,
+        "dropped": 0,
+        "total": 6
+      }
+    ],
+    "elapsed_s": 6.05,
+    "evidence_path": "data\\evidence\\Docker-20261129-181754.md",
+    "retry_query": "比较Docker、Podman和containerd的镜像管理 Podman lang:zh",
+    "retry_mode": "missing_term:Podman"
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "Docker",
+        "Podman",
+        "containerd"
+      ],
+      "hit": [
+        "Docker"
+      ],
+      "missing": [
+        "Podman",
+        "containerd"
+      ],
+      "ratio": 0.333,
+      "body_chars": 185,
+      "truncated": false,
+      "substantive": false,
+      "complete": false,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "答案与证据均缺必答对象：Podman、containerd（属检索缺口，重写文本补不出内容，需换检索式补证据）",
+    "gated_by": "free_reflection",
+    "decision_source": "free_reflection",
+    "repeat_hit": false,
+    "llm_calls": 4,
+    "evidence_count": 6,
+    "result_chars": 806,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 5,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 806,
+    "len_full": 1341,
+    "cited_loose": [
+      "https://cloud.tencent.cn/developer/article/2246200",
+      "https://cloud.tencent.cn/developer/article/2726781"
+    ],
+    "truncated": false,
+    "truncation_hits": [],
+    "final_reason": "补检索成功，基于新证据重写"
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "one_side",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "证据不足",
+        "pass_kind": "rejected",
+        "path": "free",
+        "decision_source": "coverage_rule",
+        "reason": "答案与证据均缺必答对象：Podman、containerd（属检索缺口，重写文本补不出内容，需换检索式补证据）",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R1_evidence_gap",
+        "answer_missing": [
+          "Podman",
+          "containerd"
+        ],
+        "evidence_gap": [
+          "Podman",
+          "containerd"
+        ],
+        "evidence_count": 6,
+        "gate_measured": true,
+        "cited_count": 3,
+        "body_chars": 185,
+        "truncated": false,
+        "llm_calls": 2
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "free",
+        "decision_source": "free_reflection",
+        "reason": "补检索成功，基于新证据重写",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": null,
+        "gate_measured": true,
+        "cited_count": 5,
+        "body_chars": 806,
+        "truncated": false,
+        "llm_calls": 4
+      }
+    ],
+    "first_verdict": "证据不足",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 4,
+      "searches": 2,
+      "elapsed_s": 215.75
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 806,
+    "cited_count": 5,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "free_reflection",
+    "last_round_path": "free",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "one_side:first_object:Docker"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "docker containerd podman 对比 | https://cloud.tencent.cn/developer/article/2246200?policyId=1003",
+    "(无标题) | https://raw.githubusercontent.com/yeasy/docker_practice/refs/heads/master/17_ecosystem/summary.md",
+    "Podman 容器化技术深度解析：从架构到实战 - 学习it | https://cloud.tencent.cn/developer/article/2726781?policyId=1003#1",
+    "90DaysOfDevOps 第 48 天：深入 Docker 替代方案 —— Podman、LXC、Containerd 与周边工具链实战指南 - 成长中心 | https://blog.gitcode.com/d46082778ce7173abe81753bdec00d60.html#1",
+    "怎么通过理解 OCI 标准 Runtime 规范评估从 Docker 转向 Podman 或 Containerd 的架构迁移成本 - 怎么通过理解 OCI 标准 Runtime 规范评估从 Docker 转向 Podman 或 Containerd 的架构迁移成本 | https://www.php.cn/faq/2720749.html#1",
+    "title: 核心概念 - title: 核心概念 | https://raw.githubusercontent.com/xinetzone/tao/refs/heads/main/docs/general/podman/03-core-concepts.md#1"
+  ],
+  "result": "Docker 的镜像管理建立在完整容器平台和 C/S 架构之上：`docker` 命令行通过 REST API 与守护进程 `dockerd` 通信，由后者管理镜像、容器和存储卷，并在需要时下载镜像、启动容器；底层还会涉及 containerd 等组件。对使用者来说，`docker build/pull/push/tag` 等命令构成了一体化的镜像工作流，适合开发、测试和部署。不过，镜像管理能力与守护进程绑定，若镜像构建使用了 Docker Desktop 的 BuildKit 特有语法，迁移到其他工具时就要检查 OCI 兼容性。\n\nPodman 的镜像管理走的是无守护进程、Rootless、兼容 Docker CLI 的路线：`podman` 命令直接 fork/exec，经 conmon 调用 OCI 运行时，不需要常驻的 `dockerd`，因此可以用接近 Docker 的命令完成镜像拉取、构建、推送和运行，并支持原生 Pod 概念。它与 Docker 共享 OCI 镜像和 Registry 生态，标准镜像通常可直接用 `podman pull` 拉取运行；但 CLI 兼容不等于所有构建语义完全一致，迁移时仍要注意 Docker 专有构建扩展。\n\ncontainerd 的镜像管理更偏底层运行时：它通过类似 gRPC 的 API 管理容器和镜像，不提供完整用户界面或其他附加功能，定位是稳定高效、符合 CRI 的核心底层运行时，也是 Docker 的基石之一。它通常由上层平台、Kubernetes 或 Docker 等调用，完成镜像拉取和运行时交付；对普通用户不如 Docker、Podman 的命令行直观，但在需要轻量、可集成的镜像与容器生命周期管理时更合适。总体看，Docker 偏平台化镜像工作流，Podman 是无守护进程的兼容替代，containerd 是底层镜像与运行时管理组件。\n\n【来源】\n- docker containerd podman 对比：https://cloud.tencent.cn/developer/article/2246200?policyId=1003\n- (无标题)：https://raw.githubusercontent.com/yeasy/docker_practice/refs/heads/master/17_ecosystem/summary.md\n- Podman 容器化技术深度解析：从架构到实战：https://cloud.tencent.cn/developer/article/2726781?policyId=1003#1\n- 怎么通过理解 OCI 标准 Runtime 规范评估从 Docker 转向 Podman 或 Containerd 的架构迁移成本：https://www.php.cn/faq/2720749.html#1\n- 核心概念 - title: 核心概念：https://raw.githubusercontent.com/xinetzone/tao/refs/heads/main/docs/general/podman/03-core-concepts.md#1",
+  "artifacts": {
+    "log": "logs\\比较Docker_Podman和containe-20261129-181748.log",
+    "evidence": "data\\evidence\\Docker-20261129-181754.md"
+  }
+}

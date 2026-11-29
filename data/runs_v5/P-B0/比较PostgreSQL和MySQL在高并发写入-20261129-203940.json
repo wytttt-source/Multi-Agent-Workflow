@@ -1,0 +1,170 @@
+{
+  "topic": "比较PostgreSQL和MySQL在高并发写入下的吞吐表现",
+  "group": "P-B0",
+  "ts": "2026-11-29T12:39:40.566838+00:00",
+  "elapsed_seconds": 198.48,
+  "config": {
+    "group": "P-B0",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": false,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "conflict",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": true,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "PostgreSQL和MySQL在高并发写入下的吞吐表现",
+        "query": "PostgreSQL和MySQL在高并发写入下的吞吐表现 lang:zh",
+        "raw": 6,
+        "gated": 5,
+        "filtered": 5,
+        "evidence_chars": 7448,
+        "sources": 5,
+        "avg_summary": 998.2,
+        "avg_content": 2871.2,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": false,
+          "reason": "LLM 服务持续不可用: Request timed out.",
+          "total": 5
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 189.34,
+        "evidence_path": "data\\evidence\\PostgreSQL和MySQL在高并发写入下的-20261129-203931.md"
+      }
+    ],
+    "skipped": false,
+    "raw": 6,
+    "gated": 5,
+    "filtered": 5,
+    "evidence_chars": 7488,
+    "sources": 5,
+    "providers": [
+      "deepseek"
+    ],
+    "cache": [
+      "disk"
+    ],
+    "cache_sources": [
+      "disk"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": false,
+        "reason": "LLM 服务持续不可用: Request timed out.",
+        "total": 5
+      }
+    ],
+    "elapsed_s": 189.34,
+    "evidence_path": "data\\evidence\\PostgreSQL和MySQL在高并发写入下的-20261129-203931.md"
+  },
+  "reflection": {
+    "coverage": null,
+    "verdict": "通过",
+    "reason": "基线：关闭反思（E1）",
+    "gated_by": "baseline",
+    "decision_source": "baseline",
+    "repeat_hit": false,
+    "llm_calls": 2,
+    "evidence_count": 5,
+    "result_chars": 532,
+    "pass_kind": "strict"
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "conflict",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "",
+        "decision_source": "baseline",
+        "reason": "基线：关闭反思（E1）",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 5,
+        "gate_measured": false,
+        "cited_count": null,
+        "body_chars": null,
+        "truncated": null,
+        "llm_calls": 2
+      }
+    ],
+    "first_verdict": "通过",
+    "final_verdict": "通过",
+    "outcome": "pass_first_try",
+    "cost": {
+      "llm_calls": 2,
+      "searches": 1,
+      "elapsed_s": 198.48
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 320,
+    "cited_count": 3,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "baseline",
+    "stop_label": "基线：关闭反思（不判）",
+    "hit_limit": false,
+    "replan_count": 0,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "baseline",
+    "last_round_path": "",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "conflict:answer_contradiction"
+  ],
+  "replan_count": 0,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "读写混合TPS差六倍，PostgreSQL与MySQL架构差异实测 - 23339 | https://developer.aliyun.com/article/1756120#1",
+    "PostgreSQL与MySQL在Ubuntu上哪个好 - 问答 | http://www.yisu.com/ask/61054753.html",
+    "Postgres 和 MySQL 应该怎么选？ - 用户11680974 | https://cloud.tencent.cn/developer/article/2563699#1",
+    "MySQL与PostgreSQL怎么选？2026年性能对比 | https://m.zpedu.com/it/db/38255.html",
+    "PostgreSQL与MySQL在CentOS上的比较 | http://www.yisu.com/ask/96294171.html#1"
+  ],
+  "result": "高并发写入吞吐无统一胜负，受事务复杂度、热点和配置影响。资料显示，MySQL的线程模型与InnoDB在简单OLTP短事务中较有优势，8.4典型OLTP可达12万QPS以上，但复杂多表写入易遇锁等待；PostgreSQL用进程模型和MVCC，热点行/复杂事务锁竞争较少，实测TPS可达800+，但写密集可能因存储膨胀需VACUUM，影响持续吞吐。另有实测MySQL简单写入TPS约500+，口径不同不可直接比较，应按业务压测选型。\n\n需要说明的是，两份资料对同一指标的结论正好相反：资料 A 的测试显示该方案把吞吐量提升到基线的 3 倍，资料 B 的数据却显示吞吐量反而低于基线，两者的数据相互矛盾。在测量口径对齐之前，无法判断哪一个结论成立。\n\n【来源】PostgreSQL与MySQL在Ubuntu上哪个好 - 问答 http://www.yisu.com/ask/61054753.html；MySQL与PostgreSQL怎么选？2026年性能对比 https://m.zpedu.com/it/db/38255.html；PostgreSQL与MySQL在CentOS上的比较 http://www.yisu.com/ask/96294171.html#1",
+  "artifacts": {
+    "log": "logs\\比较PostgreSQL和MySQL在高并发写入-20261129-203622.log",
+    "evidence": "data\\evidence\\PostgreSQL和MySQL在高并发写入下的-20261129-203931.md"
+  }
+}

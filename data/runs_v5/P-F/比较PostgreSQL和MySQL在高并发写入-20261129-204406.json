@@ -1,0 +1,237 @@
+{
+  "topic": "比较PostgreSQL和MySQL在高并发写入下的吞吐表现",
+  "group": "P-F",
+  "ts": "2026-11-29T12:44:06.535119+00:00",
+  "elapsed_seconds": 259.03,
+  "config": {
+    "group": "P-F",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "fixed",
+    "inject_fault": "conflict",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": true,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "PostgreSQL和MySQL在高并发写入下的吞吐表现",
+        "query": "PostgreSQL和MySQL在高并发写入下的吞吐表现 lang:zh",
+        "raw": 6,
+        "gated": 5,
+        "filtered": 5,
+        "evidence_chars": 7448,
+        "sources": 5,
+        "avg_summary": 998.2,
+        "avg_content": 2871.2,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 5,
+          "dropped": 0,
+          "total": 5
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 99.98,
+        "evidence_path": "data\\evidence\\PostgreSQL和MySQL在高并发写入下的-20261129-204127.md"
+      },
+      {
+        "topic": "PostgreSQL和MySQL在高并发写入下的吞吐表现",
+        "query": "PostgreSQL和MySQL在高并发写入下的吞吐表现 最新进展 官方文档 lang:zh",
+        "raw": 6,
+        "gated": 0,
+        "filtered": 0,
+        "evidence_chars": 0,
+        "sources": 0,
+        "avg_summary": 0.0,
+        "avg_content": 0.0,
+        "providers": [],
+        "llm_filter": {
+          "applied": false,
+          "reason": "disabled"
+        },
+        "cache": "network",
+        "cache_source": "network",
+        "degraded": false,
+        "elapsed_s": 0.89,
+        "evidence_path": "",
+        "retry_query": "PostgreSQL和MySQL在高并发写入下的吞吐表现 最新进展 官方文档 lang:zh",
+        "retry_mode": "extra_terms",
+        "retry_round": 1
+      }
+    ],
+    "skipped": false,
+    "raw": 6,
+    "gated": 0,
+    "filtered": 0,
+    "evidence_chars": 0,
+    "sources": 0,
+    "providers": [],
+    "cache": [
+      "network"
+    ],
+    "cache_sources": [
+      "network"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": false,
+        "reason": "disabled"
+      }
+    ],
+    "elapsed_s": 0.89,
+    "evidence_path": ""
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "PostgreSQL",
+        "MySQL"
+      ],
+      "hit": [
+        "PostgreSQL",
+        "MySQL"
+      ],
+      "missing": [],
+      "ratio": 1.0,
+      "body_chars": 403,
+      "truncated": false,
+      "substantive": false,
+      "complete": true,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "回答直接围绕主题展开，同时覆盖PostgreSQL和MySQL两个比较对象（覆盖率100%，balance=1.00无偏侧）。【来源】清单完整，5条URL均可在实际检索来源中核验；正文远超120字；证据5条满足硬性门槛。回答诚实区分了'纯写入'与'读写混合'口径，指出核心量化证据（TPS差六倍）为读写混合场景并提示需回原文核验方向，同时说明平台配置影响并建议统一基准测试，处理方式严谨、无偏题或编造。",
+    "gated_by": "llm",
+    "decision_source": "llm",
+    "repeat_hit": false,
+    "llm_calls": 5,
+    "evidence_count": 5,
+    "result_chars": 818,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 5,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 403,
+    "len_full": 818,
+    "cited_loose": [],
+    "truncated": false,
+    "truncation_hits": []
+  },
+  "repair": {
+    "policy": "fixed",
+    "inject_fault": "conflict",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "内容不合格",
+        "pass_kind": "rejected",
+        "path": "local",
+        "decision_source": "gate",
+        "reason": "答案自报两份资料结论相反（相互矛盾），需换检索式找第三方佐证",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R6_conflict",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 5,
+        "gate_measured": true,
+        "cited_count": 3,
+        "body_chars": 338,
+        "truncated": false,
+        "llm_calls": 3
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "",
+        "decision_source": "llm",
+        "reason": "回答直接围绕主题展开，同时覆盖PostgreSQL和MySQL两个比较对象（覆盖率100%，balance=1.00无偏侧）。【来源】清单完整，5条URL均可在实际检索来源中核验；正文远超120字；证据5条满足硬性门槛。回答诚实区分了'纯写入'与'读写混合'口径，指出核心量化证据（TPS差六倍）为读写混合场景并提示需回",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 5,
+        "gate_measured": true,
+        "cited_count": 5,
+        "body_chars": 403,
+        "truncated": false,
+        "llm_calls": 5
+      }
+    ],
+    "first_verdict": "内容不合格",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 5,
+      "searches": 2,
+      "elapsed_s": 259.03
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 403,
+    "cited_count": 5,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "llm",
+    "last_round_path": "",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "conflict:answer_contradiction"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "读写混合TPS差六倍，PostgreSQL与MySQL架构差异实测 - 23339 | https://developer.aliyun.com/article/1756120#1",
+    "PostgreSQL与MySQL在Ubuntu上哪个好 - 问答 | http://www.yisu.com/ask/61054753.html",
+    "Postgres 和 MySQL 应该怎么选？ - 用户11680974 | https://cloud.tencent.cn/developer/article/2563699#1",
+    "MySQL与PostgreSQL怎么选？2026年性能对比 | https://m.zpedu.com/it/db/38255.html",
+    "PostgreSQL与MySQL在CentOS上的比较 | http://www.yisu.com/ask/96294171.html#1"
+  ],
+  "result": "比较 PostgreSQL 与 MySQL 在高并发写入下的吞吐，需先对齐测试口径：同硬件、同版本、同并发数、同事务大小，并区分纯写入与读写混合。给定资料中，阿里云文章以“读写混合TPS差六倍”概括 PostgreSQL 与 MySQL 的架构差异实测，这是最直接的量化线索，说明在读写混合压力下两者吞吐可能存在约六倍差距；但该口径并非纯写入，且标题未标明哪一方更高，引用时应回到原文核验方向与测试条件[1]。腾讯云选型文章、zpedu 的 2026 性能对比，以及 Ubuntu、CentOS 平台上的比较问答，把两者放在具体选型和部署环境中讨论，提示高并发写入吞吐会受平台与配置影响，不能把不同口径直接等同[2][3][4][5]。因此，资料可支持“架构差异会显著影响读写混合吞吐”的判断；面向高并发写入选型，应分别报告纯写入与读写混合 TPS，并用统一基准测试确认，而不宜仅凭单一标题下绝对优劣结论。\n\n【来源】1. 读写混合TPS差六倍，PostgreSQL与MySQL架构差异实测 - 23339 | https://developer.aliyun.com/article/1756120#1；2. PostgreSQL与MySQL在Ubuntu上哪个好 - 问答 | http://www.yisu.com/ask/61054753.html；3. Postgres 和 MySQL 应该怎么选？ - 用户11680974 | https://cloud.tencent.cn/developer/article/2563699#1；4. MySQL与PostgreSQL怎么选？2026年性能对比 | https://m.zpedu.com/it/db/38255.html；5. PostgreSQL与MySQL在CentOS上的比较 | http://www.yisu.com/ask/96294171.html#1",
+  "artifacts": {
+    "log": "logs\\比较PostgreSQL和MySQL在高并发写入-20261129-203947.log",
+    "evidence": ""
+  }
+}

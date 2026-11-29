@@ -1,0 +1,227 @@
+{
+  "topic": "Redis和MySQL的缓存一致性方案",
+  "group": "P-H",
+  "ts": "2026-11-29T10:03:07.276194+00:00",
+  "elapsed_seconds": 41.93,
+  "config": {
+    "group": "P-H",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "one_side",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": true,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "Redis",
+        "query": "Redis",
+        "raw": 6,
+        "gated": 5,
+        "filtered": 5,
+        "evidence_chars": 8634,
+        "sources": 5,
+        "avg_summary": 2748.4,
+        "avg_content": 6688.4,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 5,
+          "dropped": 0,
+          "total": 5
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 3.38,
+        "evidence_path": "data\\evidence\\Redis-20261129-180228.md"
+      }
+    ],
+    "skipped": false,
+    "raw": 6,
+    "gated": 5,
+    "filtered": 5,
+    "evidence_chars": 8651,
+    "sources": 5,
+    "providers": [
+      "deepseek"
+    ],
+    "cache": [
+      "disk"
+    ],
+    "cache_sources": [
+      "disk"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": true,
+        "kept": 5,
+        "dropped": 0,
+        "total": 5
+      }
+    ],
+    "elapsed_s": 3.38,
+    "evidence_path": "data\\evidence\\Redis-20261129-180228.md",
+    "retry_query": "Redis和MySQL的缓存一致性方案 MySQL lang:zh",
+    "retry_mode": "missing_term:MySQL"
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "Redis",
+        "MySQL"
+      ],
+      "hit": [
+        "Redis"
+      ],
+      "missing": [
+        "MySQL"
+      ],
+      "ratio": 0.5,
+      "body_chars": 237,
+      "truncated": false,
+      "substantive": false,
+      "complete": false,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "答案与证据均缺必答对象：MySQL（属检索缺口，重写文本补不出内容，需换检索式补证据）",
+    "gated_by": "free_reflection",
+    "decision_source": "free_reflection",
+    "repeat_hit": false,
+    "llm_calls": 4,
+    "evidence_count": 5,
+    "result_chars": 595,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 4,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 595,
+    "len_full": 952,
+    "cited_loose": [
+      "https://cloud.tencent.cn/developer/article/2721613"
+    ],
+    "truncated": false,
+    "truncation_hits": [],
+    "final_reason": "补检索成功，基于新证据重写"
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "one_side",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "证据不足",
+        "pass_kind": "rejected",
+        "path": "free",
+        "decision_source": "coverage_rule",
+        "reason": "答案与证据均缺必答对象：MySQL（属检索缺口，重写文本补不出内容，需换检索式补证据）",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R1_evidence_gap",
+        "answer_missing": [
+          "MySQL"
+        ],
+        "evidence_gap": [
+          "MySQL"
+        ],
+        "evidence_count": 5,
+        "gate_measured": true,
+        "cited_count": 3,
+        "body_chars": 237,
+        "truncated": false,
+        "llm_calls": 2
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "free",
+        "decision_source": "free_reflection",
+        "reason": "补检索成功，基于新证据重写",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": null,
+        "gate_measured": true,
+        "cited_count": 4,
+        "body_chars": 595,
+        "truncated": false,
+        "llm_calls": 4
+      }
+    ],
+    "first_verdict": "证据不足",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 4,
+      "searches": 2,
+      "elapsed_s": 41.93
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 595,
+    "cited_count": 4,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "free_reflection",
+    "last_round_path": "free",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "one_side:first_object:Redis"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "MySQL 与 Redis 如何保证双写一致性？ - MySQL 与 Redis 如何保证双写一致性？ | https://developer.aliyun.com/article/1685469#1",
+    "MySQL 与 Redis 如何保证双写一致性？ - 云宝助手 | https://bbs.huaweicloud.com/blogs/465645#1",
+    "如何保证Mysql和Redis双写一致性 | https://cloud.tencent.cn/developer/article/2721613?policyId=1003#1",
+    "高并发场景下缓存与数据库双写一致性工程落地与避坑实践 - 云宝助手 | https://bbs.huaweicloud.com/blogs/511155#1",
+    "进阶架构演进：缓存与数据库的双写一致性与多级缓存广播 - 云宝助手 | https://bbs.huaweicloud.com/blogs/502726#1"
+  ],
+  "result": "在 Redis 与 MySQL 并存的系统里，MySQL 是可靠数据源，Redis 是前置缓存；两者是独立存储，写入很难原子完成，因此工程上通常追求最终一致性，而不是任何时刻都强一致。旁路缓存模式（Cache-Aside）是最常见的做法：读请求先查 Redis，未命中再查 MySQL 并回填缓存；写请求先更新 MySQL，再删除 Redis 中对应缓存。删除缓存可以让后续读请求按需懒加载新数据，适合大多数业务场景。但它仍存在短暂不一致窗口，例如数据库更新成功而缓存删除失败，或并发读在删除后把旧值重新回填。\n\n针对上述并发窗口，延迟双删是常见增强方案：在更新数据库前后分别删除缓存，并在更新后延迟一段时间再次删除，以清掉并发读可能回填的旧值；同时可给缓存设置过期时间作为兜底。它能降低“旧值长期留在缓存”的概率，但会引入额外延迟和实现复杂度，且在高并发下仍不能宣称绝对强一致，需要结合业务容忍度使用。\n\n对一致性要求更高、又希望业务代码少侵入的场景，可用 Canal 监听 MySQL binlog，异步删除或更新 Redis 缓存。业务侧只负责写数据库，缓存同步由独立链路完成，便于解耦和做失败重试；但异步链路存在延迟，仍需处理消息顺序、幂等和异常补偿。总体选型应看业务对一致性的要求、读写比例和运维成本：普通业务优先旁路缓存加过期兜底，核心业务再考虑延迟双删或 binlog 异步同步。\n\n【来源】\n- MySQL 与 Redis 如何保证双写一致性？ - MySQL 与 Redis 如何保证双写一致性？ https://developer.aliyun.com/article/1685469#1\n- 如何保证Mysql和Redis双写一致性 https://cloud.tencent.cn/developer/article/2721613?policyId=1003#1\n- 高并发场景下缓存与数据库双写一致性工程落地与避坑实践 - 云宝助手 https://bbs.huaweicloud.com/blogs/511155#1\n- 进阶架构演进：缓存与数据库的双写一致性与多级缓存广播 - 云宝助手 https://bbs.huaweicloud.com/blogs/502726#1",
+  "artifacts": {
+    "log": "logs\\Redis和MySQL的缓存一致性方案-20261129-180225.log",
+    "evidence": "data\\evidence\\Redis-20261129-180228.md"
+  }
+}

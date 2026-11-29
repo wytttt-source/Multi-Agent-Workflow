@@ -1,0 +1,205 @@
+{
+  "topic": "深度学习中注意力机制的原理与作用",
+  "group": "P-H",
+  "ts": "2026-11-29T12:00:28.340341+00:00",
+  "elapsed_seconds": 606.72,
+  "config": {
+    "group": "P-H",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "truncate",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": true,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "深度学习中注意力机制的原理与作用",
+        "query": "深度学习中注意力机制的原理与作用 lang:zh",
+        "raw": 6,
+        "gated": 6,
+        "filtered": 6,
+        "evidence_chars": 10607,
+        "sources": 6,
+        "avg_summary": 1621.7,
+        "avg_content": 5790.7,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": false,
+          "reason": "LLM 服务持续不可用: Request timed out.",
+          "total": 6
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 189.41,
+        "evidence_path": "data\\evidence\\深度学习中注意力机制的原理与作用-20261129-195331.md"
+      }
+    ],
+    "skipped": true,
+    "raw": 0,
+    "gated": 0,
+    "filtered": 0,
+    "evidence_chars": 10607,
+    "sources": 6,
+    "providers": [],
+    "cache": [],
+    "cache_sources": [],
+    "degraded": false,
+    "llm_filter": [],
+    "elapsed_s": 0,
+    "evidence_path": ""
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "注意力"
+      ],
+      "hit": [
+        "注意力"
+      ],
+      "missing": [],
+      "ratio": 1.0,
+      "body_chars": 1106,
+      "truncated": false,
+      "substantive": true,
+      "complete": true,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "规则兜底：反思节点LLM不可用: LLM 服务持续不可用: Request timed out.",
+    "gated_by": "rule_fallback",
+    "decision_source": "rule_fallback",
+    "repeat_hit": false,
+    "llm_calls": 5,
+    "evidence_count": 6,
+    "result_chars": 1708,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 5,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 1106,
+    "len_full": 1708,
+    "cited_loose": [
+      "https://cloud.kepuchina.cn/h5/detail",
+      "https://cloud.kepuchina.cn/newsearch/imgtext"
+    ],
+    "truncated": false,
+    "truncation_hits": []
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "truncate",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "内容不合格",
+        "pass_kind": "rejected",
+        "path": "rewrite",
+        "decision_source": "gate",
+        "reason": "回答疑似截断（结尾停在连接词(以及)），完整性不达标",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R2_answer_gap",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 6,
+        "gate_measured": true,
+        "cited_count": 2,
+        "body_chars": 143,
+        "truncated": true,
+        "llm_calls": 3
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "",
+        "decision_source": "rule_fallback",
+        "reason": "规则兜底：反思节点LLM不可用: LLM 服务持续不可用: Request timed out.",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 6,
+        "gate_measured": true,
+        "cited_count": 5,
+        "body_chars": 1106,
+        "truncated": false,
+        "llm_calls": 5
+      }
+    ],
+    "first_verdict": "内容不合格",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 5,
+      "searches": 1,
+      "elapsed_s": 606.72
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 1106,
+    "cited_count": 5,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "rule_fallback",
+    "last_round_path": "",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "truncate"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "[0013] 深度学习中的注意力机制基本上类似于人类选择性视觉注意机制 | https://patentimages.storage.googleapis.com/ce/e5/cd/f07651e6256062/CN110765841A.pdf#2#2#2",
+    "AI技术原理与大模型：注意力机制-大模型的核心“魔法” | https://cloud.kepuchina.cn/h5/detail?id=7520261333849837568",
+    "一种数据处理方法及相关设备 - 参照图5，图5为一种transformer层的架构示意，如图5所示，神经网络包括嵌入层和至少一个transformer层，至少一个transformer层可以为N个transformer层(N大于0的整数)，其中，每个transformer层包括依次相邻的... | https://patents.google.com/patent/WO2022222854A1#4",
+    "[科普中国]-注意力机制 - 图文 | https://cloud.kepuchina.cn/newSearch/imgText?id=6969061173747961856#1",
+    "一种数据处理方法及相关设备 - 其中，s＝1、2、……n，n为大于1的自然数，Ws为xs的权重，b为神经单元的偏置 | https://patents.google.com/patent/CN116432019A/zh#3",
+    "基于深度学习的蛋白质建模与设计 - 注意力机制网络[32-33] (Attention neural network) 最早由图像数据建模而引入，随后在自然语言处理中发展壮大 | https://actamicro.ijournals.cn/html/cjbcn/2021/11/gc21113863.htm#2"
+  ],
+  "result": "注意力机制源于对人类视觉的研究：由于信息处理存在瓶颈，人会有选择地关注所有信息的一部分，同时忽略其他可见信息；视网膜不同部位的信息处理能力不同，中央凹最敏锐，所以阅读时通常只有少量词被关注和处理。它的两个要点是：决定需要关注输入的哪部分，以及把有限的信息处理资源分配给更重要的部分。深度学习中的注意力机制类似这种选择性视觉注意，核心目标是从众多对当前任务有用的信息中选出更关键的信息；它让神经网络能够专注于输入或特征的子集，选择特定输入，在计算能力有限时成为解决信息超载的一种资源分配方案。认知上还可分出两类：聚焦式注意力是自上而下、有预定目的、依赖任务、主动有意识地聚焦某一对象；基于显著性的注意力是自下而上、由外界刺激驱动、不需要主动干预且和任务无关，常以“赢者通吃”或门控机制把注意力转向突出对象。\n\n早期处理语言主要依赖RNN，它像逐词阅读，把对前词的“记忆”压缩后传给下一步；句子一长，前面的信息容易被挤丢，也不能随时“回头查看”前文，因此“他”到底指谁常让人一头雾水，而且这种逐词串行方式不利于并行化。注意力机制则把序列元素表示为Query、Key、Value：给定Target中的某个元素Query，计算它与各个Key的相似性或相关性，得到每个Key对应Value的权重系数，再对Value加权求和；对每个Q重复运算，就获得整个序列的长程相关性表示。自注意力机制是注意力机制的改进，它减少对外部信息的依赖，更擅长捕捉数据或特征的内部相关性。多头注意力机制为每个序列元素引入多套QKV向量，从不同角度对序列相关性建模。注意力机制本身不天然包含顺序信息，相同字符的序列打乱后Attention层输出可能相同，因此需要位置编码，把位置信息与序列元素信息相加。\n\n作用上，注意力机制能够利用有限注意力资源从大量信息中快速筛选高价值信息，快速提取稀疏数据的重要特征，因而被广泛用于自然语言处理任务，特别是机器翻译；它也能学习序列信息中的长程依赖，并可用于构建大型数据预训练网络，通过大量以Attention为核心的网络模块叠加，在海量序列信息中抽取泛化特征，供下游任务迁移学习。在视觉与行人重识别中，通道注意力和空间注意力可组成混合注意力：通道注意力模块C和空间注意力模块S分别作用于特征向量E不同维度，混合注意力网络H在骨干模型初步提取特征后进一步提取并捕获全局依赖。空间注意力是在图像宽高两个维度上对应不同位置的注意力关注度，可更好关注具有区分度的局部特征；群组图像背景信息比例更大，融合全局和局部特征的注意力算法让特征更关注行人部分、给背景部分较小权重，从而得到更有分辨度的特征向量，提升行人重识别准确度。\n\n【来源】\n- [科普中国]-注意力机制 - 图文，https://cloud.kepuchina.cn/newSearch/imgText?id=6969061173747961856#1\n- AI技术原理与大模型：注意力机制-大模型的核心“魔法”，https://cloud.kepuchina.cn/h5/detail?id=7520261333849837568\n- [0013] 深度学习中的注意力机制基本上类似于人类选择性视觉注意机制（googleapis.com），https://patentimages.storage.googleapis.com/ce/e5/cd/f07651e6256062/CN110765841A.pdf#2#2#2\n- 一种数据处理方法及相关设备 - 其中，s＝1、2、……n，n为大于1的自然数，Ws为xs的权重，b为神经单元的偏置，https://patents.google.com/patent/CN116432019A/zh#3\n- 基于深度学习的蛋白质建模与设计 - 注意力机制网络[32-33] (Attention neural network) 最早由图像数据建模而引入，随后在自然语言处理中发展壮大，https://actamicro.ijournals.cn/html/cjbcn/2021/11/gc21113863.htm#2",
+  "artifacts": {
+    "log": "logs\\深度学习中注意力机制的原理与作用-20261129-195021.log",
+    "evidence": ""
+  }
+}

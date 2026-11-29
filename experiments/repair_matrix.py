@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""v2.4 修复路径四臂对照执行器（17 任务 × 4 臂 = 68 次运行）。
+"""修复路径对照执行器（默认 5 臂 × 任务集；v2.6 主结果 46 格）。
 
 用法：
-    python experiments/repair_matrix.py --dry-run                # 只打印将执行的 68 条命令
+    python experiments/repair_matrix.py --dry-run                # 只打印将执行的命令（默认 20 题 × 5 臂 = 100 条）
     python experiments/repair_matrix.py --arms H                 # 只跑 hybrid 臂（预跑筛题）
     python experiments/repair_matrix.py --tasks D1,D2,D3         # 只跑指定任务（v2.5 的 D 组专测 rewrite）
     python experiments/repair_matrix.py --arms F,R --skip-existing
@@ -169,10 +169,10 @@ def _select(ids: str, tasks: list) -> list:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="v2.4 修复路径四臂对照（17 任务 × 4 臂）")
+    parser = argparse.ArgumentParser(description="修复路径对照执行器（v2.6 主结果：A~D 17 题 × H/H0 + X 3 题 × 4 臂）")
     parser.add_argument("--arms", default=",".join(ARMS),
-                        help="逗号分隔，默认 B0,F,R,H")
-    parser.add_argument("--tasks", default="", help="逗号分隔任务编号，如 A1,B2,D3；留空=全部 17 条")
+                        help="逗号分隔，默认 B0,F,R,H,H0")
+    parser.add_argument("--tasks", default="", help="逗号分隔任务编号，如 A1,B2,X3；留空=任务集全部（v2.6 含 X1~X3，共 20 条）")
     parser.add_argument("--timeout", type=int, default=1200, help="单次运行超时（秒）")
     parser.add_argument("--dry-run", action="store_true", help="只打印将执行的命令")
     parser.add_argument("--skip-existing", action="store_true",

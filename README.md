@@ -13,8 +13,8 @@
 | 层 | 由谁负责 | 判断什么 | 不可用 / 冲突时退到哪 |
 | --- | --- | --- | --- |
 | 语义层 | GLM-5.3-Flash 异构裁判 | 裁判只报 4 类标签（通过 / 内容不合格 / 检索失败 / 分解不合理）+ 理由；落盘再补 降级通过（可读但无支撑）与执行侧 系统繁忙，并把 检索失败 归一为 证据不足 → 共 6 个终态 | 规则兜底（关键词 + 正文字数 + 引用可核验） |
-| 结构层 | 两个可观测规则信号 | 错误分类是否命中硬编码路由、同类型错误是否已重复出现 → 决定走**局部 / 全局**重规划；v2.5 起「有证据的内容缺陷」走**重写**（rewrite：同一批证据改答案、本轮 0 检索） | 回退**自由反思**（不强制分支） |
-| 确定层 | _apply_pass_gate + 覆盖率前置否决 | 只判可枚举的事实：有无【来源】、字数、引用是否可核验、比较对象是否双边覆盖 | 不依赖 LLM（纯规则，可复算） |
+| 结构层 | 三个可观测规则信号 | 错误分类是否命中硬编码路由、同类型错误是否已重复出现 → 决定走**局部 / 全局**重规划；v2.5 起「有证据的内容缺陷」走**重写**（rewrite：同一批证据改答案、本轮 0 检索）；v2.6 补 **R6 冲突规则**（裁判自报「来源相互矛盾」/ 本轮答案自报矛盾 → 换检索式找第三方佐证） | 回退**自由反思**（不强制分支） |
+| 确定层 | _apply_pass_gate + 覆盖率前置否决 + 终检 | 只判可枚举的事实：有无【来源】、字数、引用是否可核验、比较对象是否双边覆盖；v2.6 起同一把尺同时写 `final_check`（终稿合不合格）与 `process.stop_reason`（这次怎么停的） | 不依赖 LLM（纯规则，可复算） |
 
 生成器 DeepSeek-Flash 与裁判 GLM-5.3-Flash 是**两个异构模型**，避免「自己判自己」的宽容偏差；检索走 DeepSeek 官方 Search API + 三层过滤（结构化信号门 → GLM 语义裁判 → 证据装配）。
 
@@ -22,7 +22,7 @@
 
 **1. 反思判定从「LLM 自报」变成「可观测信号交叉验证」**
 
-LLM 只负责说「错在哪」；**是否强制走定向分支**由两个可观测信号裁定 —— 错误分类是否命中硬编码路由、同类错误是否已重复出现。依据不足或信号冲突时放弃强制分支、回退自由反思，于是分类误判不会扩散成「错误的重规划」。两个信号都取自日志里可核对的关键词与历史记录，不依赖模型自报的置信度。
+LLM 只负责说「错在哪」；**是否强制走定向分支**由可观测信号裁定 —— 错误分类是否命中硬编码路由、同类错误是否已重复出现（v2.6 再加一条：裁判是否自报「来源相互矛盾」）。依据不足或信号冲突时放弃强制分支、回退自由反思，于是分类误判不会扩散成「错误的重规划」。这些信号都取自日志里可核对的关键词与历史记录，不依赖模型自报的置信度。
 
 **2. 确定性门控叠在语义判断之上**
 
@@ -40,13 +40,17 @@ replan_count ≤ 3 与独立的 llm_fail_count ≤ 3（执行侧不重复计数�
 
 v2.4 里「答案缺对象、但证据里都有」一律走 `local`（换检索式再搜一遍）—— 拿回来的是同一批资料，缺的其实是「写」。v2.5 把这处改成 `rewrite`：本轮 0 检索、直接拿已有证据重写，判定标准一字未动，关掉 `ENABLE_REWRITE_PATH` 即回到 v2.4 行为。17 题 × 4 臂的 68 份记录里 rewrite 轮为 **F 9 / H 10 / R 0**（`search.skipped=True` 可逐份核对）；H 由此 **17/17** 全修好，平均检索 **1.6 次**为四臂最低（R 2.0、F 2.4）。
 
-> **必须一起写**：省检索来自 rewrite 路径本身 —— F 的平均检索也从 v2.4 的 3.4 次降到 2.4 次；H 比 F 再省 0.8 靠的是 A/B 组的 `free` 路径（原主题 + 缺失对象一次补检索），**这条收益不是 hybrid 独有**。详见 §3.4 与 [docs/v2.5-step2-结论.md](docs/v2.5-step2-结论.md) 第五节第 4 条。
+> **必须一起写**：省检索来自 rewrite 路径本身 —— F 的平均检索也从 v2.4 的 3.4 次降到 2.4 次；H 比 F 再省 0.8 靠的是 A/B 组的 `free` 路径（原主题 + 缺失对象一次补检索），**这条收益不是 hybrid 独有**。详见 §3.4 与 [docs/v2.5-step2-结论.md](docs/v2.5-step2-结论.md) 第五节第 4 条。v2.6 用 H / H0 两臂（只差 `ENABLE_REWRITE_PATH`）重跑同一批 17 题，把这条收益再单独量了一次：17/17 vs 17/17，检索 1.6 vs 2.1，正文 774 vs 524 字（§3.5）。
 
-> **基础设施（不占突破位，也不承担主线结论）**：检索层从必应 HTML 抓取换成 DeepSeek 官方 Search API + 三层过滤（结构化信号门 → GLM 语义裁判 → 证据装配），单条结果变成「标题 / URL / 长摘要 / 正文 / rerank_score」，噪声在装配前被剔除、失败显式可见。它只保证反思层看到的是干净证据，**实验口径与对照见 §3.5（v1 归档）**。
+> **基础设施（不占突破位，也不承担主线结论）**：检索层从必应 HTML 抓取换成 DeepSeek 官方 Search API + 三层过滤（结构化信号门 → GLM 语义裁判 → 证据装配），单条结果变成「标题 / URL / 长摘要 / 正文 / rerank_score」，噪声在装配前被剔除、失败显式可见。它只保证反思层看到的是干净证据，**实验口径与对照见 §3.6（v1 归档）**。
+
+**6. 把「终稿合不合格」与「这次怎么停的」拆成两把尺，并补上冲突路径（v2.6）**
+
+v2.5 的汇总表把两件事塞进同一个 `outcome`：修到轮次上限时，**终稿其实可能已经合格**（X3·F 就是 1 例）—— 记成"失败"会把"白跑的轮次成本"和"真没修好"混成一谈。v2.6 让终检与判卷共用一把尺（`final_check.kind`），过程单独记 `stop_reason`（`pass` / `baseline` / `round_limit`）：46 格里 **pass 42 / baseline 3 / round_limit 1**，"撞上限"从此是一个可数的独立类别。同时补 X 组（证据冲突 3 题 × 4 臂）：注入只在答案尾部追加一句与证据相反的断言，长度 / 来源 / 必答对象一概不动 —— B0 无反思在这类题上 **3/3 被判卷通过**，恰好证明「终检合格 ≠ 无矛盾」，所以冲突这类缺陷必须先由门控否决、再由 R6 换一批证据（46 格里 8 个 R6 轮**全部**出现在门控否决的那一轮，A–D 自然题一次没走到）。数据与口径见 §3.5。
 
 ## 三、实验数据高光
 
-> 实验分四批：§3.1 E1-E6（v2.0，24 份）→ §3.2 判决器对照（v2.1，18 条）→ §3.3 四臂对照（v2.4，48 份归档）→ **§3.4 四臂对照（v2.5，68 份，主结果）**。前三批的数字未随新口径重算，已在各自小节注明。
+> 实验分五批：§3.1 E1-E6（v2.0，24 份）→ §3.2 判决器对照（v2.1，18 条）→ §3.3 四臂对照（v2.4，48 份归档）→ §3.4 四臂对照（v2.5，68 份归档）→ **§3.5 终检统一 + 冲突组（v2.6，46 格，主结果）**。前四批的数字未随新口径重算，已在各自小节注明；v2.6 只重跑 A–D 的 H / H0 两臂并新增 X 组，B0/F/R 在 A–D 上的数字仍引 §3.4。
 
 ### 3.1 消融实验 E1-E6（24 次运行，data/runs_v2/）
 
@@ -83,7 +87,7 @@ v2.4 里「答案缺对象、但证据里都有」一律走 `local`（换检索�
 3. **门控是双向的（v2.2）**：`_apply_pass_gate` 只做「否决/降级」，`_apply_degrade_rescue` 再把「可读但缺资料」的否决改判 降级通过（声明式兜底 / 无资料兜底 / 未引用来源）；C 列的 4 条真值 降级通过已全部救回（原为 0/5）。救援**永不**把否决改成通过，所以二分类指标与 v2.1 完全一致，只是三态粒度被修正 —— 见 [docs/反思归因表.md](docs/反思归因表.md) 第 5 节。
    > 仍存的粒度缺口只有 1 条：S09「只写域名根」被记为**内容不合格**而非降级通过（编造 URL 与「无效引用」共用同一个否决档），按「降级率」统计时需说明。
 
-### 3.3 修复路径对照（v2.4：4 臂 × 12 题，48 次正式运行；主结果见 §3.4）
+### 3.3 修复路径对照（v2.4：4 臂 × 12 题，48 次正式运行；归档口径，主结果见 §3.5）
 
 > 目的：证明「定向修复（局部/全局）」「自由反思」「两者混合」**各自不可替代**，并量化"白跑率"。
 > 设计与口径见 [docs/修复路径对比实验-设计.md](docs/修复路径对比实验-设计.md)；
@@ -135,13 +139,15 @@ v2.4 里「答案缺对象、但证据里都有」一律走 `local`（换检索�
 > 不能拿它证明"重新联网"（要证明后者需先清 `data/search_cache/`）。
 
 ```powershell
-python experiments/repair_matrix.py --dry-run   # 48 条命令与 env 先看一眼
-python experiments/repair_matrix.py             # 12 题 × 4 臂 → data/runs_v3/P-*/
-python experiments/repair_matrix.py --arms F --tasks A1,C1   # 切片重跑（v2.4 的 18 份补跑就是这么做的）
-python experiments/evaluate_answers.py          # → docs/修复路径对照.md
+python experiments/repair_matrix.py --dry-run --arms B0,F,R,H --tasks A1,A2,A3,A4,B1,B2,B3,B4,C1,C2,C3,C4 --out-dir data/runs_v3   # 48 条命令与 env 先看一眼
+python experiments/repair_matrix.py --arms B0,F,R,H --tasks A1,A2,A3,A4,B1,B2,B3,B4,C1,C2,C3,C4 --out-dir data/runs_v3   # 12 题 × 4 臂 → data/runs_v3/P-*/
+python experiments/repair_matrix.py --arms F --tasks A1,C1 --out-dir data/runs_v3   # 切片重跑（v2.4 的 18 份补跑就是这么做的）
+python experiments/evaluate_answers.py --dir data/runs_v3 --out docs/修复路径对照.md
 ```
 
-### 3.4 修复路径对照（v2.5：新增 rewrite 路径，17 题 × 4 臂 = 68 次正式运行）
+> `--tasks` 不能省：v2.6 起任务集含 X1~X3（共 20 条）、默认臂含 H0，留空会跑成 20 × 5；本节 48 格只跑 A1~C4 这 12 题。
+
+### 3.4 修复路径对照（v2.5：新增 rewrite 路径，17 题 × 4 臂 = 68 次正式运行；归档口径，主结果见 §3.5）
 
 > 目的：v2.5 把「内容缺陷、且证据都在手」的修复从 `local`（换检索式再搜一遍）改成 `rewrite`（复用同一批证据重写），
 > 用 17 题（A 检索缺口 4 / B 三对象结构缺陷 4 / C 内容缺陷 4 / D 内容缺陷 5）× 4 臂，把「换检索式」与「改答案」拆成两个可分离变量。
@@ -168,13 +174,53 @@ python experiments/evaluate_answers.py          # → docs/修复路径对照.md
 **第三步评估（终检收严 + 终态救援，只读回放）**：把终检收严到「先剔掉'资料未提供 X'这类声明句、再数对象覆盖」（`substantive=True`），68 + 48 份回放的结果是 **收严↓ = 0** —— 一格都没翻转，H 的 17/17 由此是稳的，故**不改终检逻辑**；终态救援命中 **2 格（B1·F、B4·F）**，能把 F 的修复率抬到 94%、误判 2 → 0，但救援与判卷同源，会把 F 的 12% 误判率构造性地抹成 0、"误判率"这个指标随之失效，因此**不启用**，只作诊断口径（说明这两格的 `failed` 是过程失败、结果合格）。详见 [docs/v2.5-step2-结论.md](docs/v2.5-step2-结论.md) 第六节。
 
 ```powershell
-python experiments/repair_matrix.py --arms B0,F,R,H   # 17 题 × 4 臂 → data/runs_v4/P-*/
-python experiments/evaluate_answers.py                # → docs/修复路径对照_v2.5.md
+python experiments/repair_matrix.py --arms B0,F,R,H --tasks A1,A2,A3,A4,B1,B2,B3,B4,C1,C2,C3,C4,D1,D2,D3,D4,D5 --out-dir data/runs_v4   # 17 题 × 4 臂 → data/runs_v4/P-*/
+python experiments/evaluate_answers.py --dir data/runs_v4 --out docs/修复路径对照_v2.5.md
 python experiments/replay_rules.py --dir data/runs_v3 --expect-flips 10   # 规则漂移复核
 python experiments/replay_final_check.py              # 第三步评估：收严↓0 / 救援↑2（不启用）
 ```
 
-### 3.5 附录：检索层基础设施改造（v1 口径，不作为主线结论）
+> v2.6 起 `repair_matrix.py` / `evaluate_answers.py` 的默认目录与默认输出已改到 `data/runs_v5/` 与 `docs/修复路径对照_v2.6.md`，**复现本节必须显式带 `--out-dir` / `--dir ... --out ...`**，否则会把 68 份写进 v2.6 主结果目录。
+
+### 3.5 修复路径对照（v2.6：终检统一 + 冲突组 X，46 格；主结果）
+
+> 目的：v2.5 之后还剩两个说不清的地方 —— ① 系统终态与判卷用的不是同一把尺（"修到上限但终稿已合格"会被记成失败，分不清是白跑还是真没修好）；② A–D 四类题走的是「检索缺口 / 结构缺陷 / 内容缺陷」，**证据互相打架**这条路径压根走不到。v2.6 因此做三件事：终检与判卷统一成一把尺（`final_check.kind`）、过程单独记停止原因（`process.stop_reason`）、补 **R6 冲突规则** + **X 组注入**（`INJECT_FAULT=conflict`，只在答案尾部追加一句与证据相反的断言，长度 / 来源 / 必答对象一概不动）。
+> 口径与停止条件见 [docs/v2.6-终检与停止条件.md](docs/v2.6-终检与停止条件.md)；四张表与 46 份逐份明细见 [docs/修复路径对照_v2.6.md](docs/修复路径对照_v2.6.md)（数据源 `data/runs_v5/`，46 份随仓库提交）。
+
+**A～D 组重跑（17 题 × 2 臂 = 34 格，H 与 H0 只差一个 `ENABLE_REWRITE_PATH`）**
+
+| 臂 | n | 修好 | 判卷 通过/降级/否决 | 误判率 | 平均调用 | 平均检索 | 平均修复轮次 | 平均正文(字) | rewrite 轮 |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| H 混合（rewrite 开，本文） | 17 | **17/17** | 17 / 0 / 0 | 0% | 4.8 | **1.6** | 2.1 | 774 | 9 |
+| H0 混合（rewrite 关） | 17 | **17/17** | 17 / 0 / 0 | 0% | 4.9 | 2.1 | 2.1 | 524 | 0 |
+
+1. **rewrite 不动合格率，只动「查几次 / 写多长」**：两臂都是 17/17、误判 0，差别全在检索（1.6 vs 2.1，省 0.5 次）与正文（774 vs 524 字）。C1–C4、D1–D3、D5 这 8 题 H 走 `rewrite`、H0 走 `local`（同一批证据改答案 vs 换检索式再搜一次），B3 是 `rewrite → global`，D4 两臂都回到了 `free` 分支 —— 两个变量确实可分离。
+2. **同配置重跑只承诺"性质稳定"，不承诺逐格复刻**：H 的 rewrite 轮这次是 9（v2.5 记 10），差的那一轮来自 D4（首轮被判成证据不足，走了 `free`）与 C1（这次一轮就过）；合格率与"内容缺陷走重写"这条性质没变，逐格路径会受裁判 LLM 抖动影响。
+3. **A 组 4 题与 B 组 B1/B2/B4 的主力仍是 `free`**（free → free → 通过，4.0~5.0 次调用），与 v2.5 一致：缺对象这类错要的是"补一次检索 + 重写"，不是定向局部修复。
+
+**X 组（证据冲突：3 题 × 4 臂 = 12 格）**
+
+| 臂 | n | 首轮即过 | 修好 | 判卷通过 | 误判率 | 平均调用 | 平均检索 | R6 命中 | 主要路径 |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: | --- |
+| B0 无反思 | 3 | 3 | 0 | 3/3 | 0% | 2.0 | 1.0 | 0/3 | 不判（基线） |
+| F 固定类型 | 3 | 0 | 2（1 撞上限） | 3/3 | **33%（1 次误否决）** | 6.3 | 2.7 | 3/3 | `local` |
+| R 自由反思 | 3 | 0 | 3 | 3/3 | 0% | 5.0 | 2.0 | 3/3 | `free` |
+| H 混合（本文） | 3 | 0 | 3 | 3/3 | 0% | 5.7 | 2.3 | 2/3 | `free` / `global` |
+
+1. **R6 的触发链是「门控否决 → 规则接管」**：46 格里 8 个 R6 轮**全部**出现在门控否决的那一轮（`decision_source=gate`）—— 自报矛盾的答案先被终检挡下，R6 才把这轮接到"换检索式找第三方佐证"；A–D 的自然题一次没走到 R6（没有注入标记，裁判也从没自报"来源相互矛盾"）。所以 R6 不是"更聪明的裁判"，而是把门控已经看见的事实接进路由表。
+2. **B0 3/3 判卷通过 = 终检的盲区，不是基线的实力**：X 组注入只追加一句自相矛盾的话，长度、来源、必答对象全合格 —— 终检查得出"缺对象 / 缺引用 / 被截断"，查不出"两句结论打架"。这正是 R6 存在的理由，也是「终检合格 ≠ 无矛盾」这句话的实验依据。
+3. **R3 排在 R6 前面是设计，不是巧合**：X3·F 的链路是 `R6 → local`（F 策略把 `free` 压成 `local`）→ 裁判改判"分解不合理"→ `R3 → global`（补 3 次检索：1 次整句 + Nginx/HAProxy 拆分，只多 1 条 Nginx 文档、HAProxy 0 命中）→ `R4_repeat` → 3 轮上限；终稿 542 字 / 1 条引用、判卷合格，却记成 `outcome=failed`（**误否决**，46 格里唯一撞上 `round_limit` 的格子）。H 同题首轮即 `R3 → global`，1 轮修好。
+4. **诚实说明**：X 组每组 n=3、单次运行，只能说明"冲突这条路径能被触发、能被修好"，给不出该类错误的错误率；注入只在答案层，不构造检索层冲突。
+
+> 停止原因（46 格）：`pass` 42 / `baseline` 3 / `round_limit` 1。终轮由**规则兜底**（裁判 LLM 超时，按确定性规则给结论）的 3 格是 C1·H、C1·H0、X3·H —— 这几格的"通过"不能当"裁判判准了"用；其中 X3·H 的 R6 缺失与超时无关（首轮就是正常返回的裁判判的"分解不合理 / 证据偏侧"，6 条证据标题全是 Nginx、`balance=0.00`）。
+
+```powershell
+python experiments/repair_matrix.py --arms H,H0 --tasks A1,A2,A3,A4,B1,B2,B3,B4,C1,C2,C3,C4,D1,D2,D3,D4,D5   # A~D 17 题 × 2 臂 → data/runs_v5/P-*/
+python experiments/repair_matrix.py --arms B0,F,R,H --tasks X1,X2,X3   # 冲突组 3 题 × 4 臂 → data/runs_v5/P-*/
+python experiments/evaluate_answers.py                                 # → docs/修复路径对照_v2.6.md（46 格）
+```
+
+### 3.6 附录：检索层基础设施改造（v1 口径，不作为主线结论）
 
 > 本节只交代「怎么保证反思层看到的是干净证据」，不参与反思-重规划的实验结论；数据取自 v1 归档（`data/runs/`，不入库）。
 
@@ -192,7 +238,7 @@ python experiments/replay_final_check.py              # 第三步评估：收严
 ```text
 zhinengti/
  ├── main.py                  # 入口：组装 LangGraph 状态图 + 运行归档
- ├── config.py                # 全局配置、检索参数、State 定义、双模型实例化（37 个开关常量，其中 23 项可用环境变量覆盖，见手册 §2）
+ ├── config.py                # 全局配置、检索参数、State 定义、双模型实例化（39 个开关常量，其中 25 项可用环境变量覆盖，见手册 §2）
  ├── agents/nodes.py          # planner / executor / reflection / free_reflection 四节点（executor 内含 v2.5 的 rewrite 重写分支）
  ├── tools.py                 # 检索层：Search API + 必应降级 + 三层过滤
  ├── prompts.py               # 集中管理的提示词（生成 / 语义过滤 / 质量判定）
@@ -201,9 +247,9 @@ zhinengti/
  ├── run_store.py             # 控制台日志双写 + 结构化运行记录
  ├── check_search.py          # Search/Fetch API 契约探针（改代码前先验字段）
  ├── docs/                    # 设计与实验文档（见下表）
- ├── tests/                   # 离线回归：79 条用例，不联网、不写 data/
+ ├── tests/                   # 离线回归：110 条用例，不联网、不写 data/
  ├── experiments/             # run_matrix.py / repair_matrix.py / build_v2_table.py / evaluate_answers.py / gate_vs_llm.py / reflection_attribution.py / replay_rules.py / replay_final_check.py
- ├── data/                    # 运行产物（首次运行自动创建，已 gitignore）
+ ├── data/                    # 运行产物（data/runs_v5/ 为 v2.6 主结果，随仓库提交；其余 gitignore）
  └── logs/                    # 全链路控制台日志（已 gitignore）
 ```
 
@@ -215,24 +261,26 @@ zhinengti/
 | [docs/实验记录-v2.md](docs/实验记录-v2.md) | 想逐条核对 E1-E6 的终态、引用数、耗时（自动生成，可复算） |
 | [docs/规则vsLLM-混淆矩阵.md](docs/规则vsLLM-混淆矩阵.md) | 想看 18 条样本的构造、混淆矩阵与逐条判定明细 |
 | [docs/反思归因表.md](docs/反思归因表.md) | 想看判定来源分布、重规划空转率、降级救援台账与零翻转核对（自动生成，可复算） |
-| [docs/运行日志与开关手册.md](docs/运行日志与开关手册.md) | 想查反思判定主线、37 个开关常量、运行记录字段字典、复现注意事项 |
+| [docs/运行日志与开关手册.md](docs/运行日志与开关手册.md) | 想查反思判定主线、39 个开关常量、运行记录字段字典、复现注意事项 |
 | [docs/修复路径对比实验-设计.md](docs/修复路径对比实验-设计.md) | 想查四臂（B0/F/R/H）定义、题集注入、判卷口径、效度威胁 |
 | [docs/修复路径对照.md](docs/修复路径对照.md) | 想看 v2.4 的四臂汇总表（归档，数据源 `data/runs_v3/P-*/`） |
-| [docs/修复路径对照_v2.5.md](docs/修复路径对照_v2.5.md) | 想看**当前主结果**：17 题 × 4 臂的四张表 + 68 份逐份明细（自动生成，数据源 `data/runs_v4/P-*/`） |
+| [docs/修复路径对照_v2.6.md](docs/修复路径对照_v2.6.md) | 想看**当前主结果**：46 格（A~D 的 H/H0 + X 冲突组四臂）四张表 + 逐份明细（自动生成，数据源 `data/runs_v5/`） |
+| [docs/v2.6-终检与停止条件.md](docs/v2.6-终检与停止条件.md) | 想看 v2.6 的两把尺、三条铁律，X 组为什么必须存在，以及停止原因（pass/baseline/round_limit）的统计与边界 |
+| [docs/修复路径对照_v2.5.md](docs/修复路径对照_v2.5.md) | 想看 v2.5 归档：17 题 × 4 臂的四张表 + 68 份逐份明细（数据源 `data/runs_v4/P-*/`；B0/F/R 在 A~D 上的数字仍以这份为准） |
 | [docs/v2.5-step2-结论.md](docs/v2.5-step2-结论.md) | 想看 v2.5 能写进论文的三条、必须自我设限的五条，以及第三步评估（收严↓0 / 救援↑2 但**不启用**） |
 | [docs/v2.5-规则表.md](docs/v2.5-规则表.md) | 想核对决策轮口径（46 → 68 份的规则分布）、`rule_fallback` 台账与 13 次超时的重跑说明 |
 | [docs/重规划案例集.md](docs/重规划案例集.md) | 想逐案看"错在哪 → 走了哪条路 → 另外几臂怎么走"（v2.4 复盘 + v2.5 新增三个案例） |
 | [docs/检索层-附录.md](docs/检索层-附录.md) | 想查检索层改造对照、三层过滤链路、exp1-exp7 完整日志与 v1 量化对照 |
 | experiments/run_matrix.py | 复现 E1-E6（环境变量切组，零改代码） |
-| experiments/repair_matrix.py | 复现四臂对照（v2.5 默认 17 题 × 4 臂 = 68 条；`--dry-run` 先看命令，`--arms`/`--tasks` 可切片） |
-| experiments/evaluate_answers.py | 独立判卷 + 四张表 → docs/修复路径对照_v2.5.md（`--dir data/runs_v3` 复核 v2.4 归档，`--stdout` 只打印） |
+| experiments/repair_matrix.py | 复现对照实验（v2.6 默认 `data/runs_v5/`：`--arms H,H0` 跑 A~D 17 题，`--arms B0,F,R,H --tasks X1,X2,X3` 跑冲突组；`--dry-run` 先看命令，`--out-dir data/runs_v4` 复现 v2.5 的 68 条） |
+| experiments/evaluate_answers.py | 独立判卷 + 四张表 → docs/修复路径对照_v2.6.md（`--dir data/runs_v4 --out docs/修复路径对照_v2.5.md` 复核 v2.5 归档，`--dir data/runs_v3` 复核 v2.4，`--stdout` 只打印） |
 | experiments/replay_rules.py | 规则漂移复核：v2.4 记录按 v2.5 规则重放（`--dir data/runs_v3 --expect-flips 10`） |
 | experiments/replay_final_check.py | 第三步评估：终检收严 + 终态救援的只读回放（输出 收严↓0 / 救援↑2，不写 `data/`） |
 | experiments/prune_runs.py | 收敛记录目录：每个 (臂, 题) 只留最新一份（`--dry-run` 先列，`--apply` 移入 `*_superseded/`） |
 | experiments/build_v2_table.py | 由 data/runs_v2/ 重新生成上文的汇总表 |
 | experiments/gate_vs_llm.py | 复现判决器对照（--build 重建样本、--mock 离线复算） |
 | experiments/reflection_attribution.py | 由 data/runs_v2/ 生成判定归因表（不调 LLM） |
-| tests/test_reflection_gate.py、tests/test_gate_corpus.py、tests/test_repair_policy.py | 改门控 / 改样本 / 改修复策略后，先跑这 79 条离线用例 |
+| tests/test_reflection_gate.py、tests/test_gate_corpus.py、tests/test_repair_policy.py、tests/test_final_check.py | 改门控 / 改样本 / 改修复策略 / 改终检后，先跑这 110 条离线用例 |
 
 ## 五、快速运行
 
@@ -249,7 +297,7 @@ python check_search.py "量子计算和经典计算的区别" --count 6 --save
 # 2. 跑一个主题（留空则交互输入）
 python main.py "量子计算和经典计算的区别"
 
-# 3. 离线回归（79 条，不联网、不写 data/）
+# 3. 离线回归（110 条，不联网、不写 data/）
 python -m unittest discover -s tests
 
 # 4. 复现实验
@@ -258,17 +306,20 @@ python experiments/build_v2_table.py         # → docs/实验记录-v2.md
 python experiments/gate_vs_llm.py            # 判决器对照 → docs/规则vsLLM-混淆矩阵.md
 python experiments/reflection_attribution.py # 判定归因表 → docs/反思归因表.md
 
-# 5. 修复路径四臂对照（v2.5：17 题 × 4 臂 = 68 次）
-python experiments/repair_matrix.py --arms B0,F,R,H # --dry-run 先看 68 条命令与 env
-python experiments/evaluate_answers.py              # → docs/修复路径对照_v2.5.md（读 data/runs_v4/）
-python experiments/replay_final_check.py            # 第三步评估：收严↓0 / 救援↑2（不启用）
+# 5. 对照实验（v2.6：46 格 = A~D 17 题 × H/H0 + X 3 题 × 4 臂）
+#    --tasks 不能省：任务集 20 条、默认 5 臂，留空会跑成 100 次
+python experiments/repair_matrix.py --arms H,H0 --tasks A1,A2,A3,A4,B1,B2,B3,B4,C1,C2,C3,C4,D1,D2,D3,D4,D5   # → data/runs_v5/
+python experiments/repair_matrix.py --arms B0,F,R,H --tasks X1,X2,X3   # 冲突组 → data/runs_v5/（--dry-run 先看命令与 env）
+python experiments/evaluate_answers.py                                 # → docs/修复路径对照_v2.6.md（读 data/runs_v5/）
+python experiments/replay_final_check.py                              # 第三步评估（v2.5 口径）：收严↓0 / 救援↑2（不启用）
+# 复核 v2.5 归档：evaluate_answers.py --dir data/runs_v4 --out docs/修复路径对照_v2.5.md
 # 复核 v2.4 归档：evaluate_answers.py --dir data/runs_v3 --out docs/修复路径对照.md
 ```
 
 | 产物 | 位置 | 说明 |
 | --- | --- | --- |
 | 全链路日志 | logs/<主题>-<时间戳>.log | Tee 双写 stdout/stderr，表头记录命令行、模型、实验组与全部判定开关 |
-| 结构化记录 | data/runs_v2/<组>/<主题>-<时间戳>.json | 所有条数 / 字数 / 覆盖率 / 耗时 / 判定来源的唯一来源（字段字典见手册 §3） |
+| 结构化记录 | data/runs_v2/<组>/<主题>-<时间戳>.json（v2.6 主结果在 `data/runs_v5/P-*/`） | 所有条数 / 字数 / 覆盖率 / 耗时 / 判定来源的唯一来源（字段字典见手册 §3） |
 | 检索原始响应 | data/search_cache/<sha1>.json | 缓存键 = provider / query / count / need_content 四元组的 sha1 |
 | 证据块 | data/evidence/<主题>-<时间戳>.md | 送进生成器的证据，可直接作为证据附录 |
 
@@ -276,4 +327,4 @@ python experiments/replay_final_check.py            # 第三步评估：收严�
 
 ---
 
-> 全部数字都能在 experiments/DeepSeek检索-检索层改造成功验证/*.log、data/runs_v2/<组>/*.json、data/runs_v4/P-*/*.json 与 data/gate_vs_llm/*.json 里逐行核对；口径细节、37 个开关常量（23 项环境变量）与反思判定主线见 [docs/运行日志与开关手册.md](docs/运行日志与开关手册.md)，检索层改造与 exp1-exp7 原始日志见 [docs/检索层-附录.md](docs/检索层-附录.md)。
+> 全部数字都能在 experiments/DeepSeek检索-检索层改造成功验证/*.log、data/runs_v2/<组>/*.json、data/runs_v5/P-*/*.json（v2.6 主结果，随仓库提交）、data/runs_v4/P-*/*.json（v2.5 归档）与 data/gate_vs_llm/*.json 里逐行核对；口径细节、39 个开关常量（25 项环境变量）与反思判定主线见 [docs/运行日志与开关手册.md](docs/运行日志与开关手册.md)，检索层改造与 exp1-exp7 原始日志见 [docs/检索层-附录.md](docs/检索层-附录.md)。

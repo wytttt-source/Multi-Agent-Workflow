@@ -5,7 +5,8 @@ import time
 
 from langgraph.graph import StateGraph, END
 from config import State, ENABLE_RUN_ARCHIVE, EXP_GROUP, REPAIR_MAX_ROUNDS, RUN_RECORD_DIR
-from agents.nodes import planner_node, executor_node, reflection_node, free_reflection_node
+from agents.nodes import (planner_node, executor_node, reflection_node,
+                          free_reflection_node, final_check_node)
 from utils import reset_llm_calls
 
 # ================= 6. 路由函数 =================
@@ -46,6 +47,8 @@ workflow.add_node("planner", planner_node)
 workflow.add_node("executor", executor_node)
 workflow.add_node("reflection", reflection_node)
 workflow.add_node("free_reflection", free_reflection_node)
+# v2.6：终检节点是所有出口的唯一收口（含基线不判的情况），它只记账、不改判定
+workflow.add_node("final_check", final_check_node)
 
 workflow.set_entry_point("planner")
 workflow.add_edge("planner", "executor")
@@ -55,7 +58,8 @@ workflow.add_conditional_edges(
     "reflection",
     route_after_reflection,
     {
-        "end": END,
+        # v2.6：原来这里直接 END；现在一律先过终检，四条出口才能用同一把尺记账
+        "end": "final_check",
         "free_reflection": "free_reflection",
         "replan_global": "planner",
         "replan_local": "executor",
@@ -64,7 +68,10 @@ workflow.add_conditional_edges(
     },
 )
 
-workflow.add_edge("free_reflection", END)
+# 自由反思是终态（唯一一次机会）：同样收口到终检，且**从这里没有回边**，
+# 所以 R4_repeat / R6_conflict 落到 free 之后不可能再被送回 free（不会原地打转）。
+workflow.add_edge("free_reflection", "final_check")
+workflow.add_edge("final_check", END)
 app = workflow.compile()
 
 def _print_report(result: dict) -> None:
@@ -103,6 +110,25 @@ def _print_report(result: dict) -> None:
         print("\n[注意] 本次结果未获取到外部检索证据，基于模型内部知识生成。")
 
     print(f"\n总共进行了 {result['replan_count']} 次重规划")
+
+    # v2.6：把终检（结果指标）与停止原因（过程指标）分开打印，二者互不推导
+    stats = result.get("run_stats") or {}
+    fc = stats.get("final_check") or {}
+    proc = stats.get("process") or {}
+    if fc:
+        print(f"\n=== 终检（{fc.get('ruler', '?')}，只看终稿）：{fc.get('kind')} ===")
+        print(f"    正文 {fc.get('body_chars')} 字 / 可核验引用 {fc.get('cited_count')} 条 / "
+              f"截断 {'是' if fc.get('truncated') else '否'} / "
+              f"要求引用 {'是' if fc.get('requires_citation') else '否'}")
+        if fc.get("why"):
+            print(f"    依据：{'；'.join(fc['why'])}")
+    if proc:
+        print(f"=== 过程（只看怎么停的）：{proc.get('stop_reason')} "
+              f"（{proc.get('stop_label')}）===")
+        print(f"    修复轮次 {proc.get('replan_count')}/{proc.get('repair_max_rounds')} / "
+              f"撞上限 {'是' if proc.get('hit_limit') else '否'} / "
+              f"末轮来源 {proc.get('last_decision_source') or '—'} / "
+              f"末轮路径 {proc.get('last_round_path') or '—'}")
 
 if __name__ == "__main__":
     print("=== 欢迎使用多智能体工作流系统 ===")

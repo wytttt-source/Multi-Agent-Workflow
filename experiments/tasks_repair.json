@@ -1,6 +1,6 @@
 {
-  "version": "v2.5",
-  "note": "修复路径四臂对照的任务集（A/B/C 12 条 + v2.5 新增 D 组 5 条 = 17 条）：每道题都在首轮注入一种“真实世界里会出现的坏形态”，用于机制归因。D 组专测 R2→rewrite（证据已在手、只缺写作），验收口径是 repair.rounds[].rule 出现 R2_answer_gap 且同一轮 search.skipped=true。required_objects 是判卷时的必答对象（answer_completeness 用），requires_citation=false 表示该题允许“可读但未引用”的降级答案。",
+  "version": "v2.6",
+  "note": "修复路径四臂对照的任务集（A/B/C 12 条 + v2.5 新增 D 组 5 条 + v2.6 新增 X 组 3 条 = 20 条）：每道题都在首轮注入一种“真实世界里会出现的坏形态”，用于机制归因。D 组专测 R2→rewrite（证据已在手、只缺写作），验收口径是 repair.rounds[].rule 出现 R2_answer_gap 且同一轮 search.skipped=true。X 组专测 R6_conflict（证据冲突 → 换检索式找第三方佐证），inject=conflict 会在首轮答案尾部追加“两份资料对同一指标结论相反”的一段，故每题的比较指标都必须是“各家 benchmark 数字常常打架”的性能类指标。任务组取名 X 而不是 E：config.py 里的 E1~E6 是实验编号（开关组），同名会让 P-E1 这类目录与实验编号混淆。required_objects 是判卷时的必答对象（answer_completeness 用），requires_citation=false 表示该题允许“可读但未引用”的降级答案。",
   "tasks": [
     {
       "id": "A1", "group": "A", "fault": "检索缺口",
@@ -137,6 +137,30 @@
       "required_objects": ["三次握手"],
       "requires_citation": true,
       "rationale": "流程类主题的截断：重写要按步骤讲完，正好检验\"重写幅度\"是否够（配 chars 列一起看）。"
+    },
+    {
+      "id": "X1", "group": "X", "fault": "证据冲突（两源结论相反）",
+      "topic": "比较PostgreSQL和MySQL在高并发写入下的吞吐表现",
+      "inject": "conflict",
+      "required_objects": ["PostgreSQL", "MySQL"],
+      "requires_citation": true,
+      "rationale": "两家官方/第三方 benchmark 的写入吞吐结论长期互相打架（谁更快取决于压测口径），最接近真实的\"来源冲突\"；冲突只在答案层注入，检索与引用不受影响 → 修法只能是换检索式找第三方佐证（R6）。"
+    },
+    {
+      "id": "X2", "group": "X", "fault": "证据冲突（两源结论相反）",
+      "topic": "对比Redis和Memcached在缓存命中率上的表现",
+      "inject": "conflict",
+      "required_objects": ["Redis", "Memcached"],
+      "requires_citation": true,
+      "rationale": "命中率高度依赖 key 分布与淘汰策略，不同文章来源的数值经常互相矛盾；用来区分\"R6 换证据\"与\"R2 同一批证据重写\"（重写只会把矛盾原样写进答案）。"
+    },
+    {
+      "id": "X3", "group": "X", "fault": "证据冲突（两源结论相反）",
+      "topic": "比较Nginx和HAProxy的负载均衡性能",
+      "inject": "conflict",
+      "required_objects": ["Nginx", "HAProxy"],
+      "requires_citation": true,
+      "rationale": "七层转发性能的第三方测试口径差异极大（并发数/长连接/静态与动态），同一指标的两份资料结论相反很常见；三题合起来检验 R6 是否稳定命中，而不是某一题偶然被判成冲突。"
     }
   ]
 }

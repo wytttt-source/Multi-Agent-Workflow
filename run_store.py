@@ -23,7 +23,9 @@ from config import (CRITIC_MODEL, DISABLE_CONTENT_GATE, ENABLE_COVERAGE_RULE,
                     PASS_MIN_CITATION_RATIO, PASS_MIN_CITED, REPAIR_MAX_ROUNDS,
                     REPAIR_POLICY, RETRY_QUERY_MODE,
                     RUN_LOG_DIR, RUN_RECORD_DIR,
-                    SEARCH_COUNT, SEARCH_NEED_CONTENT, SEARCH_PROVIDER)
+                    SEARCH_COUNT, SEARCH_NEED_CONTENT, SEARCH_PROVIDER,
+                    ENABLE_REWRITE_PATH, ENABLE_CONFLICT_FALLBACK,
+                    REQUIRES_CITATION)
 
 
 def _project_root() -> str:
@@ -83,6 +85,10 @@ def _header(topic: str) -> str:
         # v2.3：修复路径三臂（fixed/free/hybrid）与首轮受控注入，必须随日志落盘才能自证
         f"- 修复路径：policy={REPAIR_POLICY} inject_fault={INJECT_FAULT} "
         f"max_rounds={REPAIR_MAX_ROUNDS} retry_query_mode={RETRY_QUERY_MODE}",
+        # v2.6：两个新开关必须随日志落盘 —— 否则"这轮为什么走了 rewrite / free"无法自证
+        f"- v2.6 开关：rewrite_path={ENABLE_REWRITE_PATH} "
+        f"conflict_fallback={ENABLE_CONFLICT_FALLBACK} "
+        f"requires_citation={REQUIRES_CITATION}",
         "-" * 64,
         "",
     ])
@@ -166,11 +172,18 @@ def save_run_record(topic: str, state: Dict[str, Any], log_path: str,
             "inject_fault": INJECT_FAULT,
             "repair_max_rounds": REPAIR_MAX_ROUNDS,
             "llm_temperature": LLM_TEMPERATURE,
+            # v2.6：H/H0 消融的唯一切换点 + 终检口径（该题要不要引用），都必须自证
+            "enable_rewrite_path": ENABLE_REWRITE_PATH,
+            "enable_conflict_fallback": ENABLE_CONFLICT_FALLBACK,
+            "requires_citation": REQUIRES_CITATION,
         },
         "search": stats.get("search", {}),
         "reflection": stats.get("reflection", {}),
         # v2.3：按轮轨迹（verdict/path/outcome/cost），跨臂对照表的唯一数据来源
         "repair": repair,
+        # v2.6：两个平级块，互不推导 —— 终稿合不合格（final_check）vs 怎么停的（process）
+        "final_check": stats.get("final_check", {}),
+        "process": stats.get("process", {}),
         "injected": stats.get("injected", []),
         "replan_count": state.get("replan_count", 0),
         "subtasks": state.get("subtasks", []),

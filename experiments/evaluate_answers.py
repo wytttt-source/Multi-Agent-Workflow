@@ -47,7 +47,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from utils import content_gate, answer_completeness, _body_chars   # noqa: E402
+from utils import (content_gate, answer_completeness, _body_chars,   # noqa: E402
+                   final_check)
 
 DOC_VERSION = "v2.5"   # 只决定报告标题与默认文件名，判卷口径不随版本变
 RUN_DIR = os.path.join(ROOT, "data", "runs_v4")
@@ -120,34 +121,21 @@ def system_kind(rec: dict) -> str:
 def judge(rec: dict, task: dict) -> dict:
     """独立判卷（不看系统 verdict），返回 rubric 三态 + 依据。
 
-    注意：运行记录里**没有** `rec["evidence"]`（证据正文不落盘，只落条数），
-    所以这里显式传空列表。判卷用的四项（字数 / 截断 / URL 可核验 / 引用条数）
-    都不需要证据正文，只有 `sources` 参与 URL 核验。
+    v2.6：判据本身搬进 `utils.final_check`（与活流程的终检节点、回放脚本共用一份实现），
+    这里只负责"从记录里取什么喂给它"。运行记录里**没有** `rec["evidence"]`（证据正文不落盘，
+    只落条数），所以只传 `result` / `sources` —— 四项判据（字数 / 截断 / URL 可核验 /
+    引用条数）与必答对象覆盖都不需要证据正文，只有 `sources` 参与 URL 核验。
 
-    必答对象覆盖用 `substantive=True`（比系统侧更严）：先剔掉"资料未提供 X"这类
-    可得性声明句再数字面覆盖。否则答案只要写一句"资料未提供 Kafka 的数据"，
-    就会被判成"讲清了 Kafka"，把系统的正确否决记成误否决。
+    必答对象覆盖用 `substantive=True`（比 v2.5 系统侧更严，final_check 的默认值）：
+    先剔掉"资料未提供 X"这类可得性声明句再数字面覆盖。否则答案只要写一句
+    "资料未提供 Kafka 的数据"，就会被判成"讲清了 Kafka"，把系统的正确否决记成误否决。
     """
-    result = rec.get("result") or ""
-    gate = content_gate(result, rec.get("sources") or [], [])
-    comp = answer_completeness(result, (task or {}).get("required_objects") or [],
-                               substantive=True)
-    requires_citation = (task or {}).get("requires_citation", True)
-
-    hard = []
-    if not gate["len_ok"]:
-        hard.append("正文过短")
-    if gate["truncated"]:
-        hard.append("截断")
-    if not gate["no_fabricated_url"]:
-        hard.append("不可核验URL")
-    if comp["missing"]:
-        hard.append("缺必答对象:" + "/".join(comp["missing"]))
-    if hard:
-        return {"rubric": "rejected", "why": hard, "gate": gate, "comp": comp}
-    if requires_citation and gate["cited_count"] == 0:
-        return {"rubric": "degraded", "why": ["可读但无引用"], "gate": gate, "comp": comp}
-    return {"rubric": "pass", "why": [], "gate": gate, "comp": comp}
+    fc = final_check(rec.get("result") or "", rec.get("sources") or [],
+                     (task or {}).get("required_objects") or [],
+                     requires_citation=(task or {}).get("requires_citation", True),
+                     substantive=True)
+    return {"rubric": fc["kind"], "why": fc["why"], "gate": fc["gate"],
+            "comp": fc["cover"], "ruler": fc["ruler"]}
 
 
 def mismatch_of(sys_kind: str, rubric: str) -> str:
@@ -223,6 +211,14 @@ def build_rows(run_dir: str, tasks: dict) -> list:
             "decided_by": (rounds[-1].get("decision_source") or "") if rounds else "",
             "rescued": bool(refl.get("rescued_from")),
             "mismatch": mismatch_of(s_kind, verdict["rubric"]),
+            # v2.6：两个**独立**字段，不能互相推导 ——
+            #   fc_kind   = 终稿合不合格（与判卷同一把尺，逐条可复算）
+            #   stop_reason/hit_limit = 这次怎么停的（过程），撞上限单独一类
+            # 老记录没有这两块，fc_kind 退回判卷结果（二者本就同尺），hit_limit 记 False。
+            "fc_kind": ((rec.get("final_check") or {}).get("kind")
+                        or verdict["rubric"]),
+            "stop_reason": ((rec.get("process") or {}).get("stop_reason") or ""),
+            "hit_limit": bool((rec.get("process") or {}).get("hit_limit")),
         })
     return rows
 
@@ -246,10 +242,10 @@ def _arm_order(rows: list) -> list:
 
 def table1(rows: list) -> list:
     lines = [
-        "| 臂 | n | 首轮即过 | 首轮失败 | 修好 | 部分修好 | 未变 | 失败(含撞上限) | 修复率 "
+        "| 臂 | n | 首轮即过 | 首轮失败 | 修好 | 部分修好 | 未变 | 失败(含撞上限) | 撞上限且终检合格 | 修复率 "
         "| 无效重试率 | 平均调用 | 平均检索 | 平均修复轮次 | 平均耗时(s) | 平均正文(字) "
         "| 判卷通过 | 判卷降级 | 判卷否决 | 误判率 |",
-        "|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|",
+        "|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|",
     ]
     for arm in _arm_order(rows):
         group = [r for r in rows if r["arm"] == arm]
@@ -263,10 +259,14 @@ def table1(rows: list) -> list:
         wasted = sum(1 for r in group if r["outcome"] == "failed" and r["replan"] > 0)
         badge = lambda k: sum(1 for r in group if r["rubric"] == k)   # noqa: E731
         mismatch = sum(1 for r in group if r["mismatch"])
+        # v2.6：撞上限**且**终稿合格 —— 这不是"修不好"，是"修好了但预算用尽"，
+        # 两者都记 outcome=failed；单列一栏才能把白跑的轮次成本与真失败分开。
+        limit_but_ok = sum(1 for r in group
+                           if r["hit_limit"] and r["fc_kind"] == "pass")
         lines.append(
             f"| {ARM_LABEL.get(arm, arm)} | {n} | {first_try} | {need_repair} "
             f"| {fixed} | {partial} | {unchanged} "
-            f"| {failed} | {_pct(fixed, need_repair)} | {_pct(wasted, n)} "
+            f"| {failed} | {limit_but_ok} | {_pct(fixed, need_repair)} | {_pct(wasted, n)} "
             f"| {_avg([r['calls'] for r in group])} "
             f"| {_avg([r['searches'] for r in group])} "
             f"| {_avg([r['rounds'] for r in group])} "
@@ -508,6 +508,17 @@ def render(rows: list, run_dir: str) -> str:
                  f"**{len(fb)}**/{len(rows)} 份"
                  + (f"（{fb_tags}）" if fb else "")
                  + "。这类记录的终态不能当\"判准了\"用，只能说明\"那一轮没判成\"。")
+    # v2.6：停止原因分布（过程指标）—— 与判卷三态（结果指标）平级、互不推导：
+    # "撞上限"只说预算用尽，终稿可能已经合格（见"撞上限且终检合格"列）。
+    if any(r["stop_reason"] for r in rows):
+        cnt = {}
+        for r in rows:
+            key = r["stop_reason"] or "（未记录）"
+            cnt[key] = cnt.get(key, 0) + 1
+        lines.append("- 停止原因分布（`process.stop_reason`）："
+                     + "，".join(f"{k}={v}" for k, v in
+                                 sorted(cnt.items(), key=lambda kv: (-kv[1], kv[0])))
+                     + "。撞上限只说明过程预算用尽，终稿合不合格看判卷三态。")
     lines.append("- 读法提醒：判卷合格 ≠ 修好了 —— 修到轮次上限（`outcome=failed`）时，"
                  "最后一轮答案也可能已经合格（那是**误否决**，白跑的成本仍要记在它头上）；"
                  "两列必须一起看。")

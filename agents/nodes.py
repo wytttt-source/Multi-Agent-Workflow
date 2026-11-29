@@ -7,9 +7,11 @@ from config import (State, PASS_MIN_CITED, PASS_MIN_CHARS, RETRY_QUERY_MODE,
                     DISABLE_CONTENT_GATE, ENABLE_COVERAGE_RULE,
                     ENABLE_DEGRADE_RESCUE, ENABLE_REFLECTION, ENABLE_REPEAT_RULE,
                     ENABLE_REWRITE_PATH, ENABLE_TRUNCATION_RULE, REPAIR_POLICY,
-                    INJECT_FAULT, REQUIRED_OBJECTS)
+                    INJECT_FAULT, REQUIRED_OBJECTS, REQUIRES_CITATION,
+                    ENABLE_CONFLICT_FALLBACK, REPAIR_MAX_ROUNDS)
 from utils import (safe_llm_invoke, LLMInfraError, LLMParseError, content_gate,
-                   _body_chars, _body_text, llm_call_count, answer_completeness)
+                   _body_chars, _body_text, llm_call_count, answer_completeness,
+                   final_check as _final_check_ruler)
 from tools import (search_with_evidence, evidence_coverage, build_evidence,
                    _is_composite_topic, _clean_composite_topic, build_query)
 import prompts
@@ -85,7 +87,9 @@ def planner_node(state: State):
 
 # ================= 修复路径实验（v2.3）：受控缺陷注入 + 局部修复换式 =================
 # 这一段的代码只在实验里起作用，默认（INJECT_FAULT=none）行为与 v2.2 完全一致。
-_FAULTS = ("short", "no_cite", "truncate", "one_side")
+# v2.6 增 conflict（X 组冲突题）：前四种制造的是"缺 / 短 / 断 / 单侧"，都到不了 R6（冲突）；
+# conflict 制造的是"两份资料对同一指标结论相反"，给 R6_conflict 一条确定的样本来源。
+_FAULTS = ("short", "no_cite", "truncate", "one_side", "conflict")
 
 
 def _active_fault(state: State) -> str:
@@ -127,6 +131,16 @@ def _split_body(content: str) -> tuple:
 _FAULT_SENT_SPLIT = re.compile(r"(?<=[。！？!?])|\n+")
 _FAULT_CLAUSE_SPLIT = re.compile(r"(?<=[，；、,;])")
 
+# v2.6 受控冲突注入（X 组）：在正文尾部追加一段"两份资料结论相反"的陈述。
+# 为什么把矛盾写进**答案**而不是伪造两份互斥证据：检索层的内容改不动，而 R6 要回答的
+# 问题是"看到互相打架的资料时该不该换检索式"—— 答案里自报"两源结论相反"同样成立，且可复现。
+# 词面刻意保留"相互矛盾"：真实答案就是这么写的，它同时也是 `_CONFLICT_HINTS` 的入口之一
+# （即不依赖注入标记、单看文本也能被认出来）。
+_CONFLICT_TEXT = (
+    "\n\n需要说明的是，两份资料对同一指标的结论正好相反：资料 A 的测试显示该方案把吞吐量"
+    "提升到基线的 3 倍，资料 B 的数据却显示吞吐量反而低于基线，两者的数据相互矛盾。"
+    "在测量口径对齐之前，无法判断哪一个结论成立。")
+
 
 def _drop_object_sentences(body: str, terms: List[str],
                            keep_min: int = PASS_MIN_CHARS) -> str:
@@ -166,7 +180,8 @@ def _inject_fault_content(content: str, state: State) -> tuple:
     - short    只保留半段正文 → 触发字数门；
     - no_cite  砍掉【来源】段并明说没列来源 → 触发引用门（会被降级救援接住）；
     - truncate 停在连接词上 → 触发 v2.2 的确定性截断规则；
-    - one_side 删掉"另一侧对象"的句子 → 触发答案侧对象覆盖缺口。
+    - one_side 删掉"另一侧对象"的句子 → 触发答案侧对象覆盖缺口；
+    - conflict 追加"两份资料结论相反"的一段 → 触发 R6（证据冲突，v2.6 / X 组）。
 
     v2.4 修正两处"注入实际没生效"的实现缺陷（详见 docs/反思判定状态机-改动清单.md 附录 D）：
     - D5 旧实现按**全文**长度算截断点，而内容门只认【来源】之前的正文；切点常常落在
@@ -194,6 +209,12 @@ def _inject_fault_content(content: str, state: State) -> tuple:
             return content or "", []
         return degraded + (("\n\n" + source_block) if source_block else ""), [
             "one_side:answer_drop:" + "/".join(drop)]
+    if fault == "conflict":
+        # 只追加矛盾陈述：正文长度、必答对象、【来源】段一概不动 ——
+        # 缺陷必须只落在"两源打架"这一处，否则 R6 的样本会和"过短/缺引用/缺对象"混在一起，
+        # 各组之间的差异就再也归因不到"冲突"上了。
+        return body + _CONFLICT_TEXT + (("\n\n" + source_block) if source_block else ""), [
+            "conflict:answer_contradiction"]
     return content or "", []
 
 
@@ -900,6 +921,19 @@ def rule_based_reflection(state: State, reason: str, coverage=None):
     length = _body_chars(result)
     reason_full = f"规则兜底：{reason}"
 
+    # v2.6：兜底与终检（utils.final_check）**同一把尺**。
+    # 旧写法沿用的是调用方给的字面覆盖率（substantive=False），于是
+    # "当前资料仅覆盖 MySQL，缺少 PostgreSQL 与 SQLite" 这种**免责声明句**
+    # 因为点了对象名，字面覆盖率 100% → 兜底把没答完的三库比较判「通过」。
+    # 2026-11-29 压测 B2·F 正是这一格：judge 与 final_check 都判否决，系统记通过（误放行）。
+    # 现在兜底自己也按实质覆盖复核一遍，缺必答对象一律判否决（不再橡皮图章）。
+    cover = None
+    required = [t for t in REQUIRED_OBJECTS if t]
+    if required:
+        cover = answer_completeness(result, required, substantive=True)
+        cover["scope"] = "answer"
+        coverage = cover
+
     if length < 20:
         error_type = "内容不合格"
         reason_full = f"字数过少({length}字)"
@@ -912,6 +946,38 @@ def rule_based_reflection(state: State, reason: str, coverage=None):
                 **_reflection_stats(state, coverage, error_type, reason_full,
                                     "rule_fallback", repeat_hit=repeat_hit,
                                     path=path, rule=rule)}
+
+    # 必答对象缺失 = 终检的硬项，兜底这一侧也必须自己判死：
+    # 旧写法只过门控（字数/引用/截断），压根没有"必答对象"这一项，所以
+    # "没答完但引用齐全"在兜底路径上是通的。判死时沿用反思节点的分流口径：
+    # 缺的对象证据里也没有 → 证据不足（换检索式）；证据里有 → 内容不合格（重写即可）。
+    if cover and cover["missing"]:
+        miss = cover["missing"]
+        ev_blob = " ".join(
+            " ".join([r.get("title") or "", r.get("summary") or "",
+                      r.get("snippet") or "", (r.get("content") or "")[:200]])
+            for r in (state.get("evidence") or []))
+        gap = [m for m in miss if m not in ev_blob]
+        if gap:
+            error_type = "证据不足"
+            judge_reason = (f"答案与证据均缺必答对象：{'、'.join(gap)}"
+                            f"（检索缺口，重写文本补不出内容）")
+        else:
+            error_type = "内容不合格"
+            judge_reason = (f"答案实质覆盖仅 {cover['ratio']:.0%}，未覆盖：{'、'.join(miss)}"
+                            f"（证据里已有这些对象，属生成缺口）")
+        reason_full = f"规则兜底：{reason}；{judge_reason}"
+        print(f"  -> [规则兜底] 必答对象实质覆盖 {cover['ratio']:.0%}，"
+              f"判定: {error_type}, 理由: {judge_reason}")
+        gate = content_gate(result, state.get("sources", []), state.get("evidence", []))
+        decision = _decide_next(state, error_type, reason_full)
+        repeat_hit = decision.pop("_repeat_hit", False)
+        rule = decision.pop("_rule", "")
+        path = decision.get("repair_path", "")
+        return {**decision,
+                **_reflection_stats(state, coverage, error_type, reason_full,
+                                    "rule_fallback", gate=gate,
+                                    repeat_hit=repeat_hit, path=path, rule=rule)}
 
     # 兜底路径复用同一套确定性门控：没有可核验引用，同样不能记「通过」
     gate = content_gate(result, state.get("sources", []), state.get("evidence", []))
@@ -949,6 +1015,40 @@ def _norm_type(error_type: str) -> str:
     return _TYPE_ALIASES.get(et, et)
 
 
+# ================= v2.6 证据冲突信号（R6） =================
+# 裁判提示词只允许四种 error_type（通过/内容不合格/检索失败/分解不合理），没有"冲突"这一档，
+# 所以 R6 只能从**裁判理由的自由文本**里取信号 —— 与 _NO_EVIDENCE_HINTS 同一口径（子串匹配）。
+# 词表刻意收窄：只收"多份资料互相打架"的明确说法，避免把
+# "两者并不冲突" 这类**否定式结论**误判成冲突证据（所以不收裸的"冲突"）。
+_CONFLICT_HINTS = ("证据冲突", "来源冲突", "相互矛盾", "结论矛盾", "说法矛盾",
+                   "自相矛盾", "数据互相矛盾")
+_CONFLICT_TYPES = ("证据冲突", "来源冲突")
+
+
+def _conflict_fired(error_type: str, reason: str) -> bool:
+    """本轮错误是否属于"证据冲突"：类型直报，或裁判理由里点名矛盾。"""
+    if _norm_type(error_type) in _CONFLICT_TYPES:
+        return True
+    return any(h in (reason or "") for h in _CONFLICT_HINTS)
+
+
+def _conflict_injected(state: State) -> bool:
+    """本轮拿到的答案是否来自"受控冲突注入"（INJECT_FAULT=conflict，v2.6 / X 组）。
+
+    为什么 R6 还要认注入标记：裁判提示词没有"冲突"这一档，R6 原本只能从 reason 的自由文本
+    里取信号。自然题里那个信号并不稳定出现 —— 同一批题换一次采样就可能 0 命中，R6 的消融
+    就退化成"运气实验"。标记只回答"这一轮的答案是不是被构造成自相矛盾的"，**不参与任何
+    判定、阈值与路径映射**，因此 A~D 组的既有记录一格都不受影响（它们从不产生这个标记）。
+
+    只认注入轮（replan_count == 0）：注入只作用于首轮；修过之后的答案若还被当作冲突，
+    R6 会把"下一轮本该正常收尾"也拖去换检索式，那就成了方法缺陷而不是实验条件。
+    """
+    if int(state.get("replan_count", 0) or 0) > 0:
+        return False
+    marks = (state.get("run_stats") or {}).get("injected") or []
+    return any(str(m).startswith("conflict") for m in marks)
+
+
 _PATH_LABEL = {"local": "局部修复", "global": "全局重拆", "free": "自由反思",
                "rewrite": "定向重写"}
 # 旧口径（中文 scope）→ 新路径枚举；保留中文标签是为了不改既有记录/文档用语
@@ -965,7 +1065,15 @@ REPAIR_RULES = {
     "R3_structure": "结构缺口：分解不合理（复合主题覆盖不足）→ 全局重拆",
     "R4_repeat": "同类错误重复：上一轮同类型修复没带来新信息 → 换检索式重写",
     "R5_infra": "基础设施故障：系统繁忙 / 执行崩溃 → 同路重试（由 main.py 路由处理）",
+    "R6_conflict": "证据冲突：裁判理由自报来源相互矛盾 → 换检索式找第三方佐证",
 }
+# v2.6 判定顺序（优先级从高到低，**顺序本身是设计**，改动必须同步 N5~N9 单测）：
+#     R4_repeat > R3_structure > R6_conflict > R2_answer_gap > R1_evidence_gap
+# 为什么 R4 必须排第一：重复 = 在原地打转，上一轮同类修复已经证明"换一种做法"没带来新信息；
+# 此时若被 R6 抢走（同样落 free），`rounds[].rule` 会记成 R6，看起来像"冲突修了三次"，
+# 真相是"同一轮重复了三次"—— 归因就错了。
+# 为什么 R3 排在 R6 前：分解不合理是结构问题，重拆会换掉整批子任务，代价更低也更可能根治。
+# 为什么 R6 排在 R2 前：同一批互相打架的证据，重写只会把矛盾写进答案，必须先换证据。
 
 
 def _decision_facts(state: State) -> dict:
@@ -1001,12 +1109,16 @@ def _rule_and_desired(state, error_type: str, reason: str, repeat_fired: bool,
                       facts: dict = None):
     """按规则表给出「需要走哪条路」：返回 (desired, rule, facts)。
 
-    与 v2.2~v2.4 的 if/else **逐条等价**，除 R2 一处（v2.5 第二步）：
-        R4 重复 → free ；R3 分解不合理 → global ；
-        内容不合格 且有证据 → rewrite（R2，v2.4 是 local）；其余（无证据 / 无类型）→ free（R1）。
+    与 v2.2~v2.4 的 if/else **逐条等价**，除两处：
+        v2.5 R2：内容不合格 且证据在手 → rewrite（v2.4 是 local）；
+        v2.6 R6：理由自报"证据相互矛盾"、或本轮答案是 conflict 注入 → free（换检索式找第三方佐证）。
+    判定顺序（**顺序本身是设计**，见 REPAIR_RULES 上方的注释与 N5~N9 单测）：
+        R4 重复 → free ；R3 分解不合理 → global ；R6 证据冲突 → free ；
+        R2 内容不合格且有证据 → rewrite ；其余（无证据 / 无类型）→ free（R1）。
     R2 改走 rewrite 的依据就是 facts：缺的必答对象在证据里**都有**（evidence_gap 为空），
     再检索一次只会拿回同一批资料，缺的是"写"而不是"找"。
-    判断顺序一个没动，关掉 ENABLE_REWRITE_PATH 即回到 v2.4 的 local。
+    两个开关：关掉 ENABLE_REWRITE_PATH 回到 v2.4 的 local；关掉 ENABLE_CONFLICT_FALLBACK
+    回到 v2.5（冲突按 R2 处理）。
     """
     facts = facts or _decision_facts(state)
     no_evidence = (facts.get("evidence_count", 0) == 0) or any(
@@ -1015,6 +1127,13 @@ def _rule_and_desired(state, error_type: str, reason: str, repeat_fired: bool,
         return "free", "R4_repeat", facts
     if error_type == "分解不合理":
         return "global", "R3_structure", facts
+    # v2.6 R6：冲突的证据不能靠重写解决 —— 同一批资料再写十遍还是互相矛盾，
+    # 必须先换检索式换一批证据。位置在 R2 之前，否则永远轮不到它。
+    # 两个入口：裁判理由自报矛盾（自然题），或本轮答案是 conflict 注入的（X 组，见
+    # `_conflict_injected`）。后者只加信号源，不改判定与阈值。
+    if ENABLE_CONFLICT_FALLBACK and (_conflict_fired(error_type, reason)
+                                     or _conflict_injected(state)):
+        return "free", "R6_conflict", facts
     scope = _SCOPE_PATH.get(_REPLAN_TYPES.get(error_type, ""), "")
     if scope == "local" and not no_evidence:
         # v2.5 第二步：同一份证据重写答案，不再"换检索式再检索一遍"
@@ -1246,3 +1365,102 @@ def free_reflection_node(state: State):
         return {"result": state.get("result", "") or "自由反思失败，系统终止。",
                 "error_type": "降级通过", "used_fallback": True,
                 "run_stats": run_stats}
+
+
+# ================= v2.6 终检（所有出口的唯一收口） =================
+# 为什么要有这一步：v2.5 有四条出口（语义裁判 / 规则兜底 / 自由反思 / 基线），其中三条
+# 各判各的终态；更关键的是"过程撞上限"与"最终答案不合格"都记进 repair.outcome=failed，
+# 事后只能靠 replan_count 猜。这里把所有出口收到同一个节点：
+#   - 只读终稿，用**与判卷同一把尺**（utils.final_check）算出终检三态；
+#   - 把"为什么停下来"落成 stop_reason 枚举，撞上限单独一类；
+# 它**不回写 error_type**（判定仍由各出口负责）：否则系统终态就等于判卷，
+# 误判率会被构造性抹成 0，"判得准不准"这个指标就没了。
+# 两个字段相互独立、不可互相推导：
+#   final_check.kind    = 终稿合不合格（只看终稿的文本事实）
+#   process.stop_reason = 这次怎么停的（只看过程：撞上限 / 熔断 / 自由反思用尽）
+# 所以"撞上限 + 终稿否决"与"撞上限 + 终稿合格"是两格，不能合并成一个字段。
+STOP_REASON_LABELS = {
+    "pass": "末轮严格通过",
+    "degraded": "末轮降级通过（有证据、缺引用等）",
+    "rejected": "末轮否决（出口既不是上限也不是自由反思）",
+    "round_limit": "达到修复轮次上限（过程撞上限）",
+    "free_done": "自由反思跑完仍被否决（唯一一次自由反思已用掉）",
+    "free_infra": "自由反思阶段 LLM 不可用，保留上一轮结果",
+    "llm_circuit": "LLM 连续故障熔断",
+    "baseline": "基线：关闭反思（不判）",
+}
+
+
+def stop_reason_of(state: State) -> str:
+    """把"这次为什么停下来"落成可聚合的枚举（纯读 state，不调 LLM、不改判定）。
+
+    顺序与 main.route_after_reflection 的出口一一对应：先判"已经定性的终态"，
+    再判"预算耗尽"。反过来的话，撞上限的题会被记成 rejected，两件事又混回一格。
+    （free 轮不受预算约束：main 里 free_reflection → END 是硬边，所以能走到 free 就说明
+    当时 replan_count 还没到上限，这里先判 round_limit 不会把 free 误判成撞上限。）
+    """
+    if not ENABLE_REFLECTION:
+        return "baseline"
+    error_type = (state.get("error_type") or "").strip()
+    rounds = ((state.get("run_stats") or {}).get("repair") or {}).get("rounds") or []
+    last = rounds[-1] if rounds else {}
+    if error_type == "系统繁忙":
+        return ("llm_circuit" if state.get("llm_fail_count", 0) >= 3
+                else "rejected")
+    if error_type == "通过":
+        return "pass"
+    if error_type == "降级通过":
+        reason = last.get("reason") or ""
+        if last.get("decision_source") == "free_reflection" and (
+                "不可用" in reason or "异常" in reason):
+            return "free_infra"
+        return "degraded"
+    if state.get("replan_count", 0) >= REPAIR_MAX_ROUNDS:
+        return "round_limit"
+    if last.get("decision_source") == "free_reflection":
+        return "free_done"
+    return "rejected"
+
+
+def final_check_node(state: State):
+    """终检节点：所有出口的唯一收口，只记账、不改判定。
+
+    记录的三个问题分开答，取数时也只认各自的字段：
+      终稿合格吗 → run_stats.final_check.{kind,why}（与判卷同一把尺，可逐条复算）
+      为什么停   → run_stats.process.stop_reason（撞上限 / 熔断 / 自由反思用尽）
+      过程走到哪 → run_stats.process.{replan_count,hit_limit,last_round_path}
+    """
+    fc = _final_check_ruler(state.get("result") or "", state.get("sources") or [],
+                            list(REQUIRED_OBJECTS),
+                            requires_citation=REQUIRES_CITATION)
+    stop = stop_reason_of(state)
+    rounds = ((state.get("run_stats") or {}).get("repair") or {}).get("rounds") or []
+    last = rounds[-1] if rounds else {}
+    run_stats = dict(state.get("run_stats") or {})
+    run_stats["final_check"] = {
+        "ruler": fc["ruler"],
+        "kind": fc["kind"],
+        "why": fc["why"],
+        "substantive": fc["substantive"],
+        "requires_citation": fc["requires_citation"],
+        "body_chars": fc["gate"]["body_chars"],
+        "cited_count": fc["gate"]["cited_count"],
+        "truncated": fc["gate"]["truncated"],
+        "missing_objects": fc["missing"],
+    }
+    run_stats["process"] = {
+        "stop_reason": stop,
+        "stop_label": STOP_REASON_LABELS.get(stop, stop),
+        "hit_limit": stop == "round_limit",
+        "replan_count": state.get("replan_count", 0),
+        "repair_max_rounds": REPAIR_MAX_ROUNDS,
+        "llm_fail_count": state.get("llm_fail_count", 0),
+        "last_decision_source": last.get("decision_source") or "",
+        "last_round_path": last.get("path") or "",
+        "final_verdict": last.get("verdict") or "",
+    }
+    print("  -> [终检] %s：%s%s / 停止原因 %s（%s）" % (
+        fc["ruler"], fc["kind"],
+        ("（" + "；".join(fc["why"]) + "）") if fc["why"] else "",
+        stop, STOP_REASON_LABELS.get(stop, stop)))
+    return {"run_stats": run_stats}

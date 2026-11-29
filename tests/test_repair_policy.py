@@ -3,11 +3,12 @@
 
 覆盖七组：
     RepairPolicyTest       —— 策略只改"走哪条路"，不改判定（R1~R4）
-    RepairRuleTest         —— 规则编号只做命名，不改变任何路径选择（N1~N4）
-    InjectFaultTest        —— 首轮受控缺陷只作用于第一轮，且形态可被门控识别（F1~F7）
+    RepairRuleTest         —— 规则编号只做命名，不改变任何路径选择（N1~N13；v2.6 增 R6、R4>R6、conflict 注入入口）
+    InjectFaultTest        —— 首轮受控缺陷只作用于第一轮，且形态可被门控识别（F1~F9）
     RepairTraceTest        —— 按轮轨迹与修复结果四态（T1~T2）
     AnswerCompletenessTest —— 补检索重写后的完整性复核（K1~K3）
     CoverageVerdictTest    —— 覆盖率终判看答案侧，证据侧只作提示（K4~K7）
+    RuleFallbackRulerTest  —— 规则兜底与终检共用实质覆盖口径（K12）
     GatePrecedenceTest     —— 截断/过短等硬事实优先于「分解不合理」（G1~G2）
     CoverageHintTest       —— 裁判提示词的覆盖率口径与判定口径同步（M1~M2）
     FreeReflectPromptTest  —— 重写长度口径高于门控阈值（L1）
@@ -146,6 +147,84 @@ class RepairRuleTest(unittest.TestCase):
         self.assertIn("evidence_gap", last)
         self.assertEqual(last["evidence_count"], len(EVIDENCE))
 
+    # ---- v2.6：R6（证据冲突）与"顺序即设计"（N5~N9） ----
+    # 验收依据：CONFLICT → free 只在"理由自报来源打架"时触发；R4 重复必须压过 R6，
+    # 否则 `rounds[].rule` 会把"同一轮重复三次"记成"冲突修了三次"，归因就错了。
+    CONFLICT = "两份资料相互矛盾：一份说 1ms，另一份说 100ms"
+
+    def test_n5_conflict_reason_routes_to_free(self):
+        decision = self._decide("内容不合格", self.CONFLICT)
+        self.assertEqual((decision["repair_path"], decision["_rule"]),
+                         ("free", "R6_conflict"))
+
+    def test_n6_repeat_outranks_conflict(self):
+        # 同一输入：开重复规则 → R4；关掉重复规则 → 才轮到 R6。两个方向都锁住。
+        history = [f"[内容不合格] {self.CONFLICT}"]
+        with mock.patch.object(nodes, "ENABLE_REPEAT_RULE", True), \
+                mock.patch.object(nodes, "ENABLE_CONFLICT_FALLBACK", True):
+            on = self._decide("内容不合格", self.CONFLICT,
+                              reflection_history=history)
+        with mock.patch.object(nodes, "ENABLE_REPEAT_RULE", False), \
+                mock.patch.object(nodes, "ENABLE_CONFLICT_FALLBACK", True):
+            off = self._decide("内容不合格", self.CONFLICT,
+                               reflection_history=history)
+        self.assertEqual((on["repair_path"], on["_rule"]), ("free", "R4_repeat"))
+        self.assertEqual((off["repair_path"], off["_rule"]), ("free", "R6_conflict"))
+        # R4 命中即返回：规则单值，不会被后置分支覆盖
+        self.assertEqual(on["_rule"], "R4_repeat")
+
+    def test_n7_conflict_switch_off_falls_back_to_rewrite(self):
+        # 关掉 R6 = 回到 v2.5：冲突按"内容不合格且有证据"处理（同一批证据重写）
+        with mock.patch.object(nodes, "ENABLE_CONFLICT_FALLBACK", False):
+            decision = self._decide("内容不合格", self.CONFLICT)
+        self.assertEqual((decision["repair_path"], decision["_rule"]),
+                         ("rewrite", "R2_answer_gap"))
+
+    def test_n8_structure_outranks_conflict(self):
+        # 分解不合理是结构问题，先重拆（换整批子任务）比"换检索式"更可能根治
+        decision = self._decide("分解不合理", self.CONFLICT)
+        self.assertEqual((decision["repair_path"], decision["_rule"]),
+                         ("global", "R3_structure"))
+
+    def test_n9_negated_conflict_is_not_a_conflict(self):
+        # 词表刻意不收裸的"冲突"：'两者并不冲突' 是结论，不是证据打架的信号
+        decision = self._decide("内容不合格", "两侧结论并不冲突，只是后者少了延迟数字")
+        self.assertEqual((decision["repair_path"], decision["_rule"]),
+                         ("rewrite", "R2_answer_gap"))
+
+    # ---- v2.6 / X 组：conflict 注入 = R6 的确定性入口（N10~N13） ----
+    # 背景：裁判提示词没有"冲突"这一档，R6 只能从理由文本取信号 —— 自然题命中与否靠运气。
+    # 所以 X 组用"答案被构造成两源结论相反"来定量：标记只加信号源，判定/阈值一格不动。
+    MARKS = {"injected": ["conflict:answer_contradiction"]}
+
+    def test_n10_injected_conflict_fires_without_reason_text(self):
+        # 理由里一个冲突词都没有（"回答过短"），命中只可能来自注入标记
+        decision = self._decide("内容不合格", "回答过短", run_stats=dict(self.MARKS))
+        self.assertEqual((decision["repair_path"], decision["_rule"]),
+                         ("free", "R6_conflict"))
+
+    def test_n11_injected_marker_is_first_round_only(self):
+        # 修过之后的答案不再算冲突：同一标记 + replan_count=1 → 回到 R2（同一批证据重写）
+        decision = self._decide("内容不合格", "回答过短", replan_count=1,
+                                run_stats=dict(self.MARKS))
+        self.assertEqual((decision["repair_path"], decision["_rule"]),
+                         ("rewrite", "R2_answer_gap"))
+
+    def test_n12_injected_conflict_respects_switch_off(self):
+        # ENABLE_CONFLICT_FALLBACK=0 时标记也不得绕过开关（回到 v2.5 的 R2）
+        with mock.patch.object(nodes, "ENABLE_CONFLICT_FALLBACK", False):
+            decision = self._decide("内容不合格", "回答过短", run_stats=dict(self.MARKS))
+        self.assertEqual((decision["repair_path"], decision["_rule"]),
+                         ("rewrite", "R2_answer_gap"))
+
+    def test_n13_fixed_arm_keeps_rule_but_changes_path(self):
+        # F 臂不许自由反思：规则仍记 R6_conflict（"该换检索式"），实际只能落到 local。
+        # 这正是 X 组四臂对比的落点：rule 相同、path 不同 → 差异只能来自策略。
+        decision = self._decide("内容不合格", "回答过短", policy="fixed",
+                                run_stats=dict(self.MARKS))
+        self.assertEqual((decision["repair_path"], decision["_rule"]),
+                         ("local", "R6_conflict"))
+
 
 class InjectFaultTest(unittest.TestCase):
     """注入只为"制造需要修复的样本"，绝不能把修复轮次一起打断。"""
@@ -218,6 +297,32 @@ class InjectFaultTest(unittest.TestCase):
             injected, marks = nodes._inject_fault_content(
                 text, _state(topic="比较Python和Java的并发性能"))
         self.assertEqual((injected, marks), (text, []))
+
+
+    def test_f8_conflict_injects_contradiction_and_keeps_everything_else(self):
+        # X 组的样本条件：缺陷只落在"两源结论相反"这一处，长度/引用/必答对象一概不动。
+        # 否则 R6 的样本会和"过短/缺引用/缺对象"混在一起，四臂差异就归因不到冲突上。
+        text = TWO_OBJECTS + "\n\n【来源】细胞结构 | https://a.com/1"
+        with mock.patch.object(nodes, "INJECT_FAULT", "conflict"):
+            injected, marks = nodes._inject_fault_content(text, _state())
+        body, source_block = nodes._split_body(injected)
+        self.assertEqual(marks, ["conflict:answer_contradiction"])
+        self.assertIn("3 倍", body)          # 资料 A 的结论
+        self.assertIn("反而低于基线", body)   # 资料 B 的相反结论
+        self.assertIn("相互矛盾", body)       # 文本入口：不靠标记也能被 _CONFLICT_HINTS 认出来
+        self.assertTrue(nodes._conflict_fired("内容不合格", injected))
+        self.assertGreater(len(body), len(nodes._split_body(text)[0]))
+        self.assertIn("【来源】", source_block)
+        self.assertGreaterEqual(content_gate(injected, SOURCES, EVIDENCE)["cited_count"], 1)
+        self.assertEqual(answer_completeness(injected, ["Python", "Java"])["missing"], [])
+
+    def test_f9_conflict_only_on_first_round(self):
+        with mock.patch.object(nodes, "INJECT_FAULT", "conflict"):
+            first, marks = nodes._inject_fault_content(LONG, _state())
+            second, marks2 = nodes._inject_fault_content(LONG, _state(replan_count=1))
+        self.assertEqual(marks, ["conflict:answer_contradiction"])
+        self.assertIn("相互矛盾", first)
+        self.assertEqual((second, marks2), (LONG, []))
 
 
 class RepairTraceTest(unittest.TestCase):
@@ -318,6 +423,27 @@ CELL_ANSWER = ("细胞膜是选择透过性屏障，控制物质进出并参与�
 NEVER_LITERAL_SUBTASKS = ["细胞膜的选择透过性与信号识别机制",
                           "细胞核的转录调控与染色体结构"]
 
+# B2·F 那份实跑答案的骨架（2026-11-29，data/runs_v5_smoke/P-F）：只有 MySQL 讲了内容，
+# PostgreSQL / SQLite 只出现在"资料缺失"的免责声明句里 —— 字面全覆盖、实质缺两个。
+B2_LIKE_ANSWER = (
+    "MySQL 8.0 的 InnoDB 采用 B+ 树聚簇索引：主键索引的叶子节点直接存放行数据，"
+    "二级索引存放主键值，回表后才能取到整行；自适应哈希索引只在热点页上建立。"
+    "当前资料仍仅覆盖 MySQL 9.0/InnoDB 的索引实现，缺少 PostgreSQL 与 SQLite "
+    "的可核验索引实现资料，因此不能写出真正的三库比较摘要；"
+    "需补充两库官方文档后再给结论。"
+    "\n【来源】MySQL 8.0 Manual https://dev.mysql.com/doc/refman/8.0/en/innodb-index-types.html"
+)
+B2_LIKE_OBJECTS = ["MySQL", "PostgreSQL", "SQLite"]
+# 三个对象在证据里都有 → 属"生成缺口"（重写即可），不是"检索缺口"
+B2_LIKE_EVIDENCE = [
+    {"title": "MySQL 8.0 InnoDB 索引", "url": "https://dev.mysql.com/doc/a",
+     "summary": "MySQL 聚簇索引与二级索引", "content": "InnoDB 使用 B+ 树"},
+    {"title": "PostgreSQL 索引类型", "url": "https://www.postgresql.org/docs/b",
+     "summary": "PostgreSQL 支持 B-tree、GIN、GiST", "content": "索引类型一览"},
+    {"title": "SQLite 索引", "url": "https://sqlite.org/c",
+     "summary": "SQLite 使用 B-tree", "content": "索引实现"},
+]
+
 
 class CoverageVerdictTest(unittest.TestCase):
     """覆盖率终判要看**答案**有没有讲到对象，证据侧覆盖只作提示（P2）。"""
@@ -389,8 +515,52 @@ class CoverageVerdictTest(unittest.TestCase):
         self.assertEqual(round0["decision_source"], "coverage_rule")
 
 
+class RuleFallbackRulerTest(unittest.TestCase):
+    """兜底路径与终检共用一把尺（v2.6）。
+
+    背景：裁判 LLM 超时后走 `rule_based_reflection`，旧写法只过确定性门控
+    （字数/引用/截断），压根没有"必答对象"这一项，于是录进 run_stats 的字面覆盖率
+    （substantive=False）把"缺少 PostgreSQL 与 SQLite"这种免责声明句算成已覆盖，
+    没答完的三库比较被判「通过」——2026-11-29 压测 B2·F 就是这一格：
+    judge 与 final_check 都判否决，系统记通过 = 误放行。
+    """
+
+    def test_k12_rule_fallback_uses_substantive_coverage(self):
+        # 前提：这正是"两把尺"分叉的最小输入——字面口径全覆盖，实质口径缺两个对象
+        lenient = answer_completeness(B2_LIKE_ANSWER, B2_LIKE_OBJECTS)
+        self.assertTrue(lenient["complete"])
+        strict = answer_completeness(B2_LIKE_ANSWER, B2_LIKE_OBJECTS, substantive=True)
+        self.assertFalse(strict["complete"])
+        self.assertEqual(strict["missing"], ["PostgreSQL", "SQLite"])
+
+        state = _state(topic="比较MySQL、PostgreSQL和SQLite的索引实现",
+                       result=B2_LIKE_ANSWER,
+                       sources=["MySQL 8.0 Manual | https://dev.mysql.com/doc/a"],
+                       evidence=B2_LIKE_EVIDENCE)
+        # 裁判 LLM 基础设施故障 → 走规则兜底（与 B2·F 实跑同一入口）
+        with mock.patch.object(nodes, "REQUIRED_OBJECTS", B2_LIKE_OBJECTS), \
+                mock.patch.object(nodes, "safe_llm_invoke",
+                                  side_effect=nodes.LLMInfraError("单测：裁判超时")):
+            out = nodes.reflection_node(state)
+
+        # 兜底不再盖章：缺必答对象一律否决（三态里的"否决"，与终检 kind=rejected 同侧）
+        self.assertEqual(out["error_type"], "内容不合格")
+        # 证据里已有这两个对象 → 属生成缺口，走重写而不是换检索式
+        self.assertEqual(out["run_stats"]["repair"]["rounds"][0]["path"], "rewrite")
+        refl = out["run_stats"]["reflection"]
+        self.assertEqual(refl["decision_source"], "rule_fallback")
+        # 落盘的覆盖率也必须是实质口径，否则事后复查仍会看到"覆盖率 100%"
+        self.assertTrue(refl["coverage"]["substantive"])
+        self.assertEqual(refl["coverage"]["missing"], ["PostgreSQL", "SQLite"])
+        self.assertIn("未覆盖", refl["reason"])
+        self.assertIn("PostgreSQL", refl["reason"])
+
+
+
+
 class GatePrecedenceTest(unittest.TestCase):
     """答案层硬事实优先于语义判「分解不合理」（P2 续）。
+
 
     旧 48 次里 C 组（截断/过短）同时命中"证据覆盖率 < 100%"与"截断"，
     裁判 LLM 只看前者，判了「分解不合理」→ 全局重拆 → 改完还是截断，白跑一轮。

@@ -103,6 +103,14 @@ ENABLE_REWRITE_PATH = _flag("ENABLE_REWRITE_PATH", True)
 # 留空 = 沿用 v2.1~v2.3 的证据侧覆盖率口径，不影响常规运行与历史记录。
 REQUIRED_OBJECTS = [x.strip() for x in
                     (os.getenv("REQUIRED_OBJECTS", "") or "").split(",") if x.strip()]
+# v2.6 终检口径：该题是否要求「可核验引用」（来自任务集的 requires_citation）。
+# 判卷脚本一直按任务集读这一项，运行记录里却没有 —— 节点侧终检与判卷就不是同一把尺，
+# A2/B3（不要求引用）会被节点判 degraded、被判卷判 pass，凭空多出一格"假错位"。
+# 由 experiments/repair_matrix.py 从任务集注入 "1"/"0"；不设 = True（大多数题要求引用）。
+REQUIRES_CITATION = _flag("REQUIRES_CITATION", True)
+# v2.6 选路规则 R6（证据冲突）：裁判理由自报"来源相互矛盾"时，换检索式找第三方佐证，
+# 而不是在同一批打架的证据上反复重写（越写越乱）。关掉即回到 v2.5 行为。
+ENABLE_CONFLICT_FALLBACK = _flag("ENABLE_CONFLICT_FALLBACK", True)
 
 # ================= 1.4 模型名（代码 / 日志 / 论文三处必须一致） =================
 CRITIC_MODEL = os.getenv("CRITIC_MODEL", "glm-5.3-flash")

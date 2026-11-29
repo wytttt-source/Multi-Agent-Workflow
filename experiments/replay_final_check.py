@@ -48,7 +48,8 @@ for path in (ROOT, os.path.join(ROOT, "experiments")):
     if path not in sys.path:
         sys.path.insert(0, path)
 
-from utils import content_gate, answer_completeness          # noqa: E402
+from utils import (content_gate, answer_completeness,          # noqa: E402
+                   final_check as _util_final_check)
 import evaluate_answers as ev                                # noqa: E402
 
 FLIP_GROUPS = ("收严↓", "救援↑", "硬项不符", "粒度")
@@ -62,36 +63,26 @@ def literal_vs_substantive(result: str, required: list) -> tuple:
 
 
 def final_check(rec: dict, task: dict, substantive: bool = True) -> dict:
-    """新终检：与 `evaluate_answers.judge` 同一把尺子（实质覆盖 + 字数/截断/URL/引用）。
+    """新终检：与 `evaluate_answers.judge` **同一把尺**（v2.6 起就是 `utils.final_check`）。
 
+    v2.6 之前这里自己实现了一份判据，靠人工与判卷同步 —— 回放的价值恰恰是"用同一把尺
+    重算历史记录"，两把尺会把实现差异读成口径变化，所以现在只做取数 + 补回放专用字段：
+      literal  对照尺（substantive=False，= v2.5 系统侧口径）的覆盖明细
+      strict   实质覆盖（判卷口径）的覆盖明细
     只读终稿（`result` / `sources`），不读记录里的任何 verdict。
-    `substantive=False` 是回放用的**对照尺**（= v2.5 系统侧口径：不剔可得性声明句），
-    用它可以判断某次翻转到底是不是"收严"带来的：只有 `lit` 放行、`strict` 否决的格子
-    才算收严的净效应；两把尺都否决的格子是"硬项本来就不符"，与收严无关。
     """
     result = rec.get("result") or ""
     sources = rec.get("sources") or []
     required = (task or {}).get("required_objects") or []
     requires_citation = (task or {}).get("requires_citation", True)
-    gate = content_gate(result, sources, [])
-    literal, strict = literal_vs_substantive(result, required)
-    comp = strict if substantive else literal
-
-    hard = []
-    if not gate["len_ok"]:
-        hard.append("正文过短")
-    if gate["truncated"]:
-        hard.append("截断")
-    if not gate["no_fabricated_url"]:
-        hard.append("不可核验URL")
-    if comp["missing"]:
-        hard.append("缺必答对象:" + "/".join(comp["missing"]))
-    rubric = "rejected" if hard else (
-        "degraded" if requires_citation and gate["cited_count"] == 0 else "pass")
-    return {"rubric": rubric,
-            "why": hard or (["可读但无引用"] if rubric == "degraded" else []),
-            "gate": gate, "literal": literal, "strict": strict,
-            "substantive": bool(substantive)}
+    strict = _util_final_check(result, sources, required, requires_citation,
+                               substantive=True)
+    literal = _util_final_check(result, sources, required, requires_citation,
+                                substantive=False)
+    chosen = strict if substantive else literal
+    return {"rubric": chosen["kind"], "why": chosen["why"], "gate": chosen["gate"],
+            "literal": literal["cover"], "strict": strict["cover"],
+            "substantive": bool(substantive), "ruler": chosen["ruler"]}
 
 
 def load(run_dir: str) -> list:

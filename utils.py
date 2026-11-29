@@ -297,3 +297,55 @@ def answer_completeness(result: str, required_objects: list,
         "complete": (not missing) and (not trunc) and body_chars >= limit,
     }
 
+
+# ================= v2.6 终检（唯一一把尺） =================
+# 为什么放在这里：判卷（experiments/evaluate_answers.judge）与回放
+# （experiments/replay_final_check.final_check）此前各自实现了一遍"终稿是否合格"，
+# 两份实现靠人工同步、没有测试锁住。v2.6 起三处（活流程的终检节点、判卷、回放）
+# 共用这一个函数，口径要改只可能改一处。
+# 判据与 v2.5 判卷**逐条等价**（所以历史表的口径不动）：
+#   硬项（任一命中 → rejected）：正文过短 / 截断 / 不可核验 URL / 缺必答对象
+#   可读但没写引用、且该题要求引用（cited_count == 0）→ degraded
+#   其余 → pass
+# 两条约束：
+#   1) 不读 evidence 正文（运行记录里不落盘，判卷只能传空列表），判定不能依赖它，
+#      否则节点与回放会分叉；
+#   2) 不读系统 verdict（error_type）—— 这是"结果指标"与"过程指标"分离的前提。
+FINAL_CHECK_RULER = "v2.6.1"
+
+
+def final_check(result: str, sources: list, required_objects: list = None,
+                requires_citation: bool = True, substantive: bool = True,
+                min_chars: int = None, min_citation_ratio: float = None) -> dict:
+    """终稿终检：返回三态 kind（pass / degraded / rejected）与逐项依据。
+
+    substantive=True（默认，判卷口径）：先剔除「资料未提供 X」这类可得性声明句
+    再数字面覆盖；False 是 v2.5 系统侧对照口径，只用于回放的成因分类。
+    requires_citation 来自任务集，节点侧由 config.REQUIRES_CITATION 注入。
+    """
+    gate = content_gate(result, sources, [], min_chars=min_chars,
+                        min_citation_ratio=min_citation_ratio)
+    cover = answer_completeness(result, list(required_objects or []),
+                                substantive=substantive)
+    hard = []
+    if not gate["len_ok"]:
+        hard.append("正文过短")
+    if gate["truncated"]:
+        hard.append("截断")
+    if not gate["no_fabricated_url"]:
+        hard.append("不可核验URL")
+    if cover["missing"]:
+        hard.append("缺必答对象:" + "/".join(cover["missing"]))
+    if hard:
+        kind = "rejected"
+    elif requires_citation and gate["cited_count"] == 0:
+        kind = "degraded"
+    else:
+        kind = "pass"
+    why = hard or (["可读但无引用"] if kind == "degraded" else [])
+    return {"ruler": FINAL_CHECK_RULER, "kind": kind, "rubric": kind,
+            "why": why, "gate": gate, "cover": cover,
+            "missing": cover["missing"],
+            "substantive": bool(substantive),
+            "requires_citation": bool(requires_citation)}
+

@@ -145,7 +145,7 @@ python experiments/repair_matrix.py --arms F --tasks A1,C1 --out-dir data/runs_v
 python experiments/evaluate_answers.py --dir data/runs_v3 --out docs/修复路径对照.md
 ```
 
-> `--tasks` 不能省：v2.6 起任务集含 X1-X3（共 20 条）、默认臂含 H0，留空会跑成 20 × 5；本节 48 格只跑 A1-C4 这 12 题。
+> `--tasks` 不能省：v2.6 起任务集含 X1到X3（共 20 条）、默认臂含 H0，留空会跑成 20 × 5；本节 48 格只跑 A1到C4 这 12 题。
 
 ### 3.4 修复路径对照（v2.5：新增 rewrite 路径，17 题 × 4 臂 = 68 次正式运行；归档口径，主结果见 §3.5）
 

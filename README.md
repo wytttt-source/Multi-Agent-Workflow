@@ -211,9 +211,9 @@ python experiments/replay_final_check.py              # 第三步评估：收严
 | H 混合（本文） | 3 | 0 | 3 | 3/3 | 0% | 5.0 | 2.0 | 3/3 | `free` |
 
 1. **判定入口换成了资料本身**：门控链首读 `content_gate.conflict.fired`（逐条证据切句 → 同一对对象 + 同一指标 + 方向相反），R6 读同一份 `facts.evidence_conflict`。注入标记只回答"这轮条件是不是构造的"，**不再参与判定与选路**（`_conflict_injected` 已删，只带标记、资料不冲突时仍走 R2 —— 单测 N11 锁住这一条）。
-2. **H 的链路闭合，而且没变贵**：三题都是 `证据冲突 → R6_conflict → free 换式 → 通过`，5 次调用 / 2 次检索（v2.6 是 5.7 / 2.3）。换式检索词逐条落在表 5：`… 补充资料 最新进展 lang:zh`（free 路径）与 `… 最新进展 官方文档 lang:zh`（F 的 local 路径）—— 它是**通用换式**，不含"第三方 / 独立评测"，R6 靠"换一批结果"而不是"取证式改写"（这是本节最该被追问的一处，已写进限制）。
+2. **H 的链路闭合，而且没变贵**：三题都是 证据冲突 → R6_conflict → free 换式 → 通过，5 次调用 / 2 次检索（v2.6 是 5.7 / 2.3）。换式检索词逐条落在表 5：… 补充资料 最新进展 lang:zh（free 路径）与 … 最新进展 官方文档 lang:zh（F 的 local 路径）—— 它是**通用换式**，不含"第三方 / 独立评测"，R6 靠"换一批结果"而不是"取证式改写"（这是本节最该被追问的一处，已写进限制）。
 3. **F 臂 3/3 撞上限，是策略的结构性代价**：换式后两轮检索都只回来 **0 条**通过门控的结果（`per_query.gated=0`），证据换不掉只能复用上一批 → 冲突仍在 → `R4_repeat` 一直循环到轮次上限。判卷 3/3 通过、过程 3/3 `failed`，正是 v2.6 定义的**误否决**：R6 没有失效，是"不许自由反思"的代价。
-4. **B0 的盲区补上了一部分，但没有补完**：X1·B0 的终稿自己写着"两篇实测结论方向相反"，新硬项 `自报矛盾未消解`（ruler `v2.7.0`）把它判否定（v2.6 同格是判卷通过）；系统侧基线不判、仍记 `通过` → 1 次误放行。X2/X3 的基线答案**只字不提**冲突，终检照样看不出 —— **"终检合格 ≠ 无矛盾"这句话仍然成立**，只是多了一类能被确定性抓到的"自报矛盾"。
+4. **B0 的盲区补上了一部分，但没有补完**：X1·B0 的终稿自己写着"两篇实测结论方向相反"，新硬项 自报矛盾未消解（ruler `v2.7.0`）把它判否定（v2.6 同格是判卷通过）；系统侧基线不判、仍记 通过 → 1 次误放行。X2/X3 的基线答案**只字不提**冲突，终检照样看不出 —— **"终检合格 ≠ 无矛盾"这句话仍然成立**，只是多了一类能被确定性抓到的"自报矛盾"。
 5. **A~D 一格没动，有三条独立证据**：① `python -m unittest discover -s tests` 114 项全绿（新增 N15–N18 锁住否定式与检测器边界）；② v2.4 的 48 份记录回放 36 一致 + 10 处已知 R2 差异、**零新翻转**（`--dir data/runs_v3 --expect-flips 10`）；③ 把检测器直接压到 `data/evidence/*.md` 的**真实证据原文**上（A~D 逐条解析成 items），**258 份档案 0 次误报冲突**。
 
 **X 组逐格明细（表 5 的四个新列：检出 / 冲突对象·指标 / 规则链 / 换式检索词）**
@@ -221,16 +221,16 @@ python experiments/replay_final_check.py              # 第三步评估：收严
 | 格 | 首轮检出 | 冲突对象·指标 | 规则链 | 换式检索词（实际发出） | 调用/检索 | 停止原因·判卷 |
 | --- | --- | --- | --- | --- | --: | --- |
 | X1·B0 | 否 | PostgreSQL vs MySQL（吞吐） | —（基线不判） | — | 2 / 1 | baseline·**否决** |
-| X1·F | 是 | PostgreSQL vs MySQL（吞吐） | R6 → R4 → R4 | `PostgreSQL和MySQL在高并发写入下的吞吐表现 最新进展 官方文档 lang:zh` | 7 / 3 | round_limit·通过 |
-| X1·R | 是 | PostgreSQL vs MySQL（吞吐） | R6 | `比较PostgreSQL和MySQL在高并发写入下的吞吐表现 补充资料 最新进展 lang:zh` | 5 / 2 | pass·通过 |
+| X1·F | 是 | PostgreSQL vs MySQL（吞吐） | R6 → R4 → R4 | PostgreSQL和MySQL在高并发写入下的吞吐表现 最新进展 官方文档 lang:zh | 7 / 3 | round_limit·通过 |
+| X1·R | 是 | PostgreSQL vs MySQL（吞吐） | R6 | 比较PostgreSQL和MySQL在高并发写入下的吞吐表现 补充资料 最新进展 lang:zh | 5 / 2 | pass·通过 |
 | X1·H | 是 | PostgreSQL vs MySQL（吞吐） | R6 | 同上 | 5 / 2 | pass·通过 |
 | X2·B0 | 否 | Redis vs Memcached（命中率） | —（基线不判） | — | 2 / 1 | baseline·通过 |
-| X2·F | 是 | Redis vs Memcached（命中率） | R6 → R4 → R4 | `Redis和Memcached在缓存命中率上的表现 最新进展 官方文档 lang:zh` | 7 / 3 | round_limit·通过 |
-| X2·R | 是 | Redis vs Memcached（命中率） | R6 | `对比Redis和Memcached在缓存命中率上的表现 补充资料 最新进展 lang:zh` | 5 / 2 | degraded·降级 |
+| X2·F | 是 | Redis vs Memcached（命中率） | R6 → R4 → R4 | Redis和Memcached在缓存命中率上的表现 最新进展 官方文档 lang:zh | 7 / 3 | round_limit·通过 |
+| X2·R | 是 | Redis vs Memcached（命中率） | R6 | 对比Redis和Memcached在缓存命中率上的表现 补充资料 最新进展 lang:zh | 5 / 2 | degraded·降级 |
 | X2·H | 是 | Redis vs Memcached（命中率） | R6 | 同上 | 5 / 2 | pass·通过 |
 | X3·B0 | 否 | Nginx vs HAProxy（性能） | —（基线不判） | — | 2 / 1 | baseline·通过 |
-| X3·F | 是 | Nginx vs HAProxy（性能） | R6 → R4 → R4 | `Nginx和HAProxy的负载均衡性能 最新进展 官方文档 lang:zh` | 7 / 3 | round_limit·通过 |
-| X3·R | 是 | Nginx vs HAProxy（性能） | R6 | `比较Nginx和HAProxy的负载均衡性能 补充资料 最新进展 lang:zh` | 5 / 2 | pass·通过 |
+| X3·F | 是 | Nginx vs HAProxy（性能） | R6 → R4 → R4 | Nginx和HAProxy的负载均衡性能 最新进展 官方文档 lang:zh | 7 / 3 | round_limit·通过 |
+| X3·R | 是 | Nginx vs HAProxy（性能） | R6 | 比较Nginx和HAProxy的负载均衡性能 补充资料 最新进展 lang:zh | 5 / 2 | pass·通过 |
 | X3·H | 是 | Nginx vs HAProxy（性能） | R6 | 同上 | 5 / 2 | pass·通过 |
 
 > 读法：R6 只在首轮触发一次（`R6_conflict`）；换式后的轮次若证据仍不达标，会落到 R2（证据不足补检索）或 R4（同类错误重复）——F 臂的 `R4 → R4` 是"不许自由反思"的结构性代价：换式后两轮检索都只回来 0 条过门控结果，只能复用旧证据 → 冲突仍在 → 循环到上限。R / H 的第二轮是没有规则命中的自由重写（`rule` 为空），一次就过。

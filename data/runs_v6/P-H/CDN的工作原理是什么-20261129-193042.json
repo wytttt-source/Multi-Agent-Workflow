@@ -1,0 +1,220 @@
+{
+  "topic": "CDN的工作原理是什么",
+  "group": "P-H",
+  "ts": "2026-11-29T11:30:42.514396+00:00",
+  "elapsed_seconds": 63.92,
+  "config": {
+    "group": "P-H",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "short",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": true,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "CDN的工作原理是什么",
+        "query": "CDN的工作原理是什么 lang:zh",
+        "raw": 6,
+        "gated": 5,
+        "filtered": 5,
+        "evidence_chars": 8681,
+        "sources": 5,
+        "avg_summary": 1814.0,
+        "avg_content": 3751.4,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 5,
+          "dropped": 0,
+          "total": 5
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 5.34,
+        "evidence_path": "data\\evidence\\CDN的工作原理是什么-20261129-192943.md"
+      }
+    ],
+    "skipped": false,
+    "raw": 6,
+    "gated": 5,
+    "filtered": 5,
+    "evidence_chars": 8704,
+    "sources": 5,
+    "providers": [
+      "deepseek"
+    ],
+    "cache": [
+      "disk"
+    ],
+    "cache_sources": [
+      "disk"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": true,
+        "kept": 5,
+        "dropped": 0,
+        "total": 5
+      }
+    ],
+    "elapsed_s": 5.34,
+    "evidence_path": "data\\evidence\\CDN的工作原理是什么-20261129-192943.md",
+    "retry_query": "CDN的工作原理是什么 补充资料 最新进展 lang:zh",
+    "retry_mode": "missing_term:fallback"
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "CDN"
+      ],
+      "hit": [
+        "CDN"
+      ],
+      "missing": [],
+      "ratio": 1.0,
+      "body_chars": 60,
+      "truncated": false,
+      "substantive": false,
+      "complete": false,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "回答在'内容分发与调度等功'处被截断，仅开头提及缓存服务器部署与负载均衡调度，未完整说明CDN工作原理（如DNS调度解析、边缘节点缓存命中、回源机制等），内容不完整且缺乏细节；正文仅约60字，低于120字硬性要求；且缺失【来源】标注，来源不可核验/疑似编造。检索本身有5条有效证据，不属检索失败；主题为单一问题，也无需重新分解，按硬性否决规则判内容不合格。",
+    "gated_by": "free_reflection",
+    "decision_source": "free_reflection",
+    "repeat_hit": false,
+    "llm_calls": 5,
+    "evidence_count": 5,
+    "result_chars": 521,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 3,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 521,
+    "len_full": 873,
+    "cited_loose": [
+      "https://wapbaike.baidu.com/item/%e5%86%85%e5%ae%b9%e5%88%86%e5%8f%91%e7%bd%91%e7%bb%9c/4034265"
+    ],
+    "truncated": false,
+    "truncation_hits": [],
+    "final_reason": "补检索成功，基于新证据重写"
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "short",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "内容不合格",
+        "pass_kind": "rejected",
+        "path": "free",
+        "decision_source": "llm",
+        "reason": "回答在'内容分发与调度等功'处被截断，仅开头提及缓存服务器部署与负载均衡调度，未完整说明CDN工作原理（如DNS调度解析、边缘节点缓存命中、回源机制等），内容不完整且缺乏细节；正文仅约60字，低于120字硬性要求；且缺失【来源】标注，来源不可核验/疑似编造。检索本身有5条有效证据，不属检索失败；主题为单一问题，也无需重",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R1_evidence_gap",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 5,
+        "gate_measured": true,
+        "cited_count": 0,
+        "body_chars": 60,
+        "truncated": false,
+        "llm_calls": 3
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "free",
+        "decision_source": "free_reflection",
+        "reason": "补检索成功，基于新证据重写",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": null,
+        "gate_measured": true,
+        "cited_count": 3,
+        "body_chars": 521,
+        "truncated": false,
+        "llm_calls": 5
+      }
+    ],
+    "first_verdict": "内容不合格",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 5,
+      "searches": 2,
+      "elapsed_s": 63.92
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 521,
+    "cited_count": 3,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "free_reflection",
+    "last_round_path": "free",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "short"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "内容分发网络（互联网技术）_百度百科 - 搜词条 | https://wapbaike.baidu.com/item/%E5%86%85%E5%AE%B9%E5%88%86%E5%8F%91%E7%BD%91%E7%BB%9C/4034265?fromtitle=CDN%E6%8A%80%E6%9C%AF&fromid=2277971#1",
+    "CDN 与静态资源加速核心机制：从回源到边缘计算 - 冒泡提示 | https://bbs.huaweicloud.com/blogs/509063#1",
+    "内容分发网络_百度百科 | https://wapbaike.baidu.com/item/CDN/420951?fr=aladdin&ms=1&rid=11182522942653459303&rt=true&bk_tashuoStyle=topLeft&bk_share=shoubai&bk_sharefr=lemma&from=singlemessage&isappinstalled=0",
+    "内容分发网络 - 内容分发网络 | https://baike.baidu.com/item/%E5%86%85%E5%AE%B9%E5%88%86%E5%8F%91%E7%BD%91%E7%BB%9C/4034265?fromtitle=CDN&fromid=420951&bst=1793032676.b2e09f6d8a24f696#1",
+    "理解CDN：快速内容交付的支柱 | https://trtc.tencentcloud.com/zh/learning/what-is-cdn"
+  ],
+  "result": "CDN的工作原理，概括说是把源站内容“复制”到离用户更近的节点，用空间换时间。用户访问时先做DNS解析，本地DNS按CNAME指向CDN调度域名，全局调度层（GSLB）再根据来源IP、实时网络质量、节点负载等因素选出较优的边缘节点。边缘节点（L1，也称PoP节点）直接与终端用户交互：请求到达后先查缓存，命中就直接返回内容并带上缓存头，从而缩短传输距离、降低延迟，并减少源站压力。关键不是让所有请求都回源，而是让尽可能多的请求在边缘被消化。\n\n如果边缘节点没有命中缓存，它不会立刻把请求全部压给源站，而是向区域节点（L2）请求。区域节点作为内容分发点，承接来自边缘节点的缓存未命中请求，并可在更大范围内缓存和复用内容；当多个边缘节点同时未命中时，回源请求会在中间层被收敛成少量请求，从而逐层吸收流量，降低源站最终承受的请求压力。\n\n再往上，中心节点（L3）是CDN的核心，通常与源服务器交互，并把内容分发给区域节点；区域节点仍未命中时，才回源到源站、对象存储或负载均衡。内容更新会带来传播时延和缓存治理成本，因此CDN还要借助缓存头、刷新和一致性策略管理副本。整体上，智能调度、分层缓存和回源收敛共同构成了CDN“就近获取、逐层回源”的工作原理。\n\n【来源】\n1. 【内容分发网络（互联网技术）_百度百科 - 搜词条】\nURL: https://wapbaike.baidu.com/item/%E5%86%85%E5%AE%B9%E5%88%86%E5%8F%91%E7%BD%91%E7%BB%9C/4034265?fromtitle=CDN%E6%8A%80%E6%9C%AF&fromid=2277971#1\n2. 【CDN 与静态资源加速核心机制：从回源到边缘计算 - 冒泡提示】\nURL: https://bbs.huaweicloud.com/blogs/509063#1\n3. 【理解CDN：快速内容交付的支柱】\nURL: https://trtc.tencentcloud.com/zh/learning/what-is-cdn",
+  "artifacts": {
+    "log": "logs\\CDN的工作原理是什么-20261129-192938.log",
+    "evidence": "data\\evidence\\CDN的工作原理是什么-20261129-192943.md"
+  }
+}

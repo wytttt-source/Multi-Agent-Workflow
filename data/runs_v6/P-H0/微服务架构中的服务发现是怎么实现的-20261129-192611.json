@@ -1,0 +1,216 @@
+{
+  "topic": "微服务架构中的服务发现是怎么实现的",
+  "group": "P-H0",
+  "ts": "2026-11-29T11:26:11.887635+00:00",
+  "elapsed_seconds": 243.27,
+  "config": {
+    "group": "P-H0",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "short",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": false,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "微服务架构中的服务发现是怎么实现的",
+        "query": "微服务架构中的服务发现是怎么实现的 lang:zh",
+        "raw": 6,
+        "gated": 6,
+        "filtered": 5,
+        "evidence_chars": 9107,
+        "sources": 5,
+        "avg_summary": 1687.2,
+        "avg_content": 8180.0,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 5,
+          "dropped": 1,
+          "total": 6
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 171.21,
+        "evidence_path": "data\\evidence\\微服务架构中的服务发现是怎么实现的-20261129-192459.md"
+      }
+    ],
+    "skipped": false,
+    "raw": 6,
+    "gated": 6,
+    "filtered": 5,
+    "evidence_chars": 9136,
+    "sources": 5,
+    "providers": [
+      "deepseek"
+    ],
+    "cache": [
+      "disk"
+    ],
+    "cache_sources": [
+      "disk"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": true,
+        "kept": 5,
+        "dropped": 1,
+        "total": 6
+      }
+    ],
+    "elapsed_s": 171.21,
+    "evidence_path": "data\\evidence\\微服务架构中的服务发现是怎么实现的-20261129-192459.md",
+    "retry_query": "微服务架构中的服务发现是怎么实现的 补充资料 最新进展 lang:zh",
+    "retry_mode": "missing_term:fallback"
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "服务发现"
+      ],
+      "hit": [
+        "服务发现"
+      ],
+      "missing": [],
+      "ratio": 1.0,
+      "body_chars": 60,
+      "truncated": false,
+      "substantive": false,
+      "complete": false,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "回答正文在'并通过心'处被截断，内容不完整，且字数不足120字又未声明降级；同时缺失【来源】部分，来源不可核验。检索有5条主题相关证据（Dubbo、APISIX、服务发现专利等），不属检索失败；主题为单一问题，无需拆解，也不属分解不合理。",
+    "gated_by": "free_reflection",
+    "decision_source": "free_reflection",
+    "repeat_hit": false,
+    "llm_calls": 5,
+    "evidence_count": 3,
+    "result_chars": 765,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 3,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 765,
+    "len_full": 1191,
+    "cited_loose": [],
+    "truncated": false,
+    "truncation_hits": [],
+    "final_reason": "补检索成功，基于新证据重写"
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "short",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "内容不合格",
+        "pass_kind": "rejected",
+        "path": "free",
+        "decision_source": "llm",
+        "reason": "回答正文在'并通过心'处被截断，内容不完整，且字数不足120字又未声明降级；同时缺失【来源】部分，来源不可核验。检索有5条主题相关证据（Dubbo、APISIX、服务发现专利等），不属检索失败；主题为单一问题，无需拆解，也不属分解不合理。",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R1_evidence_gap",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 5,
+        "gate_measured": true,
+        "cited_count": 0,
+        "body_chars": 60,
+        "truncated": false,
+        "llm_calls": 3
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "free",
+        "decision_source": "free_reflection",
+        "reason": "补检索成功，基于新证据重写",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": null,
+        "gate_measured": true,
+        "cited_count": 3,
+        "body_chars": 765,
+        "truncated": false,
+        "llm_calls": 5
+      }
+    ],
+    "first_verdict": "内容不合格",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 5,
+      "searches": 2,
+      "elapsed_s": 243.27
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 765,
+    "cited_count": 3,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "free_reflection",
+    "last_round_path": "free",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "short"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "Dubbo3 应用级服务发现 | https://github.com/apache/dubbo-website/blob/82129610f9b0ae9360c162cacb829ad770b27883/content/zh-cn/blog/java/codeanalysis/v3-service-discovery.md",
+    "服务发现 | https://github.com/apache/dubbo-website/blob/82129610f9b0ae9360c162cacb829ad770b27883/content/zh-cn/overview/what/core-features/service-discovery.md",
+    "从伦敦地铁到云原生：Spring Cloud 发展史与核心知识点详解 - 从伦敦地铁到云原生：Spring Cloud 发展史与核心知识点详解 | https://blog.csdn.net/King_model/article/details/158177444#1"
+  ],
+  "result": "在微服务架构中，服务实例会动态扩缩容、故障迁移，IP 和端口随时变化，因此需要“服务发现”来动态维护可用地址。服务发现通常包含服务提供者、服务消费者和注册中心三个角色：提供者把自身地址注册到注册中心，注册中心负责聚合数据，消费者读取地址列表并订阅变更，地址列表变化时再通知消费者。与只解析域名的传统 DNS 不同，注册中心除了传递 IP 和端口，还能同步序列化类型、方法列表、方法级配置等元数据。不同框架的核心区别，主要体现在注册中心数据如何组织、以什么粒度组织，以及除地址外还同步哪些信息。\n\n以 Dubbo 为例，它提供的是一种 Client-Based 的服务发现机制，依赖 Nacos、Consul、Zookeeper 等第三方注册中心协调过程。Dubbo 提供者实例把 URL 地址注册到注册中心，注册中心对数据聚合，消费者读取地址列表并订阅变更。Dubbo3 的突出特点是按应用粒度聚合实例数据，消费者按消费需求精准订阅，从而避免全量订阅带来的性能瓶颈；同时 SDK 对消费端地址列表处理做了异步、缓存、bitmap 等解析优化，并同步服务端 RPC/HTTP 服务及配置元数据，为更细粒度治理提供基础。\n\n以 Spring Cloud 中常用的 Eureka 为例，服务提供者启动时通过 REST 请求向 Eureka Server 注册服务名、IP、端口等信息，并每隔约 30 秒发送心跳续约；消费者向 Eureka Server 拉取服务列表并缓存到本地，再通过 Ribbon 等负载均衡组件选择一个实例发起调用；如果 Eureka Server 在约 90 秒内未收到心跳，就会把该实例从注册表中剔除。可见，服务发现本质上是由注册中心、注册/续约、拉取/订阅、缓存与通知、健康剔除等机制共同实现的动态地址协调过程。\n\n【来源】\n- Dubbo3 应用级服务发现：https://github.com/apache/dubbo-website/blob/82129610f9b0ae9360c162cacb829ad770b27883/content/zh-cn/blog/java/codeanalysis/v3-service-discovery.md\n- 服务发现：https://github.com/apache/dubbo-website/blob/82129610f9b0ae9360c162cacb829ad770b27883/content/zh-cn/overview/what/core-features/service-discovery.md\n- 从伦敦地铁到云原生：Spring Cloud 发展史与核心知识点详解：https://blog.csdn.net/King_model/article/details/158177444#1",
+  "artifacts": {
+    "log": "logs\\微服务架构中的服务发现是怎么实现的-20261129-192208.log",
+    "evidence": "data\\evidence\\微服务架构中的服务发现是怎么实现的-20261129-192459.md"
+  }
+}

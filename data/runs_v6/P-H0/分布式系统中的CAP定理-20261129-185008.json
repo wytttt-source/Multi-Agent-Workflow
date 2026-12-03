@@ -1,0 +1,241 @@
+{
+  "topic": "分布式系统中的CAP定理",
+  "group": "P-H0",
+  "ts": "2026-11-29T10:50:08.775286+00:00",
+  "elapsed_seconds": 191.52,
+  "config": {
+    "group": "P-H0",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "short",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": false,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "分布式系统中的CAP定理",
+        "query": "分布式系统中的CAP定理 lang:zh",
+        "raw": 6,
+        "gated": 5,
+        "filtered": 4,
+        "evidence_chars": 6926,
+        "sources": 4,
+        "avg_summary": 1760.0,
+        "avg_content": 4838.2,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 4,
+          "dropped": 1,
+          "total": 5
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 35.04,
+        "evidence_path": "data\\evidence\\分布式系统中的CAP定理-20261129-184732.md"
+      },
+      {
+        "topic": "分布式系统中的CAP定理",
+        "query": "分布式系统中的CAP定理 最新进展 官方文档 lang:zh",
+        "raw": 6,
+        "gated": 0,
+        "filtered": 0,
+        "evidence_chars": 0,
+        "sources": 0,
+        "avg_summary": 0.0,
+        "avg_content": 0.0,
+        "providers": [],
+        "llm_filter": {
+          "applied": false,
+          "reason": "disabled"
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 0.0,
+        "evidence_path": "",
+        "retry_query": "分布式系统中的CAP定理 最新进展 官方文档 lang:zh",
+        "retry_mode": "extra_terms",
+        "retry_round": 1
+      }
+    ],
+    "skipped": false,
+    "raw": 6,
+    "gated": 0,
+    "filtered": 0,
+    "evidence_chars": 0,
+    "sources": 0,
+    "providers": [],
+    "cache": [
+      "disk"
+    ],
+    "cache_sources": [
+      "disk"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": false,
+        "reason": "disabled"
+      }
+    ],
+    "elapsed_s": 0.0,
+    "evidence_path": ""
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "一致性",
+        "可用性",
+        "分区"
+      ],
+      "hit": [
+        "一致性",
+        "可用性",
+        "分区"
+      ],
+      "missing": [],
+      "ratio": 1.0,
+      "body_chars": 409,
+      "truncated": false,
+      "substantive": false,
+      "complete": true,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "回答紧扣主题'分布式系统中的CAP定理'，完整讲解三性定义、分区下的取舍及实践权衡，内容准确且字数远超120；含【来源】且4条URL均可在实际检索来源中核验，证据4条≥1。覆盖率0%与balance=0.00仅因证据标题未字面包含主题原词造成的匹配偏差，本题为单对象主题，不存在比较弱侧，balance规则不适用，唯一必答对象已被实质覆盖，故通过。",
+    "gated_by": "llm",
+    "decision_source": "llm",
+    "repeat_hit": false,
+    "llm_calls": 5,
+    "evidence_count": 4,
+    "result_chars": 777,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 4,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 409,
+    "len_full": 777,
+    "cited_loose": [
+      "https://cloud.kepuchina.cn/h5/detail",
+      "https://cloud.tencent.cn/developer/article/2032991"
+    ],
+    "truncated": false,
+    "truncation_hits": []
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "short",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "内容不合格",
+        "pass_kind": "rejected",
+        "path": "local",
+        "decision_source": "llm",
+        "reason": "回答正文仅约60字，低于120字硬性门槛，且文本明显截断（末尾以'C'结尾，未完成）；同时缺少【来源】标注，来源不可核验/疑似编造。内容虽围绕CAP定理定义展开且检索有4条证据，但不满足通过的三项必要条件，需补充细节、完整表述并标注可核验来源。",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R2_answer_gap",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 4,
+        "gate_measured": true,
+        "cited_count": 0,
+        "body_chars": 60,
+        "truncated": false,
+        "llm_calls": 3
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "",
+        "decision_source": "llm",
+        "reason": "回答紧扣主题'分布式系统中的CAP定理'，完整讲解三性定义、分区下的取舍及实践权衡，内容准确且字数远超120；含【来源】且4条URL均可在实际检索来源中核验，证据4条≥1。覆盖率0%与balance=0.00仅因证据标题未字面包含主题原词造成的匹配偏差，本题为单对象主题，不存在比较弱侧，balance规则不适用，唯一必",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 4,
+        "gate_measured": true,
+        "cited_count": 4,
+        "body_chars": 409,
+        "truncated": false,
+        "llm_calls": 5
+      }
+    ],
+    "first_verdict": "内容不合格",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 5,
+      "searches": 2,
+      "elapsed_s": 191.52
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 409,
+    "cited_count": 4,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "llm",
+    "last_round_path": "",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "short"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "图文详情——科普中国资源服务 - [科普中国]-CAP原则 | https://cloud.kepuchina.cn/h5/detail?id=6974124255662841856#1",
+    "分布式系统架构常识：CAP理论。 | https://developer.aliyun.com/article/619324",
+    "分布式系统理论基础2 ：CAP - Java技术江湖 | https://cloud.tencent.cn/developer/article/1547141#1",
+    "分布式理论与分布式事务 - leobhao | https://cloud.tencent.cn/developer/article/2032991?from=15425&policyId=undefined&traceId=&frompage=seopage#1"
+  ],
+  "result": "CAP定理是分布式系统设计中的经典理论，讨论一致性（Consistency）、可用性（Availability）和分区容错性（Partition tolerance）三者之间的关系。它指出，一个分布式系统在发生网络分区时，无法同时完全满足一致性、可用性和分区容错性，三者最多同时满足两个，通常只能在其中做出取舍。一致性强调多个节点上的数据副本对外表现一致，读取能获得最新写入结果；可用性强调每个非故障节点都能在合理时间内返回响应；分区容错性强调系统在网络分区、节点间通信中断时仍能继续提供服务。由于分布式系统跨网络部署，网络分区难以完全避免，实际设计往往把分区容错性作为基本前提，再根据业务需求在一致性和可用性之间权衡：对一致性要求高的业务更偏向C，对响应和可用性要求高的业务可能接受较弱一致性。CAP并不是说任何时候都要放弃三者之一，而是提醒架构师在分区发生时明确取舍，并结合具体场景选择合适的一致性模型和容错策略。\n【来源】图文详情——科普中国资源服务 - [科普中国]-CAP原则，https://cloud.kepuchina.cn/h5/detail?id=6974124255662841856#1；分布式系统架构常识：CAP理论。，https://developer.aliyun.com/article/619324；分布式系统理论基础2 ：CAP - Java技术江湖，https://cloud.tencent.cn/developer/article/1547141#1；分布式理论与分布式事务 - leobhao，https://cloud.tencent.cn/developer/article/2032991?from=15425&policyId=undefined&traceId=&frompage=seopage#1",
+  "artifacts": {
+    "log": "logs\\分布式系统中的CAP定理-20261129-184657.log",
+    "evidence": ""
+  }
+}

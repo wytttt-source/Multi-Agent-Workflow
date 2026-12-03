@@ -25,7 +25,7 @@ from config import (CRITIC_MODEL, DISABLE_CONTENT_GATE, ENABLE_COVERAGE_RULE,
                     RUN_LOG_DIR, RUN_RECORD_DIR,
                     SEARCH_COUNT, SEARCH_NEED_CONTENT, SEARCH_PROVIDER,
                     ENABLE_REWRITE_PATH, ENABLE_CONFLICT_FALLBACK,
-                    REQUIRES_CITATION)
+                    ENABLE_CONFLICT_DETECT, REQUIRES_CITATION)
 
 
 def _project_root() -> str:
@@ -175,6 +175,8 @@ def save_run_record(topic: str, state: Dict[str, Any], log_path: str,
             # v2.6：H/H0 消融的唯一切换点 + 终检口径（该题要不要引用），都必须自证
             "enable_rewrite_path": ENABLE_REWRITE_PATH,
             "enable_conflict_fallback": ENABLE_CONFLICT_FALLBACK,
+            # v2.7：资料层冲突检测（关掉 = 只认裁判理由自报冲突，回到 v2.5 口径）
+            "enable_conflict_detect": ENABLE_CONFLICT_DETECT,
             "requires_citation": REQUIRES_CITATION,
         },
         "search": stats.get("search", {}),
@@ -185,6 +187,9 @@ def save_run_record(topic: str, state: Dict[str, Any], log_path: str,
         "final_check": stats.get("final_check", {}),
         "process": stats.get("process", {}),
         "injected": stats.get("injected", []),
+        # v2.7：注入的冲突资料元信息（a/b/指标/titles/urls），与 injected 标记互补：
+        # 标记说"这轮构造过冲突"，这里说"冲突落在哪两条资料、哪个指标上"
+        "conflict_evidence": stats.get("conflict_evidence", {}),
         "replan_count": state.get("replan_count", 0),
         "subtasks": state.get("subtasks", []),
         "used_fallback": state.get("used_fallback", False),

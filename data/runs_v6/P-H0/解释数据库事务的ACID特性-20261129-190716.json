@@ -1,0 +1,248 @@
+{
+  "topic": "解释数据库事务的ACID特性",
+  "group": "P-H0",
+  "ts": "2026-11-29T11:07:16.761658+00:00",
+  "elapsed_seconds": 274.36,
+  "config": {
+    "group": "P-H0",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "truncate",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": false,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "解释数据库事务的ACID特性",
+        "query": "解释数据库事务的ACID特性 lang:zh",
+        "raw": 6,
+        "gated": 6,
+        "filtered": 5,
+        "evidence_chars": 8613,
+        "sources": 5,
+        "avg_summary": 1464.8,
+        "avg_content": 5671.2,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 5,
+          "dropped": 1,
+          "total": 6
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 13.69,
+        "evidence_path": "data\\evidence\\解释数据库事务的ACID特性-20261129-190256.md"
+      },
+      {
+        "topic": "解释数据库事务的ACID特性",
+        "query": "解释数据库事务的ACID特性 最新进展 官方文档 lang:zh",
+        "raw": 6,
+        "gated": 2,
+        "filtered": 2,
+        "evidence_chars": 3581,
+        "sources": 2,
+        "avg_summary": 1988.0,
+        "avg_content": 6456.5,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 2,
+          "dropped": 0,
+          "total": 2
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 7.16,
+        "evidence_path": "data\\evidence\\解释数据库事务的ACID特性-20261129-190610.md",
+        "retry_query": "解释数据库事务的ACID特性 最新进展 官方文档 lang:zh",
+        "retry_mode": "extra_terms",
+        "retry_round": 1
+      }
+    ],
+    "skipped": false,
+    "raw": 6,
+    "gated": 2,
+    "filtered": 2,
+    "evidence_chars": 3607,
+    "sources": 2,
+    "providers": [
+      "deepseek"
+    ],
+    "cache": [
+      "disk"
+    ],
+    "cache_sources": [
+      "disk"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": true,
+        "kept": 2,
+        "dropped": 0,
+        "total": 2
+      }
+    ],
+    "elapsed_s": 7.16,
+    "evidence_path": "data\\evidence\\解释数据库事务的ACID特性-20261129-190610.md"
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "原子性",
+        "一致性",
+        "隔离性",
+        "持久性"
+      ],
+      "hit": [
+        "原子性",
+        "一致性",
+        "隔离性",
+        "持久性"
+      ],
+      "missing": [],
+      "ratio": 1.0,
+      "body_chars": 401,
+      "truncated": false,
+      "substantive": false,
+      "complete": true,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "回答紧扣主题，完整覆盖ACID四个特性并给出具体机制（原子性全有或全无、一致性约束与索引、隔离性快照与隔离级别、持久性文件系统写入与同步），内容充实；证据2条≥1，【来源】中两个URL均可在实际检索来源中核验，正文字数远超120字，满足全部通过条件。覆盖率0%与balance=0.00仅因主题整句未在证据标题字面匹配所致，实际证据（ClickHouse事务ACID文档、SQL Server事务指南）内容高度相关，且本主题为单对象问题、回答已讲清全部必答对象，无弱侧展开不足，不构成分解不合理或检索失败。",
+    "gated_by": "llm",
+    "decision_source": "llm",
+    "repeat_hit": false,
+    "llm_calls": 6,
+    "evidence_count": 2,
+    "result_chars": 698,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 2,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 401,
+    "len_full": 698,
+    "cited_loose": [
+      "https://learn.microsoft.com/zh-hk/sql/relational-databases/sql-server-transaction-locking-and-row-versioning-guide"
+    ],
+    "truncated": false,
+    "truncation_hits": []
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "truncate",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "内容不合格",
+        "pass_kind": "rejected",
+        "path": "local",
+        "decision_source": "llm",
+        "reason": "回答在持久性部分被截断（'指事务一旦提交，其修'处中断，并以'，以及'悬空结尾），ACID中的持久性未讲清，内容残缺不完整。来源URL可核验、字数达标、主题贴合，但正文因截断未完整覆盖必答对象，证据中已有持久性资料，局部重写补全即可。",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R2_answer_gap",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 5,
+        "gate_measured": true,
+        "cited_count": 3,
+        "body_chars": 143,
+        "truncated": true,
+        "llm_calls": 3
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "",
+        "decision_source": "llm",
+        "reason": "回答紧扣主题，完整覆盖ACID四个特性并给出具体机制（原子性全有或全无、一致性约束与索引、隔离性快照与隔离级别、持久性文件系统写入与同步），内容充实；证据2条≥1，【来源】中两个URL均可在实际检索来源中核验，正文字数远超120字，满足全部通过条件。覆盖率0%与balance=0.00仅因主题整句未在证据标题字面匹配所",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 2,
+        "gate_measured": true,
+        "cited_count": 2,
+        "body_chars": 401,
+        "truncated": false,
+        "llm_calls": 6
+      }
+    ],
+    "first_verdict": "内容不合格",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 6,
+      "searches": 2,
+      "elapsed_s": 274.36
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 401,
+    "cited_count": 2,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "llm",
+    "last_round_path": "",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "truncate"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "交易鎖定與資料列版本設定指南 - SQL Server - 跳至主內容 | https://learn.microsoft.com/zh-hk/sql/relational-databases/sql-server-transaction-locking-and-row-versioning-guide?view=sql-server-2016#1",
+    "事务（ACID）支持 - ClickHouse Documentation | https://clickhouse.com/docs/zh/concepts/features/operations/insert/transactions"
+  ],
+  "result": "数据库事务是把一连串操作作为单一逻辑工作单元执行；只有呈现原子性（不可部分完成性）、一致性、隔离性与持久性，即ACID，才可称为一笔事务。原子性要求事务是不可分割的工作单位：数据修改要么全部执行，要么全部不执行；例如一次INSERT要么整体成功，要么整体被拒绝。一致性要求事务完成时所有数据维持一致状态，关系数据库中须把规则套用于修改以维护数据完整性，索引等内部数据结构在事务终止时也应正确；若违反表约束，则一次INSERT中的行都不会插入。隔离性关注并发事务之间的可见性：并发客户端观察到的是表的一致性快照，即操作前状态或成功后的状态，不会看到中间部分状态；资料还区分事务内快照隔离与事务外读未提交隔离级别。持久性关注成功事务结果的保存：成功的INSERT会在响应客户端之前写入文件系统，可写入单个或多个副本，并可通过设置要求操作系统将文件系统数据同步到存储介质，从而完整覆盖ACID中的持久性要求。\n\n【来源】交易鎖定與資料列版本設定指南 - SQL Server - 跳至主內容，https://learn.microsoft.com/zh-hk/sql/relational-databases/sql-server-transaction-locking-and-row-versioning-guide?view=sql-server-2016#1；事务（ACID）支持 - ClickHouse Documentation，https://clickhouse.com/docs/zh/concepts/features/operations/insert/transactions",
+  "artifacts": {
+    "log": "logs\\解释数据库事务的ACID特性-20261129-190242.log",
+    "evidence": "data\\evidence\\解释数据库事务的ACID特性-20261129-190610.md"
+  }
+}

@@ -1,0 +1,203 @@
+{
+  "topic": "解释HTTP/2的多路复用机制",
+  "group": "P-H",
+  "ts": "2026-11-29T11:14:11.551101+00:00",
+  "elapsed_seconds": 407.95,
+  "config": {
+    "group": "P-H",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "truncate",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": true,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "解释HTTP/2的多路复用机制",
+        "query": "解释HTTP/2的多路复用机制 lang:zh",
+        "raw": 6,
+        "gated": 5,
+        "filtered": 3,
+        "evidence_chars": 5214,
+        "sources": 3,
+        "avg_summary": 1815.7,
+        "avg_content": 4337.0,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 3,
+          "dropped": 2,
+          "total": 5
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 14.68,
+        "evidence_path": "data\\evidence\\解释HTTP_2的多路复用机制-20261129-190738.md"
+      }
+    ],
+    "skipped": true,
+    "raw": 0,
+    "gated": 0,
+    "filtered": 0,
+    "evidence_chars": 5214,
+    "sources": 3,
+    "providers": [],
+    "cache": [],
+    "cache_sources": [],
+    "degraded": false,
+    "llm_filter": [],
+    "elapsed_s": 0,
+    "evidence_path": ""
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "多路复用"
+      ],
+      "hit": [
+        "多路复用"
+      ],
+      "missing": [],
+      "ratio": 1.0,
+      "body_chars": 740,
+      "truncated": false,
+      "substantive": false,
+      "complete": true,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "证据3条≥1；【来源】列出的3条URL均能在实际检索来源中逐一对应，可核验；正文约600字，远超120字下限。回答紧扣主题'HTTP/2的多路复用机制'：先以HTTP/1.1文本分隔解析与串行化阻塞作对比铺垫，随后系统阐述二进制分帧、帧携带流标识符、客户端奇数/服务端偶数的流ID、交织帧按流重组、RST_STREAM取消流等核心机制，内容完整、细节充分，非上位概念。检索统计中覆盖率0%与balance=0.00系主题字符串与证据标题字面匹配未命中所致，三条证据标题均含'多路复用/http2'且高度相关；唯一必答对象'解释HTTP/2的多路复用'已在回答中充分讲清，故不构成偏侧或分解不合理，判定通过。",
+    "gated_by": "llm",
+    "decision_source": "llm",
+    "repeat_hit": false,
+    "llm_calls": 5,
+    "evidence_count": 3,
+    "result_chars": 1056,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 3,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 740,
+    "len_full": 1056,
+    "cited_loose": [
+      "https://cloud.tencent.cn/developer/article/1551667",
+      "https://cloud.tencent.com.cn/developer/article/2084194"
+    ],
+    "truncated": false,
+    "truncation_hits": []
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "truncate",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "内容不合格",
+        "pass_kind": "rejected",
+        "path": "rewrite",
+        "decision_source": "llm",
+        "reason": "回答末尾在'从而避，以及'处明显被截断，句子不完整、语义未收尾，内容完整性不合格。虽然核心机制（二进制分帧、流标识重组、单连接多流）已有所涉及，来源URL均可在实际检索来源中核验，正文字数也达标，但答案未提供完整的细节说明，属于未提供完整内容。",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R2_answer_gap",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 3,
+        "gate_measured": true,
+        "cited_count": 3,
+        "body_chars": 143,
+        "truncated": true,
+        "llm_calls": 3
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "",
+        "decision_source": "llm",
+        "reason": "证据3条≥1；【来源】列出的3条URL均能在实际检索来源中逐一对应，可核验；正文约600字，远超120字下限。回答紧扣主题'HTTP/2的多路复用机制'：先以HTTP/1.1文本分隔解析与串行化阻塞作对比铺垫，随后系统阐述二进制分帧、帧携带流标识符、客户端奇数/服务端偶数的流ID、交织帧按流重组、RST_STREAM取",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 3,
+        "gate_measured": true,
+        "cited_count": 3,
+        "body_chars": 740,
+        "truncated": false,
+        "llm_calls": 5
+      }
+    ],
+    "first_verdict": "内容不合格",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 5,
+      "searches": 1,
+      "elapsed_s": 407.95
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 740,
+    "cited_count": 3,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "llm",
+    "last_round_path": "",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "truncate"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "http/2.0“多路复用”实现原理 //转载 - xosg | https://cloud.tencent.cn/developer/article/1551667?policyId=1004#1",
+    "详解：HTTP协议的演进与特性 - 多路复用允许同时通过单一的 HTTP/2 连接发起多重的请求-响应消息 | https://cloud.tencent.com.cn/developer/article/2084194?policyId=1003#3",
+    "http2中多路复用的示例分析 - http2中多路复用的示例分析 | https://m.yisu.com/zixun/588494.html#1"
+  ],
+  "result": "HTTP/2的多路复用，是在一个HTTP连接上让多路“HTTP消息”同时工作。HTTP/1.1做不到这一点，关键在于它基于“文本分割”解析：服务端要不断读入字节，直到遇到换行等分隔符，速度慢且容易出错；这种以分隔符分割消息的方式使一次只能处理一个请求或响应。HTTP/1.1的消息还是“管道串行化”的，只有等前一个消息完成，才能进行下一条，响应一慢，后续消息就被阻塞。浏览器常用同一域名下有限并发连接、甚至多个静态资源CDN域名来缓解，但并发连接会带来资源竞争、TCP握手开销和服务器压力增大等问题。\n\nHTTP/2改为二进制协议，并把通信的基本单位缩小为一个个“帧”。帧是最小的数据单位，每个帧都会标识出它属于哪个流；HTTP/2把HTTP消息分解成独立的帧，再通过流标识符重组。也就是说，帧负责承载细小的数据块，并携带“我属于哪个流”的标记，使接收端能在交织到达的数据中区分不同消息。\n\n流是多个帧组成的数据流。HTTP/2在一个TCP连接中可以存在多个流，也就是可以同时发送多个请求；对端通过帧中的表示知道该帧属于哪个请求，因此可以多流并行而不用依赖建立多个TCP连接。因为数据包不按顺序发送，同一连接里连续的数据包可能属于不同回应，所以每个请求或回应的所有数据包被称为一个数据流，并拥有独一无二的编号；发送时标记数据流ID，客户端发出的流ID为奇数，服务器发出的为偶数。客户端可以乱序发送，到对端后再按帧首部的流标识符重新组装。数据流发送到一半时，客户端和服务器都可以发送RST_STREAM帧取消这个数据流，而不必像HTTP/1.1取消数据流那样只能关闭TCP连接。这样，HTTP/2就能在单一TCP连接上并行、双向交换多个消息，避免HTTP旧版本的队头阻塞，提高传输性能。\n\n【来源】\n- 【http/2.0“多路复用”实现原理 //转载 - xosg】 https://cloud.tencent.cn/developer/article/1551667?policyId=1004#1\n- 【详解：HTTP协议的演进与特性 - 多路复用允许同时通过单一的 HTTP/2 连接发起多重的请求-响应消息】 https://cloud.tencent.com.cn/developer/article/2084194?policyId=1003#3\n- 【http2中多路复用的示例分析 - http2中多路复用的示例分析】 https://m.yisu.com/zixun/588494.html#1",
+  "artifacts": {
+    "log": "logs\\解释HTTP_2的多路复用机制-20261129-190723.log",
+    "evidence": ""
+  }
+}

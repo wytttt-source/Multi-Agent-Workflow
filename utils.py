@@ -135,6 +135,144 @@ def _looks_truncated(text: str) -> dict:
     return {"truncated": bool(hits), "hits": hits}
 
 
+# ================= v2.7 文本信号：肯定 vs 否定 =================
+# 背景：_CONFLICT_HINTS / _NO_EVIDENCE_HINTS 都用**子串**匹配，于是
+#     两侧结论一致，并不存在证据冲突  会命中「证据冲突」→ 白走一次 R6；
+#     问题在写作，而非检索失败        会命中「检索失败」→ 把 R2 压成 R1。
+# 这里只做一件事：命中位置处于否定语境时**不算命中**。
+# 否定词只在本分句内找（遇到标点就截断），避免「未讲透，检索失败」被前一句的否定带偏。
+_NEG_BEFORE = ("并非", "而非", "不是", "并不", "不存在", "没有", "并无", "不属于",
+               "谈不上", "无法", "不会", "无", "未", "非")
+_NEG_AFTER = ("不存在", "不成立", "未出现", "并未出现", "已排除", "可以排除",
+              "不构成", "并不存在")
+_CLAUSE_BREAK = "，。；：、！？!?;" + chr(10) + "（）()"
+
+
+def _has_affirmed(text: str, hints, before: int = 8, after: int = 6) -> bool:
+    """text 里是否**肯定地**出现了 hints 中的某一个（否定语境不算）。
+
+    before/after 是看多远的上下文，只在本分句内取（遇标点截断）。
+    例：两者并不存在证据冲突 → False；两份资料相互矛盾 → True。
+    """
+    t = text or ""
+    for hint in hints:
+        if not hint:
+            continue
+        start = 0
+        while True:
+            i = t.find(hint, start)
+            if i < 0:
+                break
+            start = i + len(hint)
+            pre = t[max(0, i - before):i]
+            cut = max((pre.rfind(c) for c in _CLAUSE_BREAK), default=-1)
+            if cut >= 0:
+                pre = pre[cut + 1:]
+            post = t[i + len(hint):i + len(hint) + after]
+            cut2 = min([post.find(c) for c in _CLAUSE_BREAK if post.find(c) >= 0],
+                       default=-1)
+            if cut2 >= 0:
+                post = post[:cut2]
+            # 紧贴在前的裸「不」也算否定（不高于 / 并不高于），但「不仅高于」不算 ——
+            # 后者是递进不是否定，只认末尾那个字就能分开。
+            if any(n in pre for n in _NEG_BEFORE) or pre.endswith("不"):
+                continue
+            if any(n in post for n in _NEG_AFTER):
+                continue
+            return True
+    return False
+
+
+# ================= v2.7 证据冲突检测（R6 的资料层入口） =================
+# 为什么放在 utils：门控（content_gate）、选路（_decision_facts）与判卷要用同一份判断，
+# 三处各写一遍就会像 v2.5 的「两把尺」那样漂移。
+# 能力边界（论文必须如实写）：只认**显式比较句** —— 同一对对象、同一指标、方向相反；
+# 口径不同 / 数值不同但都写更高 这类隐蔽矛盾检测不到，只能人工复核。
+_METRIC_CANON = {"吞吐量": "吞吐", "QPS": "吞吐", "TPS": "吞吐",
+                 "响应时间": "延迟", "耗时": "延迟"}
+_METRICS = ("吞吐量", "吞吐", "命中率", "延迟", "响应时间", "QPS", "TPS",
+            "性能", "并发", "带宽")
+_HIGH_CUES = ("高于", "高出", "超过", "优于", "领先", "胜过", "快于", "强于",
+              "大于", "多于")
+_LOW_CUES = ("低于", "不如", "落后于", "小于", "少于", "慢于", "弱于", "逊于")
+_CONFLICT_SENT_SPLIT = re.compile("[。！？!?；;" + chr(10) + "]+")
+
+
+def _sent_metrics(sentence: str) -> set:
+    return {_METRIC_CANON.get(w, w) for w in _METRICS if w in sentence}
+
+
+def _pair_direction(sentence: str, a: str, b: str) -> str:
+    """a>b / b>a / 空串：句子里 a、b 的**显式**比较方向。"""
+    for subj, obj, out in ((a, b, "a>b"), (b, a, "b>a")):
+        rev = "b>a" if out == "a>b" else "a>b"
+        for cues, result in ((_HIGH_CUES, out), (_LOW_CUES, rev)):
+            alt = "|".join(cues)
+            m = re.search(rf"{re.escape(subj)}[^，。；]{{0,14}}?({alt})"
+                          rf"[^，。；]{{0,10}}?{re.escape(obj)}", sentence)
+            if m and _has_affirmed(sentence, (m.group(1),), before=6):
+                return result
+        # 是……的 N 倍 没有比较词，单独判方向
+        if re.search(rf"{re.escape(subj)}[^，。；]{{0,16}}?是[ 　]*{re.escape(obj)}"
+                     rf"[ 　]*(?:的)?[ 　]*[0-9.]+[ 　]*倍", sentence):
+            return out
+    return ""
+
+
+def evidence_conflict(results, objects) -> dict:
+    """两条资料对同一指标给出相反方向 → 冲突（确定性，不调 LLM）。
+
+    返回 {fired, pairs, claims, self_conflict, objects}：
+      fired          跨资料冲突（真正的来源冲突）—— 门控与 R6 只看这一项
+      pairs          冲突明细（哪两条、哪个指标、谁高谁低），直接进记录便于审计
+      self_conflict  同一条资料内部自相矛盾（只记录、不参与判定：单篇长文常有多口径段落）
+    """
+    objs = [o for o in (objects or []) if o]
+    claims = []
+    if not objs or not results:
+        return {"fired": False, "pairs": [], "claims": [], "self_conflict": False,
+                "objects": objs}
+    for idx, r in enumerate(results):
+        blob = " ".join([(r.get("title") or ""), (r.get("summary") or ""),
+                         (r.get("snippet") or ""), (r.get("content") or "")[:600]])
+        for sent in _CONFLICT_SENT_SPLIT.split(blob):
+            if not sent.strip():
+                continue
+            present = [o for o in objs if o in sent]
+            for i in range(len(present)):
+                for j in range(i + 1, len(present)):
+                    a, b = present[i], present[j]
+                    direction = _pair_direction(sent, a, b)
+                    if not direction:
+                        continue
+                    claims.append({"item": idx, "a": a, "b": b, "dir": direction,
+                                   "metric": sorted(_sent_metrics(sent)),
+                                   "sentence": sent.strip()[:80]})
+    pairs, self_conflict = [], False
+    for x in range(len(claims)):
+        for y in range(x + 1, len(claims)):
+            c1, c2 = claims[x], claims[y]
+            if {c1["a"], c1["b"]} != {c2["a"], c2["b"]}:
+                continue
+            if c1["dir"] == c2["dir"]:
+                continue
+            if c1["metric"] and c2["metric"] and not (set(c1["metric"]) & set(c2["metric"])):
+                continue      # 一个讲吞吐、一个讲延迟：不是同一指标，不算冲突
+            if c1["item"] == c2["item"]:
+                self_conflict = True
+                continue
+            objs_pair = sorted({c1["a"], c1["b"]})
+            if any(p["objects"] == objs_pair and p["items"] == [c1["item"], c2["item"]]
+                   for p in pairs):
+                continue
+            pairs.append({"objects": objs_pair,
+                          "metric": (c1["metric"] or c2["metric"] or ["同一指标"])[0],
+                          "items": [c1["item"], c2["item"]],
+                          "higher": c1["a"] if c1["dir"] == "a>b" else c1["b"],
+                          "claims": [c1["sentence"], c2["sentence"]]})
+    return {"fired": bool(pairs), "pairs": pairs, "claims": claims,
+            "self_conflict": self_conflict, "objects": objs}
+
 def _verified_kind(url: str, source_urls: set) -> str:
     """判断引用 URL 是否可核验：exact=完全一致，prefix=来源 URL 的截断写法。
 
@@ -157,7 +295,8 @@ def _verified_kind(url: str, source_urls: set) -> str:
 
 
 def content_gate(result: str, sources: list, evidence: list,
-                 min_chars: int = None, min_citation_ratio: float = None) -> dict:
+                 min_chars: int = None, min_citation_ratio: float = None,
+                 objects: list = None) -> dict:
     """确定性门控：把"回答是否满足可判通过的最低条件"变成可复现的事实清单。
 
     只报事实，不做判定（判定见 agents._apply_pass_gate），便于单测与论文复算。
@@ -217,6 +356,11 @@ def content_gate(result: str, sources: list, evidence: list,
         # 完整性信号（v2.2）：只覆盖可判定的截断形态，语义截断交给语义裁判
         "truncated": trunc["truncated"],
         "truncation_hits": trunc["hits"],
+        # v2.7：资料层冲突事实（只报告，判定在 agents._apply_pass_gate）。
+        # 传空 evidence 时恒为不触发 —— final_check 与判卷不读证据正文。
+        "conflict": (evidence_conflict(evidence, objects) if (evidence and objects)
+                     else {"fired": False, "pairs": [], "claims": [],
+                           "self_conflict": False, "objects": list(objects or [])}),
     }
 
 
@@ -311,7 +455,11 @@ def answer_completeness(result: str, required_objects: list,
 #   1) 不读 evidence 正文（运行记录里不落盘，判卷只能传空列表），判定不能依赖它，
 #      否则节点与回放会分叉；
 #   2) 不读系统 verdict（error_type）—— 这是"结果指标"与"过程指标"分离的前提。
-FINAL_CHECK_RULER = "v2.6.1"
+FINAL_CHECK_RULER = "v2.7.0"
+# v2.7：终稿自己写着两份资料结论相反 / 无法判断哪一个 → 矛盾没被处理掉，仍不合格。
+# 只认肯定式（两者并不矛盾 不算）；A~D 34 份终稿零命中，历史口径不变。
+_SELF_CONFLICT_HINTS = ("相互矛盾", "结论相反", "说法矛盾", "数据互相矛盾",
+                        "自相矛盾", "无法判断哪一个", "无法判断哪个")
 
 
 def final_check(result: str, sources: list, required_objects: list = None,
@@ -336,6 +484,8 @@ def final_check(result: str, sources: list, required_objects: list = None,
         hard.append("不可核验URL")
     if cover["missing"]:
         hard.append("缺必答对象:" + "/".join(cover["missing"]))
+    if _has_affirmed(result, _SELF_CONFLICT_HINTS):
+        hard.append("自报矛盾未消解")
     if hard:
         kind = "rejected"
     elif requires_citation and gate["cited_count"] == 0:

@@ -1,0 +1,229 @@
+{
+  "topic": "比较Python和Java的并发性能",
+  "group": "P-H0",
+  "ts": "2026-11-29T09:57:46.263474+00:00",
+  "elapsed_seconds": 216.43,
+  "config": {
+    "group": "P-H0",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "one_side",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": false,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "Python",
+        "query": "Python",
+        "raw": 6,
+        "gated": 4,
+        "filtered": 4,
+        "evidence_chars": 6859,
+        "sources": 4,
+        "avg_summary": 1885.0,
+        "avg_content": 5406.2,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 4,
+          "dropped": 0,
+          "total": 4
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 6.9,
+        "evidence_path": "data\\evidence\\Python-20261129-175416.md"
+      }
+    ],
+    "skipped": false,
+    "raw": 6,
+    "gated": 4,
+    "filtered": 4,
+    "evidence_chars": 6877,
+    "sources": 4,
+    "providers": [
+      "deepseek"
+    ],
+    "cache": [
+      "disk"
+    ],
+    "cache_sources": [
+      "disk"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": true,
+        "kept": 4,
+        "dropped": 0,
+        "total": 4
+      }
+    ],
+    "elapsed_s": 6.9,
+    "evidence_path": "data\\evidence\\Python-20261129-175416.md",
+    "retry_query": "比较Python和Java的并发性能 Java lang:zh",
+    "retry_mode": "missing_term:Java"
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "Python",
+        "Java"
+      ],
+      "hit": [
+        "Python"
+      ],
+      "missing": [
+        "Java"
+      ],
+      "ratio": 0.5,
+      "body_chars": 190,
+      "truncated": false,
+      "substantive": false,
+      "complete": false,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "答案与证据均缺必答对象：Java（属检索缺口，重写文本补不出内容，需换检索式补证据）",
+    "gated_by": "free_reflection",
+    "decision_source": "free_reflection",
+    "repeat_hit": false,
+    "llm_calls": 4,
+    "evidence_count": 6,
+    "result_chars": 681,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 3,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 681,
+    "len_full": 951,
+    "cited_loose": [
+      "https://cloud.tencent.com.cn/developer/article/2576608",
+      "https://developer.baidu.com/article/detail.html"
+    ],
+    "truncated": false,
+    "truncation_hits": [],
+    "final_reason": "补检索成功，基于新证据重写"
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "one_side",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "证据不足",
+        "pass_kind": "rejected",
+        "path": "free",
+        "decision_source": "coverage_rule",
+        "reason": "答案与证据均缺必答对象：Java（属检索缺口，重写文本补不出内容，需换检索式补证据）",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R1_evidence_gap",
+        "answer_missing": [
+          "Java"
+        ],
+        "evidence_gap": [
+          "Java"
+        ],
+        "evidence_count": 4,
+        "gate_measured": true,
+        "cited_count": 2,
+        "body_chars": 190,
+        "truncated": false,
+        "llm_calls": 2
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "free",
+        "decision_source": "free_reflection",
+        "reason": "补检索成功，基于新证据重写",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": null,
+        "gate_measured": true,
+        "cited_count": 3,
+        "body_chars": 681,
+        "truncated": false,
+        "llm_calls": 4
+      }
+    ],
+    "first_verdict": "证据不足",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 4,
+      "searches": 2,
+      "elapsed_s": 216.43
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 681,
+    "cited_count": 3,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "free_reflection",
+    "last_round_path": "free",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "one_side:first_object:Python"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "十五天Python系统学习教程第十一天 - 紫风 | https://cloud.tencent.com.cn/developer/article/2576608?frompage=seopage#1",
+    "Java和go语言 ，python三种不同的语言网络性能差别有多大？是不是推荐新的服务用go语言？ | https://developer.aliyun.com/ask/622499",
+    "Go、Rust、Kotlin、Python 与 Java 从性能到生态，全面解读五大主流编程语言 | https://cloud.tencent.com.cn/developer/article/2590095?policyId=1003#1",
+    "问Python与Java --您会选择哪一种来进行并发编程?为什么？EN | https://cloud.tencent.com.cn/developer/ask/sof/102688183?from=16139",
+    "java和python哪个适合后端 - java和python哪个适合后端 | https://worktile.com/kb/ask/95212.html#1",
+    "Python12与Java性能对比：技术选型的关键考量 - Python12与Java性能对比：技术选型的关键考量 | https://developer.baidu.com/article/detail.html?id=3807601#1"
+  ],
+  "result": "Java 的并发性能主要建立在成熟的 OS 线程、线程池和 JVM 优化之上。资料指出，Java 通过 `java.lang.Thread`、`ExecutorService` 等机制支持多线程编程，线程与锁机制使其在高并发后端场景中更具优势；JVM 的动态优化也使其适合大规模并发处理和复杂系统。不过，Java 线程相对“重量级”，线程创建和上下文切换有成本，且启动时间、内存占用通常高于 Python。因此，Java 更适合对并发吞吐、稳定性和长期运行性能要求较高的服务。\n\nPython 的并发性能则受 GIL 影响明显。资料显示，Python 线程虽然也是 OS 线程，但受全局解释器锁限制，多线程不适合 CPU 密集型任务，难以在单进程内实现真正的 CPU 并行；不过 `asyncio` 协程采用单线程事件循环，更轻量，适合 I/O 密集型任务，`multiprocessing` 多进程也可用于加速计算密集型任务。Python 的 `ThreadPoolExecutor` 与 Java 的线程池接口设计类似，但在高并发和性能敏感场景中，Python 原生性能通常不及 Java，GIL 仍是 CPU 密集并发的关键限制。\n\n综合来看，若任务是 CPU 密集型、高并发且性能敏感，Java 的多线程与线程池通常更合适；若任务是 I/O 密集型、快速原型或异步网络服务，Python 的 `asyncio` 协程可改善并发表现，多进程也能绕开 GIL 做计算加速，但进程开销和通信成本需要权衡。选型应结合任务类型、并发规模和性能要求，而不是只看语言本身。\n\n【来源】\n1. 《十五天Python系统学习教程第十一天 - 紫风》 https://cloud.tencent.com.cn/developer/article/2576608?frompage=seopage#1\n2. 《java和python哪个适合后端》 https://worktile.com/kb/ask/95212.html#1\n3. 《Python12与Java性能对比：技术选型的关键考量》 https://developer.baidu.com/article/detail.html?id=3807601#1",
+  "artifacts": {
+    "log": "logs\\比较Python和Java的并发性能-20261129-175409.log",
+    "evidence": "data\\evidence\\Python-20261129-175416.md"
+  }
+}

@@ -2,7 +2,7 @@
 """v2.6 修复路径四臂汇总：把 data/runs_v5/P-*/ 的 JSON 变成 docs/修复路径对照_v2.6.md。
 
 用法：
-    python experiments/evaluate_answers.py                      # 读 data/runs_v5，写 docs/修复路径对照_v2.6.md
+    python experiments/evaluate_answers.py                      # 读 data/runs_v6，写 docs/修复路径对照_v2.6.md
     python experiments/evaluate_answers.py --stdout              # 只打印不落盘
     python experiments/evaluate_answers.py --dir data/runs_v3 --out docs/修复路径对照.md
                                                                  # 复算 v2.4 的 48 份表（口径相同，可直接对照）
@@ -40,6 +40,13 @@ v2.6 变更（只改默认值与新增过程列，不改判卷标准）：
       `docs/修复路径对照_v2.6.md`；表 1 增「撞上限且终检合格」列（过程撞上限但终稿过关，
       与"真失败"分开），表 2/4 的 `rule` 里会出现 `R6_conflict`；
     - 判卷仍走 `utils.final_check`（v2.6.1），与活流程终检、回放脚本同一份实现。
+
+v2.7 变更（改默认目录、新增表 5，判卷标准不变）：
+    - 默认记录目录 `data/runs_v6`（A~D 35 份沿用 v2.6，X 组 12 格按"证据级冲突"重跑），
+      默认输出 `docs/修复路径对照_v2.7.md`；
+    - 新增表 5：X 组的**检出与换式**轨迹（注入资料条数 / 首轮是否检出 / 冲突对象与指标 /
+      修复时实际换成的检索词），四列都直接读记录，不参与判卷；
+    - 终检口径升到 `v2.7.0`：新增硬项"自报矛盾未消解"（A~D 34 份终稿零命中）。
 """
 import argparse
 import glob
@@ -55,8 +62,8 @@ if ROOT not in sys.path:
 from utils import (content_gate, answer_completeness, _body_chars,   # noqa: E402
                    final_check)
 
-DOC_VERSION = "v2.6"   # 只决定报告标题与默认文件名，判卷口径不随版本变
-RUN_DIR = os.path.join(ROOT, "data", "runs_v5")
+DOC_VERSION = "v2.7"   # 只决定报告标题与默认文件名，判卷口径不随版本变
+RUN_DIR = os.path.join(ROOT, "data", "runs_v6")
 TASKS_PATH = os.path.join(ROOT, "experiments", "tasks_repair.json")
 OUT_PATH = os.path.join(ROOT, "docs", "修复路径对照_{0}.md".format(DOC_VERSION))
 
@@ -224,6 +231,13 @@ def build_rows(run_dir: str, tasks: dict) -> list:
                         or verdict["rubric"]),
             "stop_reason": ((rec.get("process") or {}).get("stop_reason") or ""),
             "hit_limit": bool((rec.get("process") or {}).get("hit_limit")),
+            # v2.7（X 组）：注入的冲突资料元信息 / 首轮是否检出 / 修复换成了什么检索词
+            "conflict_ev": rec.get("conflict_evidence") or {},
+            "conflict_fired": bool((rec.get("reflection") or {}).get("conflict")),
+            "retry_query": ((rec.get("search") or {}).get("retry_query")
+                            or next((q.get("retry_query") for q in
+                                     ((rec.get("search") or {}).get("per_query") or [])
+                                     if q.get("retry_query")), "")),
         })
     return rows
 
@@ -384,6 +398,42 @@ def _path_seq(row: dict) -> str:
     return " → ".join(seq)
 
 
+def table5(rows: list) -> list:
+    """v2.7 表 5：X 组（证据级冲突）的检出与换式轨迹。
+
+    四列直接读记录，不参与判卷：
+        注入资料      conflict_evidence.urls 的条数（v2.7 恒为 2；v2.6 旧记录为空）
+        首轮检出      reflection.conflict（= content_gate.conflict.fired，资料层判定）
+        冲突对象/指标  conflict_evidence 的 a / b / metric
+        换式检索      R6 触发后实际发出的新 query（search.retry_query 或 per_query[].retry_query）
+    没有 X 记录时整块返回空列表，报告里不会留一张空表。
+    """
+    x_rows = [r for r in rows if r["inject"] == "conflict"]
+    if not x_rows:
+        return []
+    lines = [
+        "## 表 5　X 组：证据级冲突（v2.7）",
+        "",
+        "> v2.6 的 X 组把矛盾写进**答案**（裁判一看就知道），v2.7 改成把两条「同指标结论相反」的"
+        "资料放进检索结果、答案一个字不改。`首轮检出` 取门控的 `content_gate.conflict.fired`"
+        "（逐条资料切句 → 同一对对象 + 同一指标 + 方向相反）；`换式检索` 是 R6 触发后真正发出去的"
+        "新 query，`—` 表示这一格没走到换式（B0 不反思，或首轮已判通过）。",
+        "",
+        "| 任务 | 臂 | 注入资料 | 首轮检出 | 冲突对象/指标 | 换式检索 | 轮数 | 调用 | 判卷 |",
+        "|---|---|--:|---|---|---|--:|--:|---|",
+    ]
+    for r in sorted(x_rows, key=lambda r: (r["task_id"],
+                                          ARMS.index(r["arm"]) if r["arm"] in ARMS else 99)):
+        ev = r["conflict_ev"] or {}
+        pair = (f"{ev.get('a')} vs {ev.get('b')}（{ev.get('metric')}）" if ev else "—")
+        lines.append(
+            f"| {r['task_id']} | {r['arm']} | {len(ev.get('urls') or [])} 条 "
+            f"| {'是' if r['conflict_fired'] else '否'} | {pair} "
+            f"| {r['retry_query'] or '—'} | {r['rounds']} | {r['calls']} "
+            f"| {KIND_CN.get(r['rubric'], r['rubric'])} |")
+    lines.append("")
+    return lines
+
 def _detail_table(rows: list) -> list:
     lines = ["| 任务 | 臂 | 注入（任务） | 实际注入 | 首轮门控 | 路径序列 "
              "| 系统终态 | 终轮判定 | 判卷 | 引用 | 误判 | 判卷缺项 |",
@@ -433,7 +483,7 @@ def render(rows: list, run_dir: str) -> str:
         "## 表 2　错误类型 × 臂（核心）",
         "",
         "> 分组来自任务集：A 检索缺口 / B 结构缺陷（3 对象）/ C 内容缺陷 / D 重写轮专项 / "
-        "X 证据冲突（v2.6 注入 conflict；每臂的 `rule` 都应出现 `R6_conflict`）。"
+        "X 证据冲突（v2.7：注入两条同指标反向的**资料**，四臂的 `rule` 都应出现 `R6_conflict`）。"
         "同一行内比较四臂，才能看出\"这类错该走哪条路\"。标 `（n=1）` 的小组只有一个样本，"
         "百分比只作方向参考。",
         "",
@@ -453,6 +503,7 @@ def render(rows: list, run_dir: str) -> str:
         "",
         *table4(rows),
         "",
+        *table5(rows),
         "## 自动观察（脚本算的，不含人工结论）",
         "",
     ]
@@ -545,8 +596,8 @@ def render(rows: list, run_dir: str) -> str:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="v2.6 修复路径四臂汇总 → docs/修复路径对照_v2.6.md")
-    parser.add_argument("--dir", default=RUN_DIR, help="记录目录（默认 data/runs_v5；v2.4 表用 --dir data/runs_v3）")
+    parser = argparse.ArgumentParser(description="v2.7 修复路径四臂汇总 → docs/修复路径对照_v2.7.md")
+    parser.add_argument("--dir", default=RUN_DIR, help="记录目录（默认 data/runs_v6；v2.6 表用 --dir data/runs_v5）")
     parser.add_argument("--tasks", default=TASKS_PATH, help="任务集 JSON")
     parser.add_argument("--out", default=OUT_PATH, help="输出 Markdown")
     parser.add_argument("--stdout", action="store_true", help="只打印，不写文件")

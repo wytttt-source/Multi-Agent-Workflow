@@ -79,3 +79,8 @@ data/runs_v3_pre_v25/
 data/runs_v5/*.log
 data/runs_v5/*.err
 data/runs_v5_smoke*/
+# v2.7 口径：data/runs_v6/（A~D 35 份沿用 v2.6 记录 + X 组 12 格按证据级冲突重跑 = 46 份）随仓库提交，
+#       runs_v6_smoke*/          试跑批次（验证证据注入链路能跑通，不入表）
+data/runs_v6/*.log
+data/runs_v6/*.err
+data/runs_v6_smoke*/

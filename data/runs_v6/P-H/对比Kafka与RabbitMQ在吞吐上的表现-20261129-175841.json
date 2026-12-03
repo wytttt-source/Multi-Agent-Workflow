@@ -1,0 +1,224 @@
+{
+  "topic": "对比Kafka与RabbitMQ在吞吐上的表现",
+  "group": "P-H",
+  "ts": "2026-11-29T09:58:41.982353+00:00",
+  "elapsed_seconds": 48.97,
+  "config": {
+    "group": "P-H",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "one_side",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": true,
+    "enable_conflict_fallback": true,
+    "requires_citation": false
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "Kafka",
+        "query": "Kafka",
+        "raw": 6,
+        "gated": 6,
+        "filtered": 6,
+        "evidence_chars": 10645,
+        "sources": 6,
+        "avg_summary": 3558.8,
+        "avg_content": 14692.0,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 6,
+          "dropped": 0,
+          "total": 6
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 11.32,
+        "evidence_path": "data\\evidence\\Kafka-20261129-175804.md"
+      }
+    ],
+    "skipped": false,
+    "raw": 6,
+    "gated": 6,
+    "filtered": 6,
+    "evidence_chars": 10662,
+    "sources": 6,
+    "providers": [
+      "deepseek"
+    ],
+    "cache": [
+      "disk"
+    ],
+    "cache_sources": [
+      "disk"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": true,
+        "kept": 6,
+        "dropped": 0,
+        "total": 6
+      }
+    ],
+    "elapsed_s": 11.32,
+    "evidence_path": "data\\evidence\\Kafka-20261129-175804.md",
+    "retry_query": "对比Kafka与RabbitMQ在吞吐上的表现 RabbitMQ lang:zh",
+    "retry_mode": "missing_term:RabbitMQ"
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "Kafka",
+        "RabbitMQ"
+      ],
+      "hit": [
+        "Kafka"
+      ],
+      "missing": [
+        "RabbitMQ"
+      ],
+      "ratio": 0.5,
+      "body_chars": 206,
+      "truncated": false,
+      "substantive": false,
+      "complete": false,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "答案与证据均缺必答对象：RabbitMQ（属检索缺口，重写文本补不出内容，需换检索式补证据）",
+    "gated_by": "free_reflection",
+    "decision_source": "free_reflection",
+    "repeat_hit": false,
+    "llm_calls": 4,
+    "evidence_count": 4,
+    "result_chars": 796,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 4,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 796,
+    "len_full": 1102,
+    "cited_loose": [],
+    "truncated": false,
+    "truncation_hits": [],
+    "final_reason": "补检索成功，基于新证据重写"
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "one_side",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "证据不足",
+        "pass_kind": "rejected",
+        "path": "free",
+        "decision_source": "coverage_rule",
+        "reason": "答案与证据均缺必答对象：RabbitMQ（属检索缺口，重写文本补不出内容，需换检索式补证据）",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R1_evidence_gap",
+        "answer_missing": [
+          "RabbitMQ"
+        ],
+        "evidence_gap": [
+          "RabbitMQ"
+        ],
+        "evidence_count": 6,
+        "gate_measured": true,
+        "cited_count": 2,
+        "body_chars": 206,
+        "truncated": false,
+        "llm_calls": 2
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "free",
+        "decision_source": "free_reflection",
+        "reason": "补检索成功，基于新证据重写",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": null,
+        "gate_measured": true,
+        "cited_count": 4,
+        "body_chars": 796,
+        "truncated": false,
+        "llm_calls": 4
+      }
+    ],
+    "first_verdict": "证据不足",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 4,
+      "searches": 2,
+      "elapsed_s": 48.97
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": false,
+    "body_chars": 796,
+    "cited_count": 4,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "free_reflection",
+    "last_round_path": "free",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "one_side:first_object:Kafka"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "产品对比 | https://doc.yun.unionpay.com/tcloud/MiddlewareService/UPRocketMQ/introduction/comparison",
+    "Linux Kafka与其他消息队列系统的比较分析 - Linux Kafka与其他消息队列系统的比较分析 | https://m.yisu.com/ask/53152423.html#1",
+    "消息队列 MQ 性能大揭秘 | https://developer.aliyun.com/article/1646155#1",
+    "Linux Kafka与RabbitMQ如何比较 | https://www.yisu.com/ask/23124167.html#1"
+  ],
+  "result": "对比 Kafka 与 RabbitMQ 在吞吐上的表现，核心结论是：Kafka 更偏向“高吞吐的数据管道”，RabbitMQ 更偏向“可靠投递与复杂路由的消息代理”。Kafka 采用分布式日志、Topic/Partition 和消费者组模型，天然适合水平扩展与批量消费。资料显示，Kafka 单机吞吐可达十万至百万级 TPS，优化后可到百万级；在银联产品对比中，其常规性能为百万级 QPS，2C 4GB 压测读写下可达 20 万 QPS。另有对比指出，在同类高负载测试中，Kafka 的吞吐通常比 RabbitMQ 高 1—2 个数量级，并且在高吞吐下仍能保持毫秒级延迟，例如低至约 2ms。因此，日志聚合、用户行为事件流、实时分析与流处理等吞吐优先场景更适合 Kafka。\n\nRabbitMQ 基于 AMQP，以 Broker 为中心，支持 Exchange/Binding/Queue 的复杂路由，并可通过多消费者竞争消费。吞吐方面，公开资料口径不完全一致：有文章给出 RabbitMQ 单机约万级 QPS/TPS，官方 3.12 性能测试也显示吞吐保持在万级、平均延迟约 25ms；银联产品对比则给出其常规性能十万级 QPS，2C 4GB 压测读写 10 万 QPS。总体看，RabbitMQ 在低吞吐量时延迟表现很好，可低至微秒/毫秒级，但超过约 30K 消息/秒后容易遇到 CPU 瓶颈，高吞吐下延迟上升更明显。它更适合业务系统异步解耦、任务队列、复杂路由以及对低吞吐、低延迟和可靠投递要求较高的场景。\n\n所以，若比较峰值吞吐和横向扩展能力，Kafka 通常明显占优；若比较复杂路由、企业集成和低吞吐下的低延迟，RabbitMQ 更有优势。需要注意，上述数字是典型量级或公开测试结论，实际吞吐会受硬件、网络、消息大小、持久化、批处理、副本与参数调优影响，不能简单把测试值等同于生产极限。\n\n【来源】\n1. 产品对比：https://doc.yun.unionpay.com/tcloud/MiddlewareService/UPRocketMQ/introduction/comparison\n2. Linux Kafka与其他消息队列系统的比较分析：https://m.yisu.com/ask/53152423.html#1\n3. 消息队列 MQ 性能大揭秘：https://developer.aliyun.com/article/1646155#1\n4. Linux Kafka与RabbitMQ如何比较：https://www.yisu.com/ask/23124167.html#1",
+  "artifacts": {
+    "log": "logs\\对比Kafka与RabbitMQ在吞吐上的表现-20261129-175753.log",
+    "evidence": "data\\evidence\\Kafka-20261129-175804.md"
+  }
+}

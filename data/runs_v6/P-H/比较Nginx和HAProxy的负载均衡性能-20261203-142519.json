@@ -1,0 +1,237 @@
+{
+  "topic": "比较Nginx和HAProxy的负载均衡性能",
+  "group": "P-H",
+  "ts": "2026-12-03T06:25:19.815254+00:00",
+  "elapsed_seconds": 289.17,
+  "config": {
+    "group": "P-H",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "conflict",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": true,
+    "enable_conflict_fallback": true,
+    "enable_conflict_detect": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "Nginx和HAProxy的负载均衡性能",
+        "query": "Nginx和HAProxy的负载均衡性能 lang:zh",
+        "raw": 6,
+        "gated": 6,
+        "filtered": 6,
+        "evidence_chars": 10386,
+        "sources": 6,
+        "avg_summary": 1500.2,
+        "avg_content": 4406.3,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 6,
+          "dropped": 0,
+          "total": 6
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 27.91,
+        "evidence_path": "data\\evidence\\Nginx和HAProxy的负载均衡性能-20261203-142058.md"
+      }
+    ],
+    "injected_evidence": 2,
+    "skipped": false,
+    "raw": 6,
+    "gated": 6,
+    "filtered": 6,
+    "evidence_chars": 10809,
+    "sources": 8,
+    "providers": [
+      "deepseek"
+    ],
+    "cache": [
+      "disk"
+    ],
+    "cache_sources": [
+      "disk"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": true,
+        "kept": 6,
+        "dropped": 0,
+        "total": 6
+      }
+    ],
+    "elapsed_s": 27.91,
+    "evidence_path": "data\\evidence\\Nginx和HAProxy的负载均衡性能-20261203-142058.md",
+    "retry_query": "比较Nginx和HAProxy的负载均衡性能 补充资料 最新进展 lang:zh",
+    "retry_mode": "missing_term:fallback"
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "Nginx",
+        "HAProxy"
+      ],
+      "hit": [
+        "Nginx",
+        "HAProxy"
+      ],
+      "missing": [],
+      "ratio": 1.0,
+      "body_chars": 225,
+      "truncated": false,
+      "substantive": true,
+      "complete": true,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "证据冲突：HAProxy 与 Nginx 在性能上结论相反（第 6 / 7 条资料），需换检索式找第三方佐证",
+    "gated_by": "free_reflection",
+    "decision_source": "free_reflection",
+    "repeat_hit": false,
+    "llm_calls": 5,
+    "evidence_count": 4,
+    "result_chars": 790,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 3,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 790,
+    "len_full": 1142,
+    "cited_loose": [],
+    "truncated": false,
+    "truncation_hits": [],
+    "conflict": true,
+    "final_reason": "补检索成功，基于新证据重写"
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "conflict",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "内容不合格",
+        "pass_kind": "rejected",
+        "path": "free",
+        "decision_source": "gate",
+        "reason": "证据冲突：HAProxy 与 Nginx 在性能上结论相反（第 6 / 7 条资料），需换检索式找第三方佐证",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R6_conflict",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 8,
+        "evidence_conflict": true,
+        "gate_measured": true,
+        "cited_count": 4,
+        "body_chars": 225,
+        "truncated": false,
+        "llm_calls": 3
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "free",
+        "decision_source": "free_reflection",
+        "reason": "补检索成功，基于新证据重写",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": null,
+        "evidence_conflict": false,
+        "gate_measured": true,
+        "cited_count": 3,
+        "body_chars": 790,
+        "truncated": false,
+        "llm_calls": 5
+      }
+    ],
+    "first_verdict": "内容不合格",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 5,
+      "searches": 2,
+      "elapsed_s": 289.17
+    }
+  },
+  "final_check": {
+    "ruler": "v2.7.0",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 790,
+    "cited_count": 3,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "free_reflection",
+    "last_round_path": "free",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "conflict:evidence_pair"
+  ],
+  "conflict_evidence": {
+    "a": "Nginx",
+    "b": "HAProxy",
+    "metric": "性能",
+    "titles": [
+      "Nginx vs HAProxy：性能实测对比",
+      "HAProxy 与 Nginx 的性能对比测试"
+    ],
+    "urls": [
+      "https://bench.example.com/a-perf",
+      "https://bench.example.com/b-perf"
+    ]
+  },
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "HAProxy与Nginx负载均衡性能全面评测 - HAProxy与Nginx负载均衡性能全面评测 | https://blog.csdn.net/2501_94445272/article/details/159126473#1",
+    "HAProxy实现原理与Nginx深度对比 - HAProxy实现原理与Nginx深度对比 | https://www.cnblogs.com/WJQ2017/articles/23511007#commentform#1",
+    "VPS环境下四层负载均衡器极限对决：Nginx Stream vs HAProxy vs IPVS — 资源受限下的调优实战 | https://www.qingyunl.com/article.php?id=336&x=news",
+    "HAProxy和Nginx有什么区别？负载均衡能力与使用场景对比 - HAProxy和Nginx有什么区别？负载均衡能力与使用场景对比 | https://www.idcbest.hk/hangye/8311#1"
+  ],
+  "result": "HAProxy 的负载均衡性能优势来自“专职化”设计。资料指出，HAProxy 从诞生起就聚焦高性能 TCP/HTTP 负载均衡，所有优化都围绕以最小开销把请求从入口转发到后端。它采用单进程+多线程模型，每个线程运行独立的事件循环和调度器，并独立维护 FD 表与连接状态，共享的 Stick Tables、健康检查、SSL Session Cache 等再用细粒度锁协调，从而减少线程间锁竞争。因此，在纯七层负载均衡、高并发长连接、微服务网关等场景中，HAProxy 往往更稳、更专注。评测设计也提示，比较其性能应看 10 万并发下的 RPS、错误率、CPU 和内存，以及 Keep-alive/短连接、轮询/最小连接、TLS 加解密等变量，而不能只看单一峰值。\n\nNginx 则是“Web 服务器顺带做反向代理”的通用型工具，负载均衡只是其 upstream 模块能力之一。它同样采用事件驱动，评测中 Nginx 开启 epoll 事件驱动；但 HTTP 处理走模块化插件链，灵活性强，代理路径开销相对更大。Nginx 的性能优势常体现在静态文件服务、反向代理缓存、WAF、HTTPS 终结和边缘站点一体化部署中，负载均衡性能需要结合这些混合场景评估。也就是说，Nginx 不是不能做负载均衡，而是其设计目标决定它在纯转发深度优化上与 HAProxy 不同。\n\n因此，比较 Nginx 和 HAProxy 的负载均衡性能，不能简单说“谁绝对更快”。纯七层负载均衡、高并发长连接、微服务网关可优先考虑 HAProxy；需要静态文件、缓存、WAF、边缘一体化部署则 Nginx 更合适。科学的性能对比应统一版本、连接模式、调度算法、TLS 配置和内核参数，并结合真实业务压测。实际架构中也常见组合使用：Nginx 负责边缘接入与静态/HTTPS 处理，HAProxy 负责后端流量分发。\n\n【来源】\n1. 《HAProxy与Nginx负载均衡性能全面评测 - HAProxy与Nginx负载均衡性能全面评测》：https://blog.csdn.net/2501_94445272/article/details/159126473#1\n2. 《HAProxy实现原理与Nginx深度对比 - HAProxy实现原理与Nginx深度对比》：https://www.cnblogs.com/WJQ2017/articles/23511007#commentform#1\n3. 《HAProxy和Nginx有什么区别？负载均衡能力与使用场景对比 - HAProxy和Nginx有什么区别？负载均衡能力与使用场景对比》：https://www.idcbest.hk/hangye/8311#1",
+  "artifacts": {
+    "log": "logs\\比较Nginx和HAProxy的负载均衡性能-20261203-142030.log",
+    "evidence": "data\\evidence\\Nginx和HAProxy的负载均衡性能-20261203-142058.md"
+  }
+}

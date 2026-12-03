@@ -3,8 +3,8 @@
 
 覆盖七组：
     RepairPolicyTest       —— 策略只改"走哪条路"，不改判定（R1~R4）
-    RepairRuleTest         —— 规则编号只做命名，不改变任何路径选择（N1~N14；v2.6 增 R6、R4>R6、conflict 注入入口）
-    InjectFaultTest        —— 首轮受控缺陷只作用于第一轮，且形态可被门控识别（F1~F9）
+    RepairRuleTest         —— 规则编号只做命名，不改变任何路径选择（N1~N18；v2.7 起 R6 由资料层检测触发）
+    InjectFaultTest        —— 首轮受控缺陷只作用于第一轮，且形态可被门控识别（F1~F9；v2.7 conflict 改注入资料）
     RepairTraceTest        —— 按轮轨迹与修复结果四态（T1~T2）
     AnswerCompletenessTest —— 补检索重写后的完整性复核（K1~K3）
     CoverageVerdictTest    —— 覆盖率终判看答案侧，证据侧只作提示（K4~K7）
@@ -192,53 +192,126 @@ class RepairRuleTest(unittest.TestCase):
         self.assertEqual((decision["repair_path"], decision["_rule"]),
                          ("rewrite", "R2_answer_gap"))
 
-    # ---- v2.6 / X 组：conflict 注入 = R6 的确定性入口（N10~N13） ----
-    # 背景：裁判提示词没有"冲突"这一档，R6 只能从理由文本取信号 —— 自然题命中与否靠运气。
-    # 所以 X 组用"答案被构造成两源结论相反"来定量：标记只加信号源，判定/阈值一格不动。
-    MARKS = {"injected": ["conflict:answer_contradiction"]}
+    # ---- v2.7 / X 组：冲突由**资料层**判定，标记不参与（N10~N18） ----
+    # 背景：v2.6 把矛盾写进**答案**再让裁判读，等于把结论直接交给裁判；
+    # v2.7 改成把两条互相打架的**资料**放进检索结果，判定入口是 utils.evidence_conflict
+    # 的比较句极性检测 —— 与注入标记、与裁判措辞都无关。
+    CONFLICT_A = {"title": "PostgreSQL vs MySQL：性能实测对比",
+                  "url": "https://bench.example.com/a-perf",
+                  "summary": "第三方压测显示，PostgreSQL 在性能上高于 MySQL，峰值约为 MySQL 的 1.8 倍。",
+                  "content": "", "provider": "injected"}
+    CONFLICT_B = {"title": "MySQL 与 PostgreSQL 的性能对比测试",
+                  "url": "https://bench.example.com/b-perf",
+                  "summary": "另一组基准测试显示，MySQL 的性能明显高于 PostgreSQL，两者差距约 30%。",
+                  "content": "", "provider": "injected"}
+    CONFLICT_TOPIC = "比较PostgreSQL和MySQL的性能表现"
+    CONFLICT_OBJECTS = ["PostgreSQL", "MySQL"]
 
-    def test_n10_injected_conflict_fires_without_reason_text(self):
-        # 理由里一个冲突词都没有（"回答过短"），命中只可能来自注入标记
-        decision = self._decide("内容不合格", "回答过短", run_stats=dict(self.MARKS))
+    def _conflict_state(self, **extra):
+        kw = {"topic": self.CONFLICT_TOPIC,
+              "evidence": [self.CONFLICT_A, self.CONFLICT_B]}
+        kw.update(extra)
+        return _state(**kw)
+
+    def test_n10_evidence_conflict_routes_r6_without_reason_text(self):
+        # 资料互相打架 + 裁判只说「回答过短」→ 仍走 R6（冲突是资料事实，不看措辞）
+        with mock.patch.object(nodes, "REQUIRED_OBJECTS", self.CONFLICT_OBJECTS):
+            decision = nodes._decide_next(self._conflict_state(), "内容不合格", "回答过短")
         self.assertEqual((decision["repair_path"], decision["_rule"]),
                          ("free", "R6_conflict"))
 
-    def test_n11_injected_marker_is_first_round_only(self):
-        # 修过之后的答案不再算冲突：同一标记 + replan_count=1 → 回到 R2（同一批证据重写）
-        decision = self._decide("内容不合格", "回答过短", replan_count=1,
-                                run_stats=dict(self.MARKS))
+    def test_n11_injected_mark_alone_does_not_route(self):
+        # 标记只回答「条件是不是构造的」，回答不了「系统发没发现」：
+        # 只带标记、资料里没有冲突 → 必须回到 R2，否则标记就成了判定依据
+        decision = self._decide("内容不合格", "回答过短",
+                                run_stats={"injected": ["conflict:evidence_pair"]})
         self.assertEqual((decision["repair_path"], decision["_rule"]),
                          ("rewrite", "R2_answer_gap"))
 
-    def test_n12_injected_conflict_respects_switch_off(self):
-        # ENABLE_CONFLICT_FALLBACK=0 时标记也不得绕过开关（回到 v2.5 的 R2）
-        with mock.patch.object(nodes, "ENABLE_CONFLICT_FALLBACK", False):
-            decision = self._decide("内容不合格", "回答过短", run_stats=dict(self.MARKS))
+    def test_n12_evidence_conflict_respects_switch_off(self):
+        # ENABLE_CONFLICT_FALLBACK=0：资料再冲突也不走 R6（回到 v2.5 的 R2）
+        with mock.patch.object(nodes, "REQUIRED_OBJECTS", self.CONFLICT_OBJECTS), \
+                mock.patch.object(nodes, "ENABLE_CONFLICT_FALLBACK", False):
+            decision = nodes._decide_next(self._conflict_state(), "内容不合格", "回答过短")
         self.assertEqual((decision["repair_path"], decision["_rule"]),
                          ("rewrite", "R2_answer_gap"))
-
-    def test_n14_injected_conflict_blocks_pass_verdict(self):
-        # 裁判给「通过」也不放行：答案自报两源矛盾时，确定性门控必须先否决，R6 才有机会执行
-        # （X1·H 实测：342 字 / 4 引用的矛盾答案被裁判一次判过，R6 完全轮不到）
-        cited = LONG + "\n\n【来源】细胞结构 | https://a.com/1"
-        gate = content_gate(cited, SOURCES, EVIDENCE)
-        state = _state(result=cited, run_stats=dict(self.MARKS))
-        etype, reason, hit = nodes._apply_pass_gate(state, "通过", "回答完整", gate)
-        self.assertEqual((etype, hit), ("内容不合格", "证据冲突"))
-        decision = nodes._decide_next(state, etype, reason)
-        self.assertEqual((decision["repair_path"], decision["_rule"]),
-                         ("free", "R6_conflict"))
-        # 没有注入标记（A~D 组的真实记录）时，同一份答案照旧判通过 —— 既有结果一格不动
-        self.assertEqual(
-            nodes._apply_pass_gate(_state(result=cited), "通过", "回答完整", gate)[0], "通过")
 
     def test_n13_fixed_arm_keeps_rule_but_changes_path(self):
         # F 臂不许自由反思：规则仍记 R6_conflict（"该换检索式"），实际只能落到 local。
         # 这正是 X 组四臂对比的落点：rule 相同、path 不同 → 差异只能来自策略。
-        decision = self._decide("内容不合格", "回答过短", policy="fixed",
-                                run_stats=dict(self.MARKS))
+        with mock.patch.object(nodes, "REQUIRED_OBJECTS", self.CONFLICT_OBJECTS):
+            decision = self._decide("内容不合格", "回答过短", "fixed",
+                                    topic=self.CONFLICT_TOPIC,
+                                    evidence=[self.CONFLICT_A, self.CONFLICT_B])
         self.assertEqual((decision["repair_path"], decision["_rule"]),
                          ("local", "R6_conflict"))
+
+    def test_n14_evidence_conflict_blocks_pass_verdict(self):
+        # 裁判给「通过」也不放行：资料层已确认两源结论相反 → 门控先否决，R6 才轮得到
+        gate = content_gate(LONG, SOURCES, [self.CONFLICT_A, self.CONFLICT_B],
+                            objects=self.CONFLICT_OBJECTS)
+        with mock.patch.object(nodes, "REQUIRED_OBJECTS", self.CONFLICT_OBJECTS):
+            state = self._conflict_state()
+            etype, reason, hit = nodes._apply_pass_gate(state, "通过", "回答完整", gate)
+            self.assertEqual((etype, hit), ("内容不合格", "证据冲突"))
+            decision = nodes._decide_next(state, etype, reason)
+        self.assertEqual((decision["repair_path"], decision["_rule"]),
+                         ("free", "R6_conflict"))
+        # 资料不冲突（A~D 的真实记录）时，同一份答案照旧判通过 —— 既有结果一格不动
+        gate_ok = content_gate(LONG, SOURCES, EVIDENCE, objects=self.CONFLICT_OBJECTS)
+        self.assertFalse(gate_ok["conflict"]["fired"])
+        self.assertNotEqual(
+            nodes._apply_pass_gate(_state(), "通过", "回答完整", gate_ok)[2], "证据冲突")
+
+    def test_n15_affirmed_wording_still_has_text_entry(self):
+        # 自然题没有注入资料，R6 仍保留「裁判理由点名矛盾」这个入口（不许被修 bug 修没）
+        for reason in ("两份资料相互矛盾", "来源冲突：两方数据对不上",
+                       "数据互相矛盾，需第三方佐证", "证据冲突，无法判断"):
+            with self.subTest(reason=reason):
+                self.assertEqual(self._decide("内容不合格", reason)["_rule"], "R6_conflict")
+
+    def test_n16_negated_wording_is_not_a_conflict_signal(self):
+        # 旧实现：子串命中「证据冲突」/「相互矛盾」→ 白跑一次换式检索。
+        # 这四句都在**否定**冲突，必须回到 R2（重写答案），不能走 R6。
+        for reason in ("两侧结论一致，并不存在证据冲突",
+                       "两份资料并无相互矛盾之处",
+                       "这不是来源冲突，只是措辞不同",
+                       "数据并未出现相互矛盾"):
+            with self.subTest(reason=reason):
+                decision = self._decide("内容不合格", reason)
+                self.assertEqual((decision["repair_path"], decision["_rule"]),
+                                 ("rewrite", "R2_answer_gap"))
+
+    def test_n17_negated_no_evidence_wording_keeps_rewrite(self):
+        # 「问题在写作，而非检索失败」的真实含义是"不缺证据"：该重写（R2），
+        # 旧实现命中「检索失败」→ 误判无证据 → 换检索式（R1），白跑一次
+        neg = self._decide("内容不合格", "问题在写作，而非检索失败")
+        self.assertEqual((neg["repair_path"], neg["_rule"]), ("rewrite", "R2_answer_gap"))
+        # 肯定式仍按原口径：检索真失败 → 换检索式（R1）
+        pos = self._decide("内容不合格", "检索失败，未获取到结果")
+        self.assertEqual((pos["repair_path"], pos["_rule"]), ("free", "R1_evidence_gap"))
+
+    def test_n18_detector_fires_only_on_opposite_directions(self):
+        objs = self.CONFLICT_OBJECTS
+
+        def fired(items, objects=objs):
+            return content_gate(LONG, SOURCES, items, objects=objects)["conflict"]["fired"]
+
+        self.assertTrue(fired([self.CONFLICT_A, self.CONFLICT_B]))
+        # 同向：两份资料都说 PostgreSQL 更高 → 不是冲突
+        same = [self.CONFLICT_A,
+                {"title": "复测", "summary": "复测显示 PostgreSQL 的性能仍高于 MySQL。"}]
+        self.assertFalse(fired(same))
+        # 不传对象（判卷/终检口径）→ 永不触发，历史结果不受影响
+        self.assertFalse(fired([self.CONFLICT_A, self.CONFLICT_B], objects=None))
+        # 不同指标：一个说性能、一个说延迟 → 不是同一指标，不算冲突
+        diff = [self.CONFLICT_A,
+                {"title": "延迟", "summary": "另一组测试显示，MySQL 的延迟低于 PostgreSQL。"}]
+        self.assertFalse(fired(diff))
+        # 否定句：资料自己说「并不高于」→ 不是方向相反的两条主张
+        neg = [{"title": "n", "summary": "PostgreSQL 的性能并不高于 MySQL，两者基本持平。"},
+               {"title": "m", "summary": "MySQL 的性能并不高于 PostgreSQL。"}]
+        self.assertFalse(fired(neg))
 
 
 class InjectFaultTest(unittest.TestCase):
@@ -314,30 +387,34 @@ class InjectFaultTest(unittest.TestCase):
         self.assertEqual((injected, marks), (text, []))
 
 
-    def test_f8_conflict_injects_contradiction_and_keeps_everything_else(self):
-        # X 组的样本条件：缺陷只落在"两源结论相反"这一处，长度/引用/必答对象一概不动。
-        # 否则 R6 的样本会和"过短/缺引用/缺对象"混在一起，四臂差异就归因不到冲突上。
-        text = TWO_OBJECTS + "\n\n【来源】细胞结构 | https://a.com/1"
-        with mock.patch.object(nodes, "INJECT_FAULT", "conflict"):
-            injected, marks = nodes._inject_fault_content(text, _state())
-        body, source_block = nodes._split_body(injected)
-        self.assertEqual(marks, ["conflict:answer_contradiction"])
-        self.assertIn("3 倍", body)          # 资料 A 的结论
-        self.assertIn("反而低于基线", body)   # 资料 B 的相反结论
-        self.assertIn("相互矛盾", body)       # 文本入口：不靠标记也能被 _CONFLICT_HINTS 认出来
-        self.assertTrue(nodes._conflict_fired("内容不合格", injected))
-        self.assertGreater(len(body), len(nodes._split_body(text)[0]))
-        self.assertIn("【来源】", source_block)
-        self.assertGreaterEqual(content_gate(injected, SOURCES, EVIDENCE)["cited_count"], 1)
-        self.assertEqual(answer_completeness(injected, ["Python", "Java"])["missing"], [])
+    def test_f8_conflict_injects_evidence_pair_and_leaves_answer_alone(self):
+        # v2.7：X 组的缺陷落在**资料**层 —— 答案一个字不改（旧版往答案里塞矛盾句，
+        # 等于把结论交给裁判，"系统能不能自己发现"这件事根本没被测到）
+        with mock.patch.object(nodes, "INJECT_FAULT", "conflict"), \
+                mock.patch.object(nodes, "REQUIRED_OBJECTS", ["Python", "Java"]):
+            text, marks = nodes._inject_fault_content(TWO_OBJECTS, _state())
+            items, meta = nodes._conflict_evidence_items("比较Python和Java的并发性能")
+        self.assertEqual((text, marks), (TWO_OBJECTS, []))
+        self.assertEqual(len(items), 2)
+        self.assertEqual((meta["a"], meta["b"]), ("Python", "Java"))
+        self.assertEqual(meta["urls"], ["https://bench.example.com/a-perf",
+                                        "https://bench.example.com/b-perf"])
+        gate = content_gate(LONG, SOURCES, items, objects=["Python", "Java"])
+        self.assertTrue(gate["conflict"]["fired"])
+        self.assertEqual(gate["conflict"]["pairs"][0]["metric"], "性能")
+        # 引用可核验：URL 是保留域名 example.com，不会被判「编造」
+        self.assertTrue(gate["no_fabricated_url"])
+        etype, _, hit = nodes._apply_pass_gate(_state(), "通过", "回答完整", gate)
+        self.assertEqual((etype, hit), ("内容不合格", "证据冲突"))
 
-    def test_f9_conflict_only_on_first_round(self):
+    def test_f9_conflict_injection_is_first_round_only(self):
+        # 注入只在首轮（_active_fault 管）；修复轮必须看到"修过之后"的真实结果
         with mock.patch.object(nodes, "INJECT_FAULT", "conflict"):
-            first, marks = nodes._inject_fault_content(LONG, _state())
-            second, marks2 = nodes._inject_fault_content(LONG, _state(replan_count=1))
-        self.assertEqual(marks, ["conflict:answer_contradiction"])
-        self.assertIn("相互矛盾", first)
-        self.assertEqual((second, marks2), (LONG, []))
+            self.assertEqual(nodes._active_fault(_state()), "conflict")
+            self.assertEqual(nodes._active_fault(_state(replan_count=1)), "")
+            # 不足两个对象时如实返回空（不造没有对象的"冲突"）
+            with mock.patch.object(nodes, "REQUIRED_OBJECTS", ["Python"]):
+                self.assertEqual(nodes._conflict_evidence_items("Python 的并发"), ([], {}))
 
 
 class RepairTraceTest(unittest.TestCase):

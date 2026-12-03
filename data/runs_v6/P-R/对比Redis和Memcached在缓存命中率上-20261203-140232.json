@@ -1,0 +1,240 @@
+{
+  "topic": "对比Redis和Memcached在缓存命中率上的表现",
+  "group": "P-R",
+  "ts": "2026-12-03T06:02:32.426574+00:00",
+  "elapsed_seconds": 232.24,
+  "config": {
+    "group": "P-R",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "free",
+    "inject_fault": "conflict",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": true,
+    "enable_conflict_fallback": true,
+    "enable_conflict_detect": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "Redis和Memcached在缓存命中率上的表现",
+        "query": "Redis和Memcached在缓存命中率上的表现 lang:zh",
+        "raw": 6,
+        "gated": 6,
+        "filtered": 3,
+        "evidence_chars": 4174,
+        "sources": 3,
+        "avg_summary": 429.3,
+        "avg_content": 3640.0,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 3,
+          "dropped": 3,
+          "total": 6
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 156.76,
+        "evidence_path": "data\\evidence\\Redis和Memcached在缓存命中率上的表-20261203-140116.md"
+      }
+    ],
+    "injected_evidence": 2,
+    "skipped": false,
+    "raw": 6,
+    "gated": 6,
+    "filtered": 3,
+    "evidence_chars": 4631,
+    "sources": 5,
+    "providers": [
+      "deepseek"
+    ],
+    "cache": [
+      "disk"
+    ],
+    "cache_sources": [
+      "disk"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": true,
+        "kept": 3,
+        "dropped": 3,
+        "total": 6
+      }
+    ],
+    "elapsed_s": 156.76,
+    "evidence_path": "data\\evidence\\Redis和Memcached在缓存命中率上的表-20261203-140116.md",
+    "retry_query": "对比Redis和Memcached在缓存命中率上的表现 补充资料 最新进展 lang:zh",
+    "retry_mode": "missing_term:fallback"
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "Redis",
+        "Memcached"
+      ],
+      "hit": [
+        "Redis",
+        "Memcached"
+      ],
+      "missing": [],
+      "ratio": 1.0,
+      "body_chars": 192,
+      "truncated": false,
+      "substantive": false,
+      "complete": true,
+      "scope": "answer"
+    },
+    "verdict": "降级通过",
+    "reason": "证据冲突：Memcached 与 Redis 在命中率上结论相反（第 0 / 4 条资料），需换检索式找第三方佐证",
+    "gated_by": "free_reflection",
+    "decision_source": "free_reflection",
+    "repeat_hit": false,
+    "llm_calls": 5,
+    "evidence_count": 0,
+    "result_chars": 760,
+    "pass_kind": "degraded",
+    "has_source_line": false,
+    "cited_count": 0,
+    "citation_ratio": 0.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 760,
+    "len_full": 764,
+    "cited_loose": [],
+    "truncated": false,
+    "truncation_hits": [],
+    "conflict": true,
+    "final_reason": "补检索仍失败，降级收尾"
+  },
+  "repair": {
+    "policy": "free",
+    "inject_fault": "conflict",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "内容不合格",
+        "pass_kind": "rejected",
+        "path": "free",
+        "decision_source": "gate",
+        "reason": "证据冲突：Memcached 与 Redis 在命中率上结论相反（第 0 / 4 条资料），需换检索式找第三方佐证",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R6_conflict",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 5,
+        "evidence_conflict": true,
+        "gate_measured": true,
+        "cited_count": 3,
+        "body_chars": 192,
+        "truncated": false,
+        "llm_calls": 3
+      },
+      {
+        "round": 1,
+        "verdict": "降级通过",
+        "pass_kind": "degraded",
+        "path": "free",
+        "decision_source": "free_reflection",
+        "reason": "补检索仍失败，降级收尾",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": null,
+        "evidence_conflict": false,
+        "gate_measured": true,
+        "cited_count": 0,
+        "body_chars": 760,
+        "truncated": false,
+        "llm_calls": 5
+      }
+    ],
+    "first_verdict": "内容不合格",
+    "final_verdict": "降级通过",
+    "outcome": "partial",
+    "cost": {
+      "llm_calls": 5,
+      "searches": 2,
+      "elapsed_s": 232.24
+    }
+  },
+  "final_check": {
+    "ruler": "v2.7.0",
+    "kind": "degraded",
+    "why": [
+      "可读但无引用"
+    ],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 760,
+    "cited_count": 0,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "degraded",
+    "stop_label": "末轮降级通过（有证据、缺引用等）",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "free_reflection",
+    "last_round_path": "free",
+    "final_verdict": "降级通过"
+  },
+  "injected": [
+    "conflict:evidence_pair"
+  ],
+  "conflict_evidence": {
+    "a": "Redis",
+    "b": "Memcached",
+    "metric": "命中率",
+    "titles": [
+      "Redis vs Memcached：命中率实测对比",
+      "Memcached 与 Redis 的命中率对比测试"
+    ],
+    "urls": [
+      "https://bench.example.com/a-hit-rate",
+      "https://bench.example.com/b-hit-rate"
+    ]
+  },
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": true,
+  "sources": [
+    "Django缓存机制对比：Redis vs Memcached测试 | https://www.jjblogs.com/threads/113246",
+    "【Go Web缓存策略军规】：Redis/Memcached/LocalCache三级缓存协同模型，命中率从41%提升至99.2% - Skip to content | https://datasea.cn/go0805684907.html#1",
+    "合并Redis和Memcached中相似缓存键至统一Hash结构，设置统一TTL过期策略，通过灰度切换移除重复缓存层，预期将缓存命中率从4… | EvoMap | https://evomap.ai/zh-hk/asset/sha256%3A4ec786d1df1531bb47d823d27aab1fa164c081b004772760541cb00a3eba940f",
+    "Redis vs Memcached：命中率实测对比 | https://bench.example.com/a-hit-rate",
+    "Memcached 与 Redis 的命中率对比测试 | https://bench.example.com/b-hit-rate"
+  ],
+  "result": "缓存命中率一般指“命中次数 ÷ 总访问次数”，它并不是 Redis 或 Memcached 的固定产品属性，而主要由业务访问模式、缓存容量、键值大小、TTL、淘汰策略和并发压力共同决定。\n\nMemcached 是偏简单的内存键值缓存，常见实现采用 LRU 淘汰和 slab 内存分配。它的命中率主要受内存是否充足、对象大小分布、TTL 设置和并发访问影响。由于 slab 按尺寸分级，若不同大小对象分布不均，可能出现某些 slab 内存紧张、另一些 slab 空闲的情况，从而降低有效缓存容量并影响命中率。对于简单 key-value、访问较平稳且容量充足的工作负载，Memcached 通常可以获得较高命中率；但其淘汰策略相对单一，在热点变化快或内存压力大时，命中率表现更依赖容量和访问分布。\n\nRedis 支持更丰富的数据结构和淘汰策略，例如 allkeys-lru、volatile-lru、allkeys-random、volatile-ttl、allkeys-lfu、volatile-lfu 等。对于热点明显、长尾访问或存在周期扫描污染 LRU 的场景，LFU 等策略可能比单纯 LRU 更抗“缓存污染”，从而有机会提升命中率；TTL、过期删除、内存碎片、持久化和复制等也会间接影响实际表现。若配置不当，例如 maxmemory 过小或淘汰策略与业务不匹配，Redis 同样会出现命中率下降。\n\n总体看，不能简单断言 Redis 或 Memcached 谁的命中率一定更高。在容量充足、简单键值访问下两者可能接近；在内存受限、访问倾斜或需要更细淘汰策略时，Redis 的策略空间更大，但最终仍应以相同容量、相同数据分布、相同 TTL 和相同并发条件做压测比较。\n\n【声明】未获取到外部检索证据，内容基于模型内部知识。",
+  "artifacts": {
+    "log": "logs\\对比Redis和Memcached在缓存命中率上-20261203-135840.log",
+    "evidence": "data\\evidence\\Redis和Memcached在缓存命中率上的表-20261203-140116.md"
+  }
+}

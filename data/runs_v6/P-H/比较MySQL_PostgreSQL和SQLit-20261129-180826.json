@@ -1,0 +1,230 @@
+{
+  "topic": "比较MySQL、PostgreSQL和SQLite的索引实现",
+  "group": "P-H",
+  "ts": "2026-11-29T10:08:26.451610+00:00",
+  "elapsed_seconds": 57.22,
+  "config": {
+    "group": "P-H",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "one_side",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": true,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "MySQL",
+        "query": "MySQL",
+        "raw": 6,
+        "gated": 6,
+        "filtered": 6,
+        "evidence_chars": 10513,
+        "sources": 6,
+        "avg_summary": 2679.5,
+        "avg_content": 4278.2,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 6,
+          "dropped": 0,
+          "total": 6
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 4.74,
+        "evidence_path": "data\\evidence\\MySQL-20261129-180734.md"
+      }
+    ],
+    "skipped": false,
+    "raw": 6,
+    "gated": 6,
+    "filtered": 6,
+    "evidence_chars": 10530,
+    "sources": 6,
+    "providers": [
+      "deepseek"
+    ],
+    "cache": [
+      "disk"
+    ],
+    "cache_sources": [
+      "disk"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": true,
+        "kept": 6,
+        "dropped": 0,
+        "total": 6
+      }
+    ],
+    "elapsed_s": 4.74,
+    "evidence_path": "data\\evidence\\MySQL-20261129-180734.md",
+    "retry_query": "比较MySQL、PostgreSQL和SQLite的索引实现 PostgreSQL lang:zh",
+    "retry_mode": "missing_term:PostgreSQL"
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "MySQL",
+        "PostgreSQL",
+        "SQLite"
+      ],
+      "hit": [
+        "MySQL"
+      ],
+      "missing": [
+        "PostgreSQL",
+        "SQLite"
+      ],
+      "ratio": 0.333,
+      "body_chars": 171,
+      "truncated": false,
+      "substantive": false,
+      "complete": false,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "答案与证据均缺必答对象：PostgreSQL、SQLite（属检索缺口，重写文本补不出内容，需换检索式补证据）",
+    "gated_by": "free_reflection",
+    "decision_source": "free_reflection",
+    "repeat_hit": false,
+    "llm_calls": 4,
+    "evidence_count": 4,
+    "result_chars": 686,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 4,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 686,
+    "len_full": 1195,
+    "cited_loose": [
+      "https://cloud.tencent.cn/developer/ask/sof/116182162"
+    ],
+    "truncated": false,
+    "truncation_hits": [],
+    "final_reason": "补检索成功，基于新证据重写"
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "one_side",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "证据不足",
+        "pass_kind": "rejected",
+        "path": "free",
+        "decision_source": "coverage_rule",
+        "reason": "答案与证据均缺必答对象：PostgreSQL、SQLite（属检索缺口，重写文本补不出内容，需换检索式补证据）",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R1_evidence_gap",
+        "answer_missing": [
+          "PostgreSQL",
+          "SQLite"
+        ],
+        "evidence_gap": [
+          "PostgreSQL",
+          "SQLite"
+        ],
+        "evidence_count": 6,
+        "gate_measured": true,
+        "cited_count": 1,
+        "body_chars": 171,
+        "truncated": false,
+        "llm_calls": 2
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "free",
+        "decision_source": "free_reflection",
+        "reason": "补检索成功，基于新证据重写",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": null,
+        "gate_measured": true,
+        "cited_count": 4,
+        "body_chars": 686,
+        "truncated": false,
+        "llm_calls": 4
+      }
+    ],
+    "first_verdict": "证据不足",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 4,
+      "searches": 2,
+      "elapsed_s": 57.22
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 686,
+    "cited_count": 4,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "free_reflection",
+    "last_round_path": "free",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "one_side:first_object:MySQL"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "问默认情况下，所有关系DBMSes都将表元组存储在基于主键的聚集索引中吗？ - 提问 | https://cloud.tencent.cn/developer/ask/sof/116182162?from=16139#1",
+    "索引扫描在不同数据库中的实现 | https://m.yisu.com/zixun/1052793.html",
+    "5.3 全文与倒排对照 | SQLite内核与优化 - 灏天文库 | https://aiknowledge.cn/article/58476-5-3-%E5%85%A8%E6%96%87%E4%B8%8E%E5%80%92%E6%8E%92%E5%AF%B9%E7%85%A7",
+    "同样是 B+Tree，为什么 SQLite、PostgreSQL 和 InnoDB 的实现不同？ - 同样是 B+Tree，为什么 SQLite、PostgreSQL 和 InnoDB 的实现不同？ | https://www.cnblogs.com/NCMY/articles/22646846#commentform#1"
+  ],
+  "result": "从总体上看，三者都大量使用 B-Tree 家族索引，但“索引是否就是数据”以及表数据放在哪里差别很大。MySQL 往往不是单一实现，表存储取决于存储引擎；以 InnoDB 为例，它默认把表数据组织在主键的聚集索引 B+Tree 中，叶子节点包含表数据，因此按主键访问常常是沿树直接找到记录。MySQL 还支持 B-Tree、Hash、R-Tree 等索引类型，优化器会据查询选择索引范围扫描或索引全扫描。这与“索引只保存位置、再回表”的设计形成对照。\n\nPostgreSQL 的默认表存储则不是主键聚集索引。资料明确说，PostgreSQL 的表是堆表，数据以无序记录列表存放在堆中，插入新行通常放入有空间的磁盘页；主键等索引是附加结构，索引项通过 Page/RowID 一类行引用指向堆中记录。它支持 B-Tree、Hash、GiST、SP-GiST、GIN、BRIN 等多种索引，优化器可选择唯一扫描、范围扫描或全索引扫描。因此 PostgreSQL 更像“堆存数据 + 多种独立索引”的组合。\n\nSQLite 是嵌入式数据库，数据库通常就是一个文件，内部大量数据由 B-Tree Page 组织，资料把它概括为以 B-Tree 为数据组织核心；普通索引主要使用 B-Tree，查询优化器会尝试用索引加速，若查询列被索引覆盖，可能通过索引扫描直接取得所需数据。它同样体现“索引保存位置”与“索引本身参与数据组织”的不同设计思想。对全文检索，SQLite 的 FTS5 则改用倒排结构，用影子表、分段和合并维护“词到行号”的映射，这说明它的索引实现并不局限于 B-Tree。\n\n【来源】\n1. 【问默认情况下，所有关系DBMSes都将表元组存储在基于主键的聚集索引中吗？ - 提问】 URL: https://cloud.tencent.cn/developer/ask/sof/116182162?from=16139#1\n2. 【索引扫描在不同数据库中的实现】 URL: https://m.yisu.com/zixun/1052793.html\n3. 【5.3 全文与倒排对照 | SQLite内核与优化 - 灏天文库】 URL: https://aiknowledge.cn/article/58476-5-3-%E5%85%A8%E6%96%87%E4%B8%8E%E5%80%92%E6%8E%92%E5%AF%B9%E7%85%A7\n4. 【同样是 B+Tree，为什么 SQLite、PostgreSQL 和 InnoDB 的实现不同？ - 同样是 B+Tree，为什么 SQLite、PostgreSQL 和 InnoDB 的实现不同？】 URL: https://www.cnblogs.com/NCMY/articles/22646846#commentform#1",
+  "artifacts": {
+    "log": "logs\\比较MySQL_PostgreSQL和SQLit-20261129-180729.log",
+    "evidence": "data\\evidence\\MySQL-20261129-180734.md"
+  }
+}

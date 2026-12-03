@@ -1,0 +1,241 @@
+{
+  "topic": "比较PostgreSQL和MySQL在高并发写入下的吞吐表现",
+  "group": "P-H",
+  "ts": "2026-12-03T06:17:59.616710+00:00",
+  "elapsed_seconds": 439.53,
+  "config": {
+    "group": "P-H",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "conflict",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": true,
+    "enable_conflict_fallback": true,
+    "enable_conflict_detect": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "PostgreSQL和MySQL在高并发写入下的吞吐表现",
+        "query": "PostgreSQL和MySQL在高并发写入下的吞吐表现 lang:zh",
+        "raw": 6,
+        "gated": 5,
+        "filtered": 5,
+        "evidence_chars": 7448,
+        "sources": 5,
+        "avg_summary": 998.2,
+        "avg_content": 2871.2,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 5,
+          "dropped": 0,
+          "total": 5
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 179.49,
+        "evidence_path": "data\\evidence\\PostgreSQL和MySQL在高并发写入下的-20261203-141339.md"
+      }
+    ],
+    "injected_evidence": 2,
+    "skipped": false,
+    "raw": 6,
+    "gated": 5,
+    "filtered": 5,
+    "evidence_chars": 7907,
+    "sources": 7,
+    "providers": [
+      "deepseek"
+    ],
+    "cache": [
+      "disk"
+    ],
+    "cache_sources": [
+      "disk"
+    ],
+    "degraded": false,
+    "llm_filter": [
+      {
+        "applied": true,
+        "kept": 5,
+        "dropped": 0,
+        "total": 5
+      }
+    ],
+    "elapsed_s": 179.49,
+    "evidence_path": "data\\evidence\\PostgreSQL和MySQL在高并发写入下的-20261203-141339.md",
+    "retry_query": "比较PostgreSQL和MySQL在高并发写入下的吞吐表现 补充资料 最新进展 lang:zh",
+    "retry_mode": "missing_term:fallback"
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "PostgreSQL",
+        "MySQL"
+      ],
+      "hit": [
+        "PostgreSQL",
+        "MySQL"
+      ],
+      "missing": [],
+      "ratio": 1.0,
+      "body_chars": 176,
+      "truncated": false,
+      "substantive": false,
+      "complete": true,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "证据冲突：MySQL 与 PostgreSQL 在吞吐上结论相反（第 5 / 6 条资料），需换检索式找第三方佐证",
+    "gated_by": "free_reflection",
+    "decision_source": "free_reflection",
+    "repeat_hit": false,
+    "llm_calls": 5,
+    "evidence_count": 6,
+    "result_chars": 686,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 6,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 686,
+    "len_full": 1463,
+    "cited_loose": [
+      "https://www.oschina.net/news/394581"
+    ],
+    "truncated": false,
+    "truncation_hits": [],
+    "conflict": true,
+    "final_reason": "补检索成功，基于新证据重写"
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "conflict",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "内容不合格",
+        "pass_kind": "rejected",
+        "path": "free",
+        "decision_source": "gate",
+        "reason": "证据冲突：MySQL 与 PostgreSQL 在吞吐上结论相反（第 5 / 6 条资料），需换检索式找第三方佐证",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R6_conflict",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 7,
+        "evidence_conflict": true,
+        "gate_measured": true,
+        "cited_count": 5,
+        "body_chars": 176,
+        "truncated": false,
+        "llm_calls": 3
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "free",
+        "decision_source": "free_reflection",
+        "reason": "补检索成功，基于新证据重写",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": null,
+        "evidence_conflict": false,
+        "gate_measured": true,
+        "cited_count": 6,
+        "body_chars": 686,
+        "truncated": false,
+        "llm_calls": 5
+      }
+    ],
+    "first_verdict": "内容不合格",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 5,
+      "searches": 2,
+      "elapsed_s": 439.53
+    }
+  },
+  "final_check": {
+    "ruler": "v2.7.0",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 686,
+    "cited_count": 6,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "free_reflection",
+    "last_round_path": "free",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "conflict:evidence_pair"
+  ],
+  "conflict_evidence": {
+    "a": "PostgreSQL",
+    "b": "MySQL",
+    "metric": "吞吐",
+    "titles": [
+      "PostgreSQL vs MySQL：吞吐实测对比",
+      "MySQL 与 PostgreSQL 的吞吐对比测试"
+    ],
+    "urls": [
+      "https://bench.example.com/a-throughput",
+      "https://bench.example.com/b-throughput"
+    ]
+  },
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "读写混合TPS差六倍，PostgreSQL与MySQL架构差异实测 - 23339 | https://developer.aliyun.com/article/1756120#1",
+    "MySQL与PostgreSQL怎么选？2026年性能对比 | https://m.zpedu.com/it/db/38255.html",
+    "2026 年 PostgreSQL 基准性能报告发布！磁盘 IO 型场景大幅领先 MySQL | https://www.modb.pro/db/2104753365658992640",
+    "MySQL vs PostgreSQL 性能对比：吞吐量 & 延迟、读写测试 | https://www.oschina.net/news/394581?to=comment&rpl=353539931",
+    "MySQL vs PostgreSQL 性能对比：吞吐量 & 延迟、读写测试 - MySQL vs PostgreSQL 性能对比：吞吐量 & 延迟、读写测试 | https://www.php.cn/faq/1943914.html#1",
+    "doubaodownloader/knowledge/05_tools/database/2026-08-15-postgres-vs-mysql-deep-comparison.md at main · linzhenhua1205/doubaodownloader - Skip to content | https://github.com/linzhenhua1205/doubaodownloader/blob/main/knowledge/05_tools/database/2026-08-15-postgres-vs-mysql-deep-comparison.md#1"
+  ],
+  "result": "在高并发写入场景下，MySQL 的吞吐表现常被认为适合“短事务、简单 CRUD、连接数很高”的 OLTP 负载。资料指出，MySQL 采用 Server 层加 InnoDB 存储引擎的多引擎架构，默认一个连接对应一个线程，线程模型相对轻量；在典型 OLTP 负载中，MySQL 8.4 的 InnoDB 可达 12 万 QPS 以上，极高并发短事务下其线程池和轻量连接处理在一些配置下略有优势。不过，也有实测总结认为 MySQL 的性能更容易受负载波动影响，因此不能把“高并发写入一定更快”当成绝对结论。\n\nPostgreSQL 则采用解析、优化、存储、事务一体化的单引擎架构，连接模型通常是一连接一进程，连接开销较大，高并发下往往需要连接池。它的写入吞吐表现更依赖场景：有实测称在写入密集和混合负载下，PostgreSQL 吞吐量显著高于 MySQL、延迟更低且更稳定；在磁盘 IO 型 sysbench OLTP 场景中，PostgreSQL 也大幅领先，而在内存命中型场景两者性能相当。这说明 PostgreSQL 在高并发写入下并非天然落后，瓶颈是否落在磁盘 IO、事务复杂度和配置调优上会显著改变结果。\n\n综合来看，PostgreSQL 与 MySQL 的高并发写入吞吐没有脱离场景的固定排名。简单短事务、海量连接、成熟主从运维场景下，MySQL 往往更有优势；写入密集、混合负载、磁盘 IO 压力明显或需要复杂事务与扩展能力时，PostgreSQL 可能表现更强。选型时应结合版本、缓冲池大小、连接池、IO 能力和实际事务模型做压测，而不能只看单一 TPS 数字。\n\n【来源】\n- 读写混合TPS差六倍，PostgreSQL与MySQL架构差异实测 - 23339：https://developer.aliyun.com/article/1756120#1\n- MySQL与PostgreSQL怎么选？2026年性能对比：https://m.zpedu.com/it/db/38255.html\n- 2026 年 PostgreSQL 基准性能报告发布！磁盘 IO 型场景大幅领先 MySQL：https://www.modb.pro/db/2104753365658992640\n- MySQL vs PostgreSQL 性能对比：吞吐量 & 延迟、读写测试：https://www.oschina.net/news/394581?to=comment&rpl=353539931\n- MySQL vs PostgreSQL 性能对比：吞吐量 & 延迟、读写测试 - MySQL vs PostgreSQL 性能对比：吞吐量 & 延迟、读写测试：https://www.php.cn/faq/1943914.html#1\n- doubaodownloader/knowledge/05_tools/database/2026-08-15-postgres-vs-mysql-deep-comparison.md at main · linzhenhua1205/doubaodownloader - Skip to content：https://github.com/linzhenhua1205/doubaodownloader/blob/main/knowledge/05_tools/database/2026-08-15-postgres-vs-mysql-deep-comparison.md#1",
+  "artifacts": {
+    "log": "logs\\比较PostgreSQL和MySQL在高并发写入-20261203-141040.log",
+    "evidence": "data\\evidence\\PostgreSQL和MySQL在高并发写入下的-20261203-141339.md"
+  }
+}

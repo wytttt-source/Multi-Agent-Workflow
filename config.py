@@ -111,6 +111,10 @@ REQUIRES_CITATION = _flag("REQUIRES_CITATION", True)
 # v2.6 选路规则 R6（证据冲突）：裁判理由自报"来源相互矛盾"时，换检索式找第三方佐证，
 # 而不是在同一批打架的证据上反复重写（越写越乱）。关掉即回到 v2.5 行为。
 ENABLE_CONFLICT_FALLBACK = _flag("ENABLE_CONFLICT_FALLBACK", True)
+# v2.7 证据冲突检测（资料层）：R6 的入口从 v2.6 的「答案自报矛盾 / 注入标记」改成
+# 「两条资料对同一指标结论相反」的确定性检测（utils.evidence_conflict）。
+# 关掉 = 只认裁判理由自报冲突（v2.5 行为），用于消融「资料层检测」这一步。
+ENABLE_CONFLICT_DETECT = _flag("ENABLE_CONFLICT_DETECT", True)
 
 # ================= 1.4 模型名（代码 / 日志 / 论文三处必须一致） =================
 CRITIC_MODEL = os.getenv("CRITIC_MODEL", "glm-5.3-flash")

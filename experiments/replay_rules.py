@@ -14,6 +14,7 @@ v2.2~v2.4 的选路依据散落在 `agents/nodes.py::_decide_next` 的 if/else �
     python experiments/replay_rules.py --dir data/runs_v4
     python experiments/replay_rules.py --verbose           # 逐轮打印
     python experiments/replay_rules.py --expect-flips 0    # 翻转数不符时退出码 1
+    python experiments/replay_rules.py --skip-conflict     # v2.7：关掉 R6（消融 R6 是否唯一差异）
 
 复算口径（只读：不联网、不调 LLM、不写任何文件）
 ------------------------------------------------
@@ -84,7 +85,7 @@ def evidence_count(rec, idx, last):
     return 1, False          # 中间轮：按"有证据"处理，单独计数
 
 
-def replay_record(rec):
+def replay_record(rec, skip_conflict=False):
     """复算一份记录的所有决策轮。
 
     返回 [{"round", "verdict", "recorded", "got", "rule", "known", "source",
@@ -101,7 +102,10 @@ def replay_record(rec):
         etype = nodes._norm_type((rnd.get("verdict") or "").strip())
         # repeat_hit 落盘即"重复规则真的被触发"，与 production 的 repeat_fired 同义
         repeat_fired = bool(rnd.get("repeat_hit"))
-        with mock.patch.object(nodes, "REPAIR_POLICY", policy):
+        # v2.7：--skip-conflict 关掉 R6，用来回答"A~D 的路径差异是不是只来自冲突规则"
+        with mock.patch.object(nodes, "REPAIR_POLICY", policy), \
+                mock.patch.object(nodes, "ENABLE_CONFLICT_FALLBACK",
+                                   not skip_conflict):
             desired, rule, _ = nodes._rule_and_desired(
                 None, etype, rnd.get("reason") or "", repeat_fired,
                 facts={"evidence_count": ev_n})
@@ -122,6 +126,8 @@ def main():
     ap.add_argument("--verbose", action="store_true", help="逐轮打印复算结果")
     ap.add_argument("--expect-flips", type=int, default=0,
                     help="期望的翻转轮数，默认 0；不符时退出码 1")
+    ap.add_argument("--skip-conflict", action="store_true",
+                    help="v2.7：关掉 R6（ENABLE_CONFLICT_FALLBACK=0），用于消融冲突规则")
     args = ap.parse_args()
 
     # 第二步（规则表落地）之前跑这份脚本没有意义：明确提示而不是抛 AttributeError
@@ -151,7 +157,7 @@ def main():
             1 for r in rounds if r.get("pass_kind") != "rejected")
         if rounds[last].get("pass_kind") == "rejected":
             stats["maxed_rounds"] += 1     # 达 repair_max_rounds，决策写出但未执行
-        for item in replay_record(rec):
+        for item in replay_record(rec, args.skip_conflict):
             stats["decision_rounds"] += 1
             stats["rule_" + item["rule"]] += 1
             by_arm[(arm, item["rule"])] += 1

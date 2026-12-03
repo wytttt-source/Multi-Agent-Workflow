@@ -8,9 +8,11 @@ from config import (State, PASS_MIN_CITED, PASS_MIN_CHARS, RETRY_QUERY_MODE,
                     ENABLE_DEGRADE_RESCUE, ENABLE_REFLECTION, ENABLE_REPEAT_RULE,
                     ENABLE_REWRITE_PATH, ENABLE_TRUNCATION_RULE, REPAIR_POLICY,
                     INJECT_FAULT, REQUIRED_OBJECTS, REQUIRES_CITATION,
-                    ENABLE_CONFLICT_FALLBACK, REPAIR_MAX_ROUNDS)
+                    ENABLE_CONFLICT_FALLBACK, ENABLE_CONFLICT_DETECT,
+                    REPAIR_MAX_ROUNDS)
 from utils import (safe_llm_invoke, LLMInfraError, LLMParseError, content_gate,
                    _body_chars, _body_text, llm_call_count, answer_completeness,
+                   evidence_conflict, _has_affirmed,
                    final_check as _final_check_ruler)
 from tools import (search_with_evidence, evidence_coverage, build_evidence,
                    _is_composite_topic, _clean_composite_topic, build_query)
@@ -131,17 +133,6 @@ def _split_body(content: str) -> tuple:
 _FAULT_SENT_SPLIT = re.compile(r"(?<=[。！？!?])|\n+")
 _FAULT_CLAUSE_SPLIT = re.compile(r"(?<=[，；、,;])")
 
-# v2.6 受控冲突注入（X 组）：在正文尾部追加一段"两份资料结论相反"的陈述。
-# 为什么把矛盾写进**答案**而不是伪造两份互斥证据：检索层的内容改不动，而 R6 要回答的
-# 问题是"看到互相打架的资料时该不该换检索式"—— 答案里自报"两源结论相反"同样成立，且可复现。
-# 词面刻意保留"相互矛盾"：真实答案就是这么写的，它同时也是 `_CONFLICT_HINTS` 的入口之一
-# （即不依赖注入标记、单看文本也能被认出来）。
-_CONFLICT_TEXT = (
-    "\n\n需要说明的是，两份资料对同一指标的结论正好相反：资料 A 的测试显示该方案把吞吐量"
-    "提升到基线的 3 倍，资料 B 的数据却显示吞吐量反而低于基线，两者的数据相互矛盾。"
-    "在测量口径对齐之前，无法判断哪一个结论成立。")
-
-
 def _drop_object_sentences(body: str, terms: List[str],
                            keep_min: int = PASS_MIN_CHARS) -> str:
     """删掉只谈指定对象的句子，制造"答案只讲了一侧"的真实缺陷（P3）。
@@ -181,7 +172,8 @@ def _inject_fault_content(content: str, state: State) -> tuple:
     - no_cite  砍掉【来源】段并明说没列来源 → 触发引用门（会被降级救援接住）；
     - truncate 停在连接词上 → 触发 v2.2 的确定性截断规则；
     - one_side 删掉"另一侧对象"的句子 → 触发答案侧对象覆盖缺口；
-    - conflict 追加"两份资料结论相反"的一段 → 触发 R6（证据冲突，v2.6 / X 组）。
+    - conflict 不在这里：v2.7 起冲突注入落在**检索层**（见 _conflict_evidence_items），
+      答案一个字都不改 —— 矛盾写进答案等于把结论交给裁判，测不出系统能否自己发现。
 
     v2.4 修正两处"注入实际没生效"的实现缺陷（详见 docs/反思判定状态机-改动清单.md 附录 D）：
     - D5 旧实现按**全文**长度算截断点，而内容门只认【来源】之前的正文；切点常常落在
@@ -209,15 +201,61 @@ def _inject_fault_content(content: str, state: State) -> tuple:
             return content or "", []
         return degraded + (("\n\n" + source_block) if source_block else ""), [
             "one_side:answer_drop:" + "/".join(drop)]
-    if fault == "conflict":
-        # 只追加矛盾陈述：正文长度、必答对象、【来源】段一概不动 ——
-        # 缺陷必须只落在"两源打架"这一处，否则 R6 的样本会和"过短/缺引用/缺对象"混在一起，
-        # 各组之间的差异就再也归因不到"冲突"上了。
-        return body + _CONFLICT_TEXT + (("\n\n" + source_block) if source_block else ""), [
-            "conflict:answer_contradiction"]
     return content or "", []
 
 
+# ================= v2.7 冲突资料注入（X 组，检索层） =================
+# 与 v2.6 的区别：不再往**答案**里塞一句「两份资料相互矛盾」，而是把两条互相打架的
+# **资料**放进检索结果，让系统自己去发现（判定入口是 utils.evidence_conflict 的比较句
+# 极性检测，不是注入标记、也不是裁判的自由文本）。
+# 为什么落在检索层：v2.6 把矛盾写进答案，等于把结论直接告诉裁判 —— 测出的是「裁判会不会
+# 照抄」，测不出「系统能不能发现」。资料之间打架才是方法真正要处理的那种冲突。
+# URL 用保留域名 example.com：既能在来源清单里被 content_gate 核验（不算编造 URL），
+# 又不冒充任何真实站点；provider 记 injected，事后可与真实检索结果分开统计。
+_CONFLICT_ITEMS = (
+    {"suffix": "a", "site": "Bench-A",
+     "title": "{a} vs {b}：{metric}实测对比",
+     "summary": "第三方压测显示，{a} 在{metric}上高于 {b}，峰值约为 {b} 的 1.8 倍。",
+     "content": "测试环境 8 核 32G，{metric}口径见附录。结论：{a} 的{metric}高于 {b}，在并发写入场景优势更明显。"},
+    {"suffix": "b", "site": "Bench-B",
+     "title": "{b} 与 {a} 的{metric}对比测试",
+     "summary": "另一组基准测试显示，{b} 的{metric}明显高于 {a}，两者差距约 30%。",
+     "content": "同一类负载下复测三轮，结论：{b} 的{metric}高于 {a}，与上一条资料的结论正好相反。"},
+)
+# 指标词按「从具体到笼统」排：先认吞吐量/命中率/延迟，都没有才落到「性能」
+_CONFLICT_METRIC_ORDER = ("吞吐量", "吞吐", "命中率", "延迟", "响应时间", "性能")
+_METRIC_SLUG = {"吞吐量": "throughput", "吞吐": "throughput", "命中率": "hit-rate",
+                "延迟": "latency", "响应时间": "latency", "性能": "perf"}
+_PARA = chr(10) * 2          # 段落分隔（源码里不写转义，见本文件的补丁约定）
+
+
+def _conflict_evidence_items(topic: str) -> tuple:
+    """构造两条「同指标、方向相反」的资料：返回 (results, meta)。
+
+    只作用于首轮（调用方保证）。长度/引用/必答对象一概不动，X 组的差异因此只能
+    归因到「资料互相打架」这一处。
+    """
+    terms = _object_terms(topic)
+    if len(terms) < 2:
+        return [], {}
+    a, b = terms[0], terms[1]
+    metric = next((m for m in _CONFLICT_METRIC_ORDER if m in (topic or "")), "性能")
+    slug = _METRIC_SLUG.get(metric, "perf")
+    items = []
+    for spec in _CONFLICT_ITEMS:
+        items.append({
+            "title": spec["title"].format(a=a, b=b, metric=metric),
+            "url": f"https://bench.example.com/{spec['suffix']}-{slug}",
+            "summary": spec["summary"].format(a=a, b=b, metric=metric),
+            "content": spec["content"].format(a=a, b=b, metric=metric),
+            "snippet": "", "score": 0.0,
+            "site_name": spec["site"], "date": "2026-12-03",
+            "provider": "injected",
+        })
+    meta = {"a": a, "b": b, "metric": metric,
+            "titles": [i["title"] for i in items],
+            "urls": [i["url"] for i in items]}
+    return items, meta
 def _retry_query_for(search_topic: str, state: State) -> tuple:
     """局部修复的换式检索：保证重试 query 与首轮不同。
 
@@ -319,11 +357,28 @@ def executor_node(state: State):
         context = "\n\n".join(all_contexts)
         sources = list(dict.fromkeys(all_sources))
 
+    # v2.7 / X 组：把两条互相打架的**资料**追加进检索证据（只作用于首轮）。
+    # 放在装配之后：build_evidence 会把「标题 | URL」一并写进来源清单，
+    # 这两条引用因此可被 content_gate 核验（注入的是资料，不是不可核验的声明）。
+    conflict_items, conflict_meta = [], {}
+    if _active_fault(state) == "conflict" and not rewrite_only and retry_round == 0:
+        conflict_items, conflict_meta = _conflict_evidence_items(topic)
+        if conflict_items:
+            extra_ctx, extra_sources = build_evidence(conflict_items)
+            context = (context + _PARA + extra_ctx) if context else extra_ctx
+            sources = list(dict.fromkeys(list(sources) + extra_sources))
+            all_results.extend(conflict_items)
+            injected.append("conflict:evidence_pair")
+            print(f"  -> [注入] 冲突资料 2 条：{conflict_meta['a']} vs {conflict_meta['b']}"
+                  f"（指标={conflict_meta['metric']}，结论方向相反，答案不动）")
+
     # 量化统计：落盘到 data/runs/*.json，README 与论文表格的数字统一取自这里
     search_stats = {
         "per_query": all_per_query,
         # v2.5：本轮是否跳过检索（rewrite 路径）。per_query 变短是**设计**而不是检索失败，
         # 显式落一个布尔，避免事后把"没检索"读成"检索没结果"。
+        # v2.7：本轮注入的冲突资料条数（0 = 未注入），与 provider=injected 一起自证
+        "injected_evidence": len(conflict_items),
         "skipped": bool(rewrite_only),
         "raw": sum(s.get("raw", 0) for s in round_per_query),
         "gated": sum(s.get("gated", 0) for s in round_per_query),
@@ -342,6 +397,10 @@ def executor_node(state: State):
     }
     # 保留上一轮已有的 run_stats：repair.rounds 已按轮累加，这里只替换本轮检索统计
     run_stats = {**prev_stats, "search": search_stats,
+                 # v2.7：本轮注入的冲突资料元信息（仅 X 组首轮有值），
+                 # 供审计「冲突注入在哪两条、哪个指标」，不参与任何判定
+                 "conflict_evidence": (conflict_meta
+                                      or prev_stats.get("conflict_evidence") or {}),
                  "injected": prev_injected + injected}
 
     if rewrite_only:
@@ -493,6 +552,8 @@ def _repair_trace(repair: dict, verdict: str, path: str, gate: dict = None,
         "answer_missing": (facts or {}).get("missing", []),
         "evidence_gap": (facts or {}).get("evidence_gap", []),
         "evidence_count": (facts or {}).get("evidence_count"),
+        # v2.7：本轮资料层是否检出冲突（与 R6 选路同源，便于核对触发原因）
+        "evidence_conflict": bool((facts or {}).get("evidence_conflict")),
         # v2.4：没跑门控的轮次（如纯覆盖率判定的轮）必须写 null 而不是 0，
         # 否则"首轮正文 0 字""引用 0 条"会被误读成答案为空/没引用
         "gate_measured": bool(gate),
@@ -546,6 +607,8 @@ def _reflection_stats(state: State, coverage, verdict: str, reason: str,
             # v2.2 完整性：截断命中项原样落盘，判「内容不合格」时能指出是哪一种
             "truncated": gate.get("truncated", False),
             "truncation_hits": gate.get("truncation_hits", []),
+            # v2.7：门控侧冲突事实（与 R6 选路同源，便于核对「为什么判否决」）
+            "conflict": bool((gate.get("conflict") or {}).get("fired")),
         })
     if rescue:
         # v2.2 降级救援：记录「从哪个否决类型救回来、凭什么救」，
@@ -576,6 +639,10 @@ def _hard_content_facts(gate: dict) -> List[str]:
         hits.append("回答截断")
     if not gate.get("no_fabricated_url", True):
         hits.append("疑似编造 URL")
+    conflict = (gate or {}).get("conflict") or {}
+    if ENABLE_CONFLICT_DETECT and conflict.get("fired"):
+        # 资料打架 = 证据不可信：重拆主题只会换一批子任务，救不回结论相反
+        hits.append("证据冲突（两源结论相反）")
     return hits
 
 
@@ -595,17 +662,22 @@ def _apply_pass_gate(state: State, error_type: str, reason: str, gate: dict):
         print("  -> [门控] DISABLE_CONTENT_GATE=True（E2 纯 LLM 反思），跳过确定性否决")
         return error_type, reason, ""
 
-    # v2.6 / X 组：答案自己写着"两份资料结论相反、无法判断哪一个成立"，不得判「通过」。
-    # 为什么放在链首：这不是"内容缺失"，而是"证据本身不可信"——确定性可判，且修法不同：
+    # v2.7 / X 组：资料层已确认「两条资料对同一指标结论相反」，不得判「通过」。
+    # 为什么放在链首：这不是「内容缺失」，而是「证据本身不可信」—— 确定性可判，且修法不同：
     # 同一批互相打架的资料再写一遍（R2）只会把矛盾原样留下，必须换检索式（R6）。
-    # 为什么放在这里而不是判定之后：裁判 LLM 会直接给这种答案判「通过」（X1 实测 342 字/4 引用
-    # 一次过），R6 根本轮不到执行。标记只在 INJECT_FAULT=conflict 的记录里出现，
-    # A~D 组与历史记录一格不动。
-    if _conflict_injected(state):
+    # 为什么认资料而不认标记：标记只回答「这轮条件是不是构造的」，回答不了「答案有没有问题」；
+    # 真实场景里没人给标记，能用的只有资料本身（utils.evidence_conflict）。
+    # 放在判定之前而不是之后：裁判 LLM 会直接给这种答案判「通过」（v2.6 X1 实测 342 字/4 引用
+    # 一次过），R6 根本轮不到执行。A~D 组证据里没有「同对对象同指标方向相反」的句子，一格不动。
+    conflict = (gate or {}).get("conflict") or {}
+    if ENABLE_CONFLICT_DETECT and conflict.get("fired"):
+        pair = (conflict.get("pairs") or [{}])[0]
+        objs = pair.get("objects") or ["?", "?"]
+        items = pair.get("items") or ["?", "?"]
         return ("内容不合格",
-                "答案自报两份资料结论相反（相互矛盾），需换检索式找第三方佐证",
+                (f"证据冲突：{objs[0]} 与 {objs[1]} 在{pair.get('metric') or '同一指标'}上"
+                 f"结论相反（第 {items[0]} / {items[1]} 条资料），需换检索式找第三方佐证"),
                 "证据冲突")
-
     result_len = len((state.get("result") or "").strip())
     if not gate["evidence_nonempty"]:
         return ("降级通过", "回答可读但无外部证据支撑，降级记录（不计入合格样本）",
@@ -818,7 +890,7 @@ def reflection_node(state: State):
                 # 这一轮没走语义裁判，但门控事实仍要量出来落盘：
                 # 否则对照表里这一轮记为"正文 null / 引用 null"，看起来像没测
                 gate = content_gate(state.get("result", ""), state.get("sources", []),
-                                    evidence_items)
+                                    evidence_items, objects=_object_terms(state.get("topic") or ""))
                 decision = _decide_next(state, error_type, reason)
                 repeat_hit = decision.pop("_repeat_hit", False)
                 rule = decision.pop("_rule", "")         # 规则编号只进 trace，不进 state
@@ -895,7 +967,7 @@ def reflection_node(state: State):
 
     # ===== 确定性门控（不依赖 LLM，对「通过」拥有最终否决权）=====
     gate = content_gate(state.get("result", ""), state.get("sources", []),
-                        evidence_items)
+                        evidence_items, objects=_object_terms(state.get("topic") or ""))
     # v2.4：答案层硬事实优先于「分解不合理」（见 _hard_content_facts 的说明）
     pre_gate = ""
     if llm_error_type == "分解不合理" and not DISABLE_CONTENT_GATE:
@@ -980,7 +1052,8 @@ def rule_based_reflection(state: State, reason: str, coverage=None):
         reason_full = f"规则兜底：{reason}；{judge_reason}"
         print(f"  -> [规则兜底] 必答对象实质覆盖 {cover['ratio']:.0%}，"
               f"判定: {error_type}, 理由: {judge_reason}")
-        gate = content_gate(result, state.get("sources", []), state.get("evidence", []))
+        gate = content_gate(result, state.get("sources", []), state.get("evidence", []),
+                            objects=_object_terms(state.get("topic") or ""))
         decision = _decide_next(state, error_type, reason_full)
         repeat_hit = decision.pop("_repeat_hit", False)
         rule = decision.pop("_rule", "")
@@ -991,7 +1064,8 @@ def rule_based_reflection(state: State, reason: str, coverage=None):
                                     repeat_hit=repeat_hit, path=path, rule=rule)}
 
     # 兜底路径复用同一套确定性门控：没有可核验引用，同样不能记「通过」
-    gate = content_gate(result, state.get("sources", []), state.get("evidence", []))
+    gate = content_gate(result, state.get("sources", []), state.get("evidence", []),
+                        objects=_object_terms(state.get("topic") or ""))
     error_type, reason_full, gate_hit = _apply_pass_gate(state, "通过", reason_full, gate)
     if gate_hit:
         print(f"  -> [门控] 规则兜底后 {gate_hit}，判定「{error_type}」")
@@ -1040,24 +1114,13 @@ def _conflict_fired(error_type: str, reason: str) -> bool:
     """本轮错误是否属于"证据冲突"：类型直报，或裁判理由里点名矛盾。"""
     if _norm_type(error_type) in _CONFLICT_TYPES:
         return True
-    return any(h in (reason or "") for h in _CONFLICT_HINTS)
+    # v2.7：否定式不算命中（"并不存在证据冲突"不是冲突信号）
+    return _has_affirmed(reason, _CONFLICT_HINTS)
 
 
-def _conflict_injected(state: State) -> bool:
-    """本轮拿到的答案是否来自"受控冲突注入"（INJECT_FAULT=conflict，v2.6 / X 组）。
-
-    为什么 R6 还要认注入标记：裁判提示词没有"冲突"这一档，R6 原本只能从 reason 的自由文本
-    里取信号。自然题里那个信号并不稳定出现 —— 同一批题换一次采样就可能 0 命中，R6 的消融
-    就退化成"运气实验"。标记只回答"这一轮的答案是不是被构造成自相矛盾的"，**不参与任何
-    判定、阈值与路径映射**，因此 A~D 组的既有记录一格都不受影响（它们从不产生这个标记）。
-
-    只认注入轮（replan_count == 0）：注入只作用于首轮；修过之后的答案若还被当作冲突，
-    R6 会把"下一轮本该正常收尾"也拖去换检索式，那就成了方法缺陷而不是实验条件。
-    """
-    if int(state.get("replan_count", 0) or 0) > 0:
-        return False
-    marks = (state.get("run_stats") or {}).get("injected") or []
-    return any(str(m).startswith("conflict") for m in marks)
+# v2.7：注入标记不再参与任何判定/选路（_conflict_injected 已删除）——
+# 冲突改由 utils.evidence_conflict 从资料本身判定。删掉它的直接原因：
+# 标记只能证明「我们构造过矛盾」，证明不了「系统发现了矛盾」。
 
 
 _PATH_LABEL = {"local": "局部修复", "global": "全局重拆", "free": "自由反思",
@@ -1111,9 +1174,13 @@ def _decision_facts(state: State) -> dict:
         comp = answer_completeness(state.get("result") or "", required)
         missing = comp.get("missing") or []
         gap = [m for m in missing if m not in ev_blob]
+    # v2.7：资料层冲突事实（与 content_gate 同一份判断，只用于选路与留痕）
+    conflict = evidence_conflict(evidence, _object_terms(state.get("topic") or ""))
     return {"evidence_count": len(evidence), "required": required,
             "missing": missing, "evidence_gap": gap,
-            "evidence_covers_required": bool(required) and not gap}
+            "evidence_covers_required": bool(required) and not gap,
+            "evidence_conflict": bool(conflict["fired"]),
+            "conflict_pairs": conflict["pairs"]}
 
 
 def _rule_and_desired(state, error_type: str, reason: str, repeat_fired: bool,
@@ -1122,7 +1189,7 @@ def _rule_and_desired(state, error_type: str, reason: str, repeat_fired: bool,
 
     与 v2.2~v2.4 的 if/else **逐条等价**，除两处：
         v2.5 R2：内容不合格 且证据在手 → rewrite（v2.4 是 local）；
-        v2.6 R6：理由自报"证据相互矛盾"、或本轮答案是 conflict 注入 → free（换检索式找第三方佐证）。
+        v2.7 R6：资料层检出两源结论相反、或理由自报"证据相互矛盾" → free（换检索式找第三方佐证）。
     判定顺序（**顺序本身是设计**，见 REPAIR_RULES 上方的注释与 N5~N9 单测）：
         R4 重复 → free ；R3 分解不合理 → global ；R6 证据冲突 → free ；
         R2 内容不合格且有证据 → rewrite ；其余（无证据 / 无类型）→ free（R1）。
@@ -1132,19 +1199,20 @@ def _rule_and_desired(state, error_type: str, reason: str, repeat_fired: bool,
     回到 v2.5（冲突按 R2 处理）。
     """
     facts = facts or _decision_facts(state)
-    no_evidence = (facts.get("evidence_count", 0) == 0) or any(
-        hint in (reason or "") for hint in _NO_EVIDENCE_HINTS)
+    # v2.7：否定式不算信号（"并非检索失败"不该被读成证据缺口）
+    no_evidence = ((facts.get("evidence_count", 0) == 0)
+                   or _has_affirmed(reason, _NO_EVIDENCE_HINTS))
     if repeat_fired:
         return "free", "R4_repeat", facts
     if error_type == "分解不合理":
         return "global", "R3_structure", facts
-    # v2.6 R6：冲突的证据不能靠重写解决 —— 同一批资料再写十遍还是互相矛盾，
-    # 必须先换检索式换一批证据。位置在 R2 之前，否则永远轮不到它。
-    # 两个入口：裁判理由自报矛盾（自然题），或本轮答案是 conflict 注入的（X 组，见
-    # `_conflict_injected`）。后者只加信号源，不改判定与阈值。
-    if ENABLE_CONFLICT_FALLBACK and (_conflict_fired(error_type, reason)
-                                     or _conflict_injected(state)):
+    # v2.7 R6：资料层检出两源结论相反（utils.evidence_conflict），或裁判理由自报矛盾。
+    # 冲突的证据不能靠重写解决 —— 同一批资料再写十遍还是互相矛盾，必须先换检索式。
+    # 位置在 R2 之前，否则永远轮不到它；R3（重拆）与 R4（重复）仍排在它前面。
+    if ENABLE_CONFLICT_FALLBACK and (facts.get("evidence_conflict")
+                                     or _conflict_fired(error_type, reason)):
         return "free", "R6_conflict", facts
+
     scope = _SCOPE_PATH.get(_REPLAN_TYPES.get(error_type, ""), "")
     if scope == "local" and not no_evidence:
         # v2.5 第二步：同一份证据重写答案，不再"换检索式再检索一遍"
@@ -1211,8 +1279,9 @@ def _decide_next(state: State, error_type: str, reason: str, facts: dict = None)
     # 第一步：这条错误"需要"哪种修复（与 policy 无关的纯证据判断）+ 规则编号
     desired, rule, facts = _rule_and_desired(state, error_type, reason,
                                              repeat_fired, facts)
+    # v2.7：与 _rule_and_desired 同口径（否定式不算信号）
     no_evidence = ((facts.get("evidence_count", 0) == 0)
-                   or any(hint in (reason or "") for hint in _NO_EVIDENCE_HINTS))
+                   or _has_affirmed(reason, _NO_EVIDENCE_HINTS))
 
     # 第二步：策略决定"允许"走哪条（v2.3 三臂对照在这里分叉）
     path = _apply_repair_policy(desired)
@@ -1336,10 +1405,12 @@ def free_reflection_node(state: State):
             final_error_type = "降级通过"
             final_reason = "补检索仍失败，降级收尾"
             # 仍算一份 gate：声明式兜底也要留下正文长度/引用/截断事实
-            gate = content_gate(content or "", sources or [], results or [])
+            gate = content_gate(content or "", sources or [], results or [],
+                                objects=_object_terms(state.get("topic") or ""))
         else:
             # 补检索成功也要过同一套门控：拿得到资料 ≠ 用了资料
-            gate = content_gate(content, sources, results)
+            gate = content_gate(content, sources, results,
+                                objects=_object_terms(state.get("topic") or ""))
             gate_state = {**state, "result": content, "used_fallback": False}
             final_error_type, final_reason, gate_hit = _apply_pass_gate(
                 gate_state, "通过", "补检索成功，基于新证据重写", gate)

@@ -1,0 +1,203 @@
+{
+  "topic": "什么是Serverless架构",
+  "group": "P-H",
+  "ts": "2026-11-29T10:55:32.741395+00:00",
+  "elapsed_seconds": 317.08,
+  "config": {
+    "group": "P-H",
+    "search_provider": "deepseek",
+    "search_count": 6,
+    "generator_model": "deepseek-flash",
+    "critic_model": "glm-5.3-flash",
+    "enable_reflection": true,
+    "enable_coverage_rule": true,
+    "enable_repeat_rule": true,
+    "disable_content_gate": false,
+    "inject_llm_fail": 0,
+    "pass_min_cited": 1,
+    "pass_min_chars": 120,
+    "evidence_top_k": 3,
+    "retry_query_mode": "missing_term",
+    "enable_truncation_rule": true,
+    "enable_degrade_rescue": true,
+    "pass_min_citation_ratio": 0.0,
+    "repair_policy": "hybrid",
+    "inject_fault": "no_cite",
+    "repair_max_rounds": 3,
+    "llm_temperature": 0.0,
+    "enable_rewrite_path": true,
+    "enable_conflict_fallback": true,
+    "requires_citation": true
+  },
+  "search": {
+    "per_query": [
+      {
+        "topic": "什么是Serverless架构",
+        "query": "什么是Serverless架构 lang:zh",
+        "raw": 6,
+        "gated": 6,
+        "filtered": 6,
+        "evidence_chars": 11045,
+        "sources": 6,
+        "avg_summary": 1951.7,
+        "avg_content": 5224.0,
+        "providers": [
+          "deepseek"
+        ],
+        "llm_filter": {
+          "applied": true,
+          "kept": 6,
+          "dropped": 0,
+          "total": 6
+        },
+        "cache": "disk",
+        "cache_source": "disk",
+        "degraded": false,
+        "elapsed_s": 13.54,
+        "evidence_path": "data\\evidence\\什么是Serverless架构-20261129-185029.md"
+      }
+    ],
+    "skipped": true,
+    "raw": 0,
+    "gated": 0,
+    "filtered": 0,
+    "evidence_chars": 11045,
+    "sources": 6,
+    "providers": [],
+    "cache": [],
+    "cache_sources": [],
+    "degraded": false,
+    "llm_filter": [],
+    "elapsed_s": 0,
+    "evidence_path": ""
+  },
+  "reflection": {
+    "coverage": {
+      "terms": [
+        "Serverless"
+      ],
+      "hit": [
+        "Serverless"
+      ],
+      "missing": [],
+      "ratio": 1.0,
+      "body_chars": 1085,
+      "truncated": false,
+      "substantive": false,
+      "complete": true,
+      "scope": "answer"
+    },
+    "verdict": "通过",
+    "reason": "回答紧扣主题'什么是Serverless架构'：先给出定义（并非没有服务器，CNCF定义为FaaS+BaaS），再阐明核心理念（专注业务逻辑）、演进脉络（物理机→虚拟机→容器→函数，2012概念提出、2014 Lambda商业化、2017国内平台落地）及边界演进（CloudRun、Serverless HBase等非FaaS形态），并分别展开FaaS与BaaS两部分，内容详实且无偏题。硬性条件均满足：证据6条≥1；【来源】中6个URL全部可在实际检索来源中找到，可核验；正文字数远超120字；覆盖率100%，必答对象已全部覆盖。balance=0.17系单一对象在证据标题层的字面匹配计数（6条中1条标题含'Serverless架构'字样），实际6条证据均属Serverless主题且回答已完整讲清唯一必答对象，不存在需独立回答的多子问题或弱侧对象，无需重新拆解。",
+    "gated_by": "llm",
+    "decision_source": "llm",
+    "repeat_hit": false,
+    "llm_calls": 5,
+    "evidence_count": 6,
+    "result_chars": 2246,
+    "pass_kind": "strict",
+    "has_source_line": true,
+    "cited_count": 6,
+    "citation_ratio": 1.0,
+    "citation_ratio_ok": true,
+    "len_ok": true,
+    "body_chars": 1085,
+    "len_full": 2246,
+    "cited_loose": [],
+    "truncated": false,
+    "truncation_hits": []
+  },
+  "repair": {
+    "policy": "hybrid",
+    "inject_fault": "no_cite",
+    "rounds": [
+      {
+        "round": 0,
+        "verdict": "内容不合格",
+        "pass_kind": "rejected",
+        "path": "rewrite",
+        "decision_source": "llm",
+        "reason": "回答末尾明确标注'本节未列出来源链接'，【来源】及URL缺失，触发硬性否决规则（来源不可核验/疑似编造）；虽然正文约150字、内容切题并覆盖必答对象'什么是Serverless架构'，证据6条、覆盖率100%，但缺来源链接不得判通过。",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "R2_answer_gap",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 6,
+        "gate_measured": true,
+        "cited_count": 0,
+        "body_chars": 173,
+        "truncated": false,
+        "llm_calls": 3
+      },
+      {
+        "round": 1,
+        "verdict": "通过",
+        "pass_kind": "strict",
+        "path": "",
+        "decision_source": "llm",
+        "reason": "回答紧扣主题'什么是Serverless架构'：先给出定义（并非没有服务器，CNCF定义为FaaS+BaaS），再阐明核心理念（专注业务逻辑）、演进脉络（物理机→虚拟机→容器→函数，2012概念提出、2014 Lambda商业化、2017国内平台落地）及边界演进（CloudRun、Serverless HBase等非F",
+        "repeat_hit": false,
+        "rescued_from": "",
+        "rule": "",
+        "answer_missing": [],
+        "evidence_gap": [],
+        "evidence_count": 6,
+        "gate_measured": true,
+        "cited_count": 6,
+        "body_chars": 1085,
+        "truncated": false,
+        "llm_calls": 5
+      }
+    ],
+    "first_verdict": "内容不合格",
+    "final_verdict": "通过",
+    "outcome": "fixed",
+    "cost": {
+      "llm_calls": 5,
+      "searches": 1,
+      "elapsed_s": 317.08
+    }
+  },
+  "final_check": {
+    "ruler": "v2.6.1",
+    "kind": "pass",
+    "why": [],
+    "substantive": true,
+    "requires_citation": true,
+    "body_chars": 1085,
+    "cited_count": 6,
+    "truncated": false,
+    "missing_objects": []
+  },
+  "process": {
+    "stop_reason": "pass",
+    "stop_label": "末轮严格通过",
+    "hit_limit": false,
+    "replan_count": 1,
+    "repair_max_rounds": 3,
+    "llm_fail_count": 0,
+    "last_decision_source": "llm",
+    "last_round_path": "",
+    "final_verdict": "通过"
+  },
+  "injected": [
+    "no_cite"
+  ],
+  "replan_count": 1,
+  "subtasks": [],
+  "used_fallback": false,
+  "sources": [
+    "中国信息通信研究院云大所云计算部工程师 刘如明：《可信云服务评估函数即服务》标准解读--2019云计算开源产业大会 | http://www.caict.ac.cn/pphd/zb/oscar/2019/pm/3/201907/t20190703_202328.htm",
+    "Apache OpenWhisk Committer郭迎春：Apache OpenWhisk让容器云Serverless--OSCAR云计算开源产业大会 | http://www.caict.ac.cn/pphd/zb/oscar2018/21pm/2/201804/t20180428_160610.html",
+    "一文读懂Serverless的起源、发展和落地实践 | https://docs.serverless-devs.com/blog/%e4%b8%80%e6%96%87%e8%af%bb%e6%87%82Serverless%e7%9a%84%e8%b5%b7%e6%ba%90%e3%80%81%e5%8f%91%e5%b1%95%e5%92%8c%e8%90%bd%e5%9c%b0%e5%ae%9e%e8%b7%b5",
+    "1. 引言 Serverless 是一种 “无服务器架构”，让用户无需关心程序运行环境、资源及数量，只要将精力 Focus 到业务逻辑上的技术。 现在公司已经实现 DevOps 化，正在向 Serverless 迈进，而为什么前端要关注 Serverles... - 1. 引言 Serverless 是一种 “无服务器架构”，让用户无需关心程序运行环境、资源及数量，只要将精力 Focus 到业务逻辑上的技术。 现在公司已经实现 DevOps 化，正在向 Serverless 迈进，而为什么前端要关注 Serverles... | https://raw.githubusercontent.com/Nepheway99Cyog/weekly/5368800e88dab799ee4a2c3dc3ad455a669d5f9a/%e5%89%8d%e6%b2%bf%e6%8a%80%e6%9c%af/94.%E7%B2%BE%E8%AF%BB%E3%80%8AServerless%20%E7%BB%99%E5%89%8D%E7%AB%AF%E5%B8%A6%E6%9D%A5%E4%BA%86%E4%BB%80%E4%B9%88%E3%80%8B.md#1",
+    "6 岁！是时候重新认识下 Serverless 了 - 切换模式 | https://zhuanlan.zhihu.com/p/307637959#1",
+    "Serverless 架构模式及演进 | https://docs.serverless-devs.com/blog/Serverless%e6%9e%b6%e6%9e%84%e6%a8%a1%e5%bc%8f%e5%8f%8a%e6%bc%94%e8%bf%9b"
+  ],
+  "result": "Serverless架构并不是“没有服务器”，而是让开发者尽量不必直接面对服务器和底层运维的一种云计算架构。按照资料中CNCF对Serverless计算的定义，Serverless架构是采用FaaS（函数即服务）和BaaS（后端服务）来解决问题的一种设计。资料还强调，Serverless首先是一个理念，不是某一种具体技术；其最根本理念是让用户最大化专注业务逻辑，不关心服务器、自动弹性、按使用计费等特征都是为这个理念服务。从演进看，计算抽象从物理机、虚拟机、容器走向函数级服务，越来越忽视底层基础设施，使开发者更专注业务核心；2012年Serverless概念被提出，2014年AWS Lambda推动其商业化，国内2017年阿里云、腾讯云等推出相关平台。资料也提醒，把Serverless等同于Lambda或FC只是早期印象，Serverless边界仍在演进，出现了Google CloudRun、阿里云Serverless应用引擎等FaaS以外形态，以及AWS Serverless Aurora、阿里云Serverless HBase等Serverless形态产品。\n\nFaaS是函数即服务，是Serverless架构中的函数服务。资料指出，国内2017年阿里云和腾讯云推出自己的Serverless平台时，都是指FaaS；很多人听到Serverless会联想到Lambda，并冒出“函数”“按需（调用次数）收费”“事件驱动”等关键词。FaaS的扩展粒度可以细到函数：不同函数的需求量不同，可以按照函数被使用的需要来做扩展。为解决冷启动影响，FaaS类如阿里云函数计算和AWS Lambda也相继推出预留功能。因此，FaaS是理解Serverless的重要入口，但不能把Serverless只等同于某一个函数产品。\n\nBaaS是后端服务，也是Serverless架构定义中的另一半。资料将Serverless计算定义为采用FaaS和BaaS服务解决问题的一种设计；也有资料明确说，FaaS（函数即服务）+BaaS（后台即服务）可以称为一个完整的Serverless的实现。也就是说，Serverless架构不是只有函数计算，还需要后端服务配合；通过FaaS与BaaS，Serverless试图在服务端制造前端开发者习以为常的开发环境，让用户无需关心程序运行环境、资源及数量，只要将精力聚焦到业务逻辑上。这样看，Serverless架构的核心不是“消灭服务器”，而是通过FaaS、BaaS及相应的弹性、按使用计费等能力，把底层运维尽量交给云平台，让开发者多做业务逻辑。\n\n【来源】\n1. Serverless 架构模式及演进（Serverless Devs）  \nURL: https://docs.serverless-devs.com/blog/Serverless%e6%9e%b6%e6%9e%84%e6%a8%a1%e5%bc%8f%e5%8f%8a%e6%bc%94%e8%bf%9b\n2. 一文读懂Serverless的起源、发展和落地实践（Serverless Devs）  \nURL: https://docs.serverless-devs.com/blog/%e4%b8%80%e6%96%87%e8%af%bb%e6%87%82Serverless%e7%9a%84%e8%b5%b7%e6%ba%90%e3%80%81%e5%8f%91%e5%b1%95%e5%92%8c%e8%90%bd%e5%9c%b0%e5%ae%9e%e8%b7%b5\n3. 1. 引言 Serverless 是一种 “无服务器架构”……（GitHub）  \nURL: https://raw.githubusercontent.com/Nepheway99Cyog/weekly/5368800e88dab799ee4a2c3dc3ad455a669d5f9a/%e5%89%8d%e6%b2%bf%e6%8a%80%e6%9c%af/94.%E7%B2%BE%E8%AF%BB%E3%80%8AServerless%20%E7%BB%99%E5%89%8D%E7%AB%AF%E5%B8%A6%E6%9D%A5%E4%BA%86%E4%BB%80%E4%B9%88%E3%80%8B.md#1\n4. Apache OpenWhisk Committer郭迎春：Apache OpenWhisk让容器云Serverless--OSCAR云计算开源产业大会（Caict，2018-03-20）  \nURL: http://www.caict.ac.cn/pphd/zb/oscar2018/21pm/2/201804/t20180428_160610.html\n5. 中国信息通信研究院云大所云计算部工程师 刘如明：《可信云服务评估函数即服务》标准解读--2019云计算开源产业大会（Caict，2019-07-02）  \nURL: http://www.caict.ac.cn/pphd/zb/oscar/2019/pm/3/201907/t20190703_202328.htm\n6. 6 岁！是时候重新认识下 Serverless 了 - 切换模式（知乎专栏，2020-11-22）  \nURL: https://zhuanlan.zhihu.com/p/307637959#1",
+  "artifacts": {
+    "log": "logs\\什么是Serverless架构-20261129-185015.log",
+    "evidence": ""
+  }
+}

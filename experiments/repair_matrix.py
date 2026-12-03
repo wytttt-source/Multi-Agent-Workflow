@@ -8,6 +8,8 @@
     python experiments/repair_matrix.py --arms F,R --skip-existing
     python experiments/repair_matrix.py --out-dir data/runs_v5 --arms H,H0
                                                                  # v2.6：rewrite 消融（H 开 / H0 关，同批跑）
+    python experiments/repair_matrix.py --out-dir data/runs_v6 --arms B0,F,R,H --tasks X1,X2,X3
+                                                                 # v2.7：X 组按"证据级冲突"重跑（12 格）
     python experiments/repair_matrix.py --timeout 1200
 
 四臂只靠环境变量区分（代码零改动），因此"同一份代码跑出四臂"可复现：
@@ -18,9 +20,11 @@
 
 除臂开关外，每个任务还会注入三项**任务级**变量（各臂完全一致，比较才公平）：
     INJECT_FAULT     首轮受控缺陷（none/short/no_cite/truncate/one_side/conflict），只作用于第 0 轮
-                     conflict 是 v2.6 新增（X 组）：在正文尾部追加“两源结论相反”的陈述，
-                     长度/【来源】/必答对象一概不动，只把 conflict:answer_contradiction 记进
-                     run_stats.injected，供 R6 与门控否决识别（`_conflict_injected`）；
+                     conflict 是 X 组用：v2.7 起改为**检索层**注入两条"同指标结论相反"的资料
+                     （agents/nodes._conflict_evidence_items，provider=injected，URL 用
+                     bench.example.com），答案一个字不改；判定入口是 utils.evidence_conflict
+                     的比较句极性检测，run_stats 记 conflict:evidence_pair 与
+                     conflict_evidence{a,b,metric,titles,urls}；
     REQUIRED_OBJECTS tasks_repair.json 的 required_objects —— 判定与判卷共用的必答对象，
                      覆盖率终判因此看"答案有没有讲到"，而不是"子任务串能不能在证据里逐字命中"
     REQUIRES_CITATION tasks_repair.json 的 requires_citation（v2.6）—— 终检与判卷共用的
@@ -147,6 +151,14 @@ def run_one(arm: str, task: dict, out_dir: str = None, timeout: int = 1200,
     print(f"      [完成] {elapsed:.1f}s | outcome={repair.get('outcome')} | {chain} "
           f"| 注入={rec.get('injected')} | replan={rec.get('replan_count')} "
           f"| llm_calls={refl.get('llm_calls')}")
+    # v2.7：修复时到底换成了什么检索词，必须在跑的时候就打印（论文要引，事后翻日志太慢）
+    sq = rec.get("search") or {}
+    retry_queries = [q.get("retry_query") for q in (sq.get("per_query") or [])
+                     if q.get("retry_query")]
+    if sq.get("retry_query"):
+        retry_queries.append(sq["retry_query"])
+    if retry_queries:
+        print("      [换式] " + "；".join(dict.fromkeys(retry_queries)))
     # 终检与停止原因分两行打印：一眼能看出"终稿过没过"和"是不是撞上限收场"
     print(f"      [终检] kind={fc.get('kind')} why={fc.get('why')} "
           f"正文={fc.get('body_chars')}字 引用={fc.get('cited_count')} "

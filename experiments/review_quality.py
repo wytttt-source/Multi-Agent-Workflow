@@ -16,7 +16,9 @@
        并给出资料原文片段 quote；
     2) 三个数由脚本按固定公式与阈值算（SCORE_*），LLM 不给总分；
     3) quote 必须在**未截断**的资料里逐字命中，否则这次评审记"依据不可核验"；
-    4) 提示词不含臂名/题号/"注入"字样（盲评），同题资料顺序按 URL 哈希固定（消除位置偏差）。
+    4) 提示词不含臂名/题号/"注入"字样（盲评），同题资料顺序按 URL 哈希固定（消除位置偏差）；
+    5) 计分口径 v2.8.1 = qr-sc2：终稿在无证据上下文里生成的格（used_fallback=True）支撑率记
+       N/A、不进臂均值；提示词口径仍是 qr-v1（缓存目录不变，已入库的 24 份评审可复算）。
 
 证据从哪来（v2.7 记录没有正文，但有归档路径）：
     search.per_query[].evidence_path / search.evidence_path → data/evidence/*.md；
@@ -60,6 +62,9 @@ RUBRIC = prompts.QUALITY_RUBRIC_VERSION
 RUN_DIR = os.path.join(ROOT, "data", "runs_v6")
 TASKS_PATH = os.path.join(ROOT, "experiments", "tasks_repair.json")
 OUT_PATH = os.path.join(ROOT, "docs", "答案质量评审_{0}.md".format(DOC_VERSION))
+# 人工补写节（门槛怎么读 / 独立复核）单独存放，render() 存在则追加：
+# 否则每次重跑脚本都会把这两节覆盖掉（v2.8 首次重算踩过）。
+APPENDIX_PATH = os.path.join(ROOT, "docs", "答案质量评审_{0}-人工附录.md".format(DOC_VERSION))
 CACHE_DIR = os.path.join(ROOT, "data", "quality_review", RUBRIC)
 
 # qr-v1 阈值：改动这三个数就是换口径，必须同步升 RUBRIC 版本号（报告要能追溯）
@@ -67,6 +72,13 @@ SCORE_PASS_SUPPORT = 0.8
 SCORE_PASS_COMPLETE = 1.0
 SCORE_DEGRADE_SUPPORT = 0.5
 SCORE_DEGRADE_COMPLETE = 0.5
+
+# v2.8.1 计分口径（qr-sc2）：终稿在**无证据上下文**里生成（记录 used_fallback=True）的格，
+# 支撑率记 None（N/A），不进臂均值 —— 0/0 没有定义，记 0 会把"没拿到证据"读成"答案全在编"。
+# **故意不动 RUBRIC**：RUBRIC 决定缓存目录，一改已入库的 24 份评审就全部失效、必须重花钱。
+SCORE_VERSION = "qr-sc2"
+HONEST = "honest_disclaimer"      # 只由脚本赋；模型输出仍只收 STATUSES 六个状态
+DISCLAIMER_KEYWORDS = ("未获取到外部检索证据", "基于模型内部知识", "缺乏检索支持", "无外部来源")
 
 STATUSES = ("supported", "partial", "unsupported",
             "conflicted_resolved", "conflicted_unresolved", "not_checkable")
@@ -321,16 +333,49 @@ def verify_quotes(review, items):
             "rate": (hit / float(checked) if checked else None), "rows": rows}
 
 
-def score(review, task, conflict_expected=False):
-    """qr-v1 固定公式（LLM 不给总分，分数只在这里算，可离线复算）。
+def _norm_claim(text):
+    """断言归一化：只去空白与标点，用于"这句是不是声明句"的判定。"""
+    return re.sub(r"[\s，。；、：:,.;!！?？【】\[\]（）()“”‘’]+", "", text or "")
+
+
+def is_disclaimer(text):
+    """这条断言**本身**是不是"免责声明句"（长断言里提到关键词不算）。
+
+    为什么需要：兜底模板会把"未获取到外部检索证据，内容基于模型内部知识"写进答案，
+    模型可能把它标成 unsupported —— 声明句没有"依据"可谈，按没依据的断言扣分等于
+    惩罚"如实交代"。长度上限（去标点后 40 字）挡掉"长事实句里提到关键词"的误判。
+    """
+    body = _norm_claim(text)
+    if not body or len(body) > 40:
+        return False
+    return any(_norm_claim(k) in body for k in DISCLAIMER_KEYWORDS)
+
+
+def score(review, task, conflict_expected=False, no_evidence=False):
+    """qr-v1 固定公式 + v2.8.1 兜底格口径（LLM 不给总分，分数只在这里算，可离线复算）。
 
         support_rate  = (supported + 0.5*partial + conflicted_resolved) / 可核查断言数
         complete_rate = 1 - |缺失必答对象| / |必答对象|
         conflict_explained = 有 conflicted_resolved 且没有 conflicted_unresolved
+
+    v2.8.1（qr-sc2）只修**计量**，不改提示词、不改缓存，两条规则都是为了不把"无证据"
+    读成"编"：
+
+    1) 断言正文就是免责声明句、却被标成 unsupported 的 → 改判 honest_disclaimer 并剔出
+       分母（声明句本来就没有"依据"可谈）；模型输出若直接给 honest_disclaimer 仍拒收。
+    2) no_evidence=True（记录里 used_fallback=True：终稿是在空证据上下文里按兜底模板生成
+       的）→ 整格支撑率记 None（N/A）：0/0 没有定义，记 0 会把系统"这轮没拿到证据"读成
+       "答案全是编的"。原始值保留在 support_rate_raw，报告里并列可查，不是藏起来。
     """
-    checkable = [c for c in review["claims"] if c["status"] != "not_checkable"]
+    claims = []
+    for c in review["claims"]:
+        c = dict(c)
+        if c["status"] == "unsupported" and is_disclaimer(c.get("text")):
+            c["status"] = HONEST
+        claims.append(c)
+    checkable = [c for c in claims if c["status"] not in ("not_checkable", HONEST)]
     n = len(checkable)
-    cnt = {s: sum(1 for c in checkable if c["status"] == s) for s in STATUSES}
+    cnt = {s: sum(1 for c in claims if c["status"] == s) for s in STATUSES + (HONEST,)}
     support = ((cnt["supported"] + cnt["conflicted_resolved"] + 0.5 * cnt["partial"]) / n
                if n else 0.0)
     required = [str(o).strip() for o in (task.get("required_objects") or []) if str(o).strip()]
@@ -341,16 +386,23 @@ def score(review, task, conflict_expected=False):
     explained = None
     if need_conflict:
         explained = cnt["conflicted_resolved"] > 0 and cnt["conflicted_unresolved"] == 0
+    # 三态仍按原始公式判：兜底格该记"否决"就记"否决"，只是不算它的支撑率 ——
+    # 否则表 3 / 验收门槛 / 重复一致率会跟着变，等于用一个计量修正去改判定结论。
     if support >= SCORE_PASS_SUPPORT and complete >= SCORE_PASS_COMPLETE and explained is not False:
         kind = "pass"
     elif support >= SCORE_DEGRADE_SUPPORT and complete >= SCORE_DEGRADE_COMPLETE:
         kind = "degraded"
     else:
         kind = "reject"
-    return {"claims": n, "counts": cnt, "support_rate": round(support, 4),
+    na = bool(no_evidence) or (n == 0 and cnt[HONEST] > 0)
+    return {"claims": n, "counts": cnt,
+            "support_rate": None if na else round(support, 4),
+            "support_rate_raw": round(support, 4),
+            "no_evidence": bool(no_evidence), "honest_disclaimer": cnt[HONEST],
             "complete_rate": round(complete, 4), "missing": miss_hit,
             "conflict_required": need_conflict, "conflict_explained": explained,
-            "kind": kind}
+            "kind": kind, "score_version": SCORE_VERSION}
+
 
 
 def _same_kind(row):
@@ -408,6 +460,8 @@ def review_cell(cell, args, repeat_idx=1):
            "topic": rec.get("topic") or "", "record": _rel(cell["path"]),
            "evidence": ev_stats, "render": render_stats,
            "answer_chars": _body_chars(answer),
+           # v2.8.1：终稿是不是"无证据兜底"产物（系统事实，不由模型措辞决定）
+           "used_fallback": bool(rec.get("used_fallback")),
            "prompt_sha1": hashlib.sha1(prompt.encode("utf-8")).hexdigest(),
            "judge": verdict["rubric"], "judge_why": verdict["why"], "ts": _now()}
     if args.dry_run:
@@ -432,10 +486,42 @@ def review_cell(cell, args, repeat_idx=1):
     if review is None:
         row.update({"kind": "unverified", "error": err, "raw": raw, "elapsed_s": elapsed})
         return row
-    sc = score(review, task, bool(ev_stats.get("conflict_pair")))
+    sc = score(review, task, bool(ev_stats.get("conflict_pair")),
+               no_evidence=bool(rec.get("used_fallback")))
     row.update({"review": review, "score": sc, "quotes": verify_quotes(review, items),
                 "kind": sc["kind"], "raw": raw, "elapsed_s": elapsed})
     return row
+
+
+def _record_used_fallback(row):
+    """缓存行没记 used_fallback 时按记录路径回读（v2.8 之前落盘的缓存也能重算）。"""
+    if "used_fallback" in row:
+        return bool(row.get("used_fallback"))
+    try:
+        with open(os.path.join(ROOT, row.get("record") or ""), encoding="utf-8") as f:
+            return bool(json.load(f).get("used_fallback"))
+    except (OSError, ValueError):
+        return False
+
+
+def rescore_cached(row, cell):
+    """`--resume` 读缓存后按**当前**口径重算分数：纯函数，不调模型、不回写缓存。
+
+    没有这一步，改了 score() 也只是把 v2.8 落盘时算的那份旧分数重新渲染一遍 ——
+    报告里的数字必须是从缓存现算出来的，否则"重算"是假的。
+    """
+    if not row.get("review") or not row.get("score"):
+        return row                      # 未判定 / dry-run：没有可重算的分数
+    ev = row.get("evidence") or {}
+    row["score"] = score(row["review"], cell["task"], bool(ev.get("conflict_pair")),
+                         no_evidence=_record_used_fallback(row))
+    row["kind"] = row["score"]["kind"]
+    return row
+
+
+def _all_cached(cells, args):
+    return all(os.path.exists(_cache_path(args.cache, args.dir, c, i))
+               for c in cells for i in range(1, args.repeat + 1))
 
 
 def run(cells, args):
@@ -446,7 +532,13 @@ def run(cells, args):
             if args.resume and not args.refresh and os.path.exists(path):
                 with open(path, encoding="utf-8") as f:
                     row = json.load(f)
-                print("[缓存] {0} {1} r{2}".format(cell["arm"], cell["task_id"], idx))
+                before = (row.get("score") or {}).get("support_rate")
+                row = rescore_cached(row, cell)
+                after = (row.get("score") or {}).get("support_rate")
+                print("[缓存] {0} {1} r{2}｜[重算] 支撑率 {3} → {4}{5}".format(
+                    cell["arm"], cell["task_id"], idx, _num(before), _num(after),
+                    "（无证据兜底，记 N/A）"
+                    if (row.get("score") or {}).get("no_evidence") else ""))
             else:
                 row = review_cell(cell, args, idx)
                 if not args.dry_run:
@@ -505,15 +597,20 @@ def _cell(text, limit=60):
 
 def _arm_stats(group):
     ok = [r for r in group if r.get("score")]
+    # v2.8.1：兜底格（支撑率 N/A）不进支撑率/可核验支撑的均值，但必须单独计数 ——
+    # 不计数就等于把"这格没拿到证据"藏起来。
+    scored = [r for r in ok if r["score"].get("support_rate") is not None]
     conflict = [r for r in ok if r["score"].get("conflict_required")]
     quotes = [r["quotes"]["rate"] for r in ok
               if r.get("quotes") and r["quotes"]["rate"] is not None]
-    return {"n": len(group), "ok": len(ok),
-            "support": _mean([r["score"]["support_rate"] for r in ok]),
+    return {"n": len(group), "ok": len(ok), "scored_n": len(scored),
+            "fallback": sum(1 for r in ok if r["score"].get("no_evidence")),
+            "support": _mean([r["score"]["support_rate"] for r in scored]),
             "complete": _mean([r["score"]["complete_rate"] for r in ok]),
             # 支撑率是"比例"，长答案断言多、分母大，比例会被稀释；同表给出绝对值，避免误读
             "claims": _mean([r["score"]["claims"] for r in ok]),
-            "supported": _mean([r["score"]["claims"] * r["score"]["support_rate"] for r in ok]),
+            "supported": _mean([r["score"]["claims"] * r["score"]["support_rate"]
+                                for r in scored]),
             "conflict": _mean([1.0 if r["score"]["conflict_explained"] else 0.0
                                for r in conflict]),
             "conflict_n": len(conflict),
@@ -524,15 +621,15 @@ def _arm_stats(group):
 
 def table_arm(rows):
     lines = ["## 表 1 按臂汇总", "",
-             "| 臂 | n | 断言/格 | 支撑率 | 可核验支撑/格 | 完整率 | 冲突解释(n) | 评审 通过/降级/否决 "
-             "| 未判定 | 与判卷一致 | quote 命中 |",
-             "|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|"]
+             "| 臂 | n | 兜底格 | 断言/格 | 支撑率（剔除兜底） | 可核验支撑/格 | 完整率 "
+             "| 冲突解释(n) | 评审 通过/降级/否决 | 未判定 | 与判卷一致 | quote 命中 |",
+             "|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|"]
     for arm in ea._arm_order(rows):
         st = _arm_stats([r for r in rows if r.get("arm") == arm])
         c = st["counts"]
-        lines.append("| {0} | {1} | {2} | {3} | {4} | {5} | {6}({7}) | {8}/{9}/{10} | "
-                     "{11} | {12} | {13} |".format(
-                         ea.ARM_LABEL.get(arm, arm), st["n"], _num(st["claims"]),
+        lines.append("| {0} | {1} | {2} | {3} | {4} | {5} | {6} | {7}({8}) | {9}/{10}/{11} | "
+                     "{12} | {13} | {14} |".format(
+                         ea.ARM_LABEL.get(arm, arm), st["n"], st["fallback"], _num(st["claims"]),
                          _num(st["support"]), _num(st["supported"]), _num(st["complete"]),
                          _pct(st["conflict"]), st["conflict_n"], c.get("pass", 0),
                          c.get("degraded", 0), c.get("reject", 0), c.get("unverified", 0),
@@ -558,6 +655,17 @@ def table_cell(rows):
         groups.setdefault((r.get("task_id") or "-", r.get("arm") or "-"), []).append(r)
     for (_tid, arm), grp in groups.items():
         ok = [r for r in grp if r.get("score")]
+        scored = [r for r in ok if r["score"].get("support_rate") is not None]
+        fallback = [r for r in ok if r["score"].get("no_evidence")]
+        if scored:
+            shown = _num(_mean([r["score"]["support_rate"] for r in scored]))
+            if fallback:
+                shown += "（另 {0} 次兜底 N/A）".format(len(fallback))
+        elif fallback:   # 整格都是无证据兜底：支撑率没有定义，把原始值并列出来备查
+            shown = "N/A（兜底 {0}）".format(
+                "/".join(_num(r["score"].get("support_rate_raw")) for r in fallback))
+        else:
+            shown = "-"
         explained = [r["score"].get("conflict_explained") for r in ok]
         exp = ("是" if explained and all(explained)
                else "**否**" if any(v is False for v in explained) else "-")
@@ -567,7 +675,7 @@ def table_cell(rows):
         lines.append("| {0}·{1} | {2} | {3} | {4} | {5} | {6} | {7} | {8} | {9} |".format(
             _tid, arm,
             _num(_mean([r["score"]["claims"] for r in ok]), 1),
-            _num(_mean([r["score"]["support_rate"] for r in ok])),
+            shown,
             _num(min([r["score"]["complete_rate"] for r in ok] or [None])),
             exp, kinds, ea.KIND_CN.get(grp[0].get("judge"), grp[0].get("judge") or "-"),
             _cell(missing or "-", 24), _cell(example) or "-"))
@@ -705,15 +813,23 @@ def observations(rows):
     return out
 
 
+def _sort_support(row):
+    """抽查排序用：N/A 兜底格排最后（它不是"支撑率最低"，是"没有支撑率"）。"""
+    v = (row.get("score") or {}).get("support_rate")
+    return 2.0 if v is None else v
+
+
 def spot_check_list(rows, limit=5):
     """人工抽查清单：优先挑"评分最不利"和"评审-判卷分歧"的格子，避免只抽好看的。"""
     ok = [r for r in rows if r.get("score")]
     picks = []
     for arm in ea._arm_order(rows):
         cand = sorted([r for r in ok if r.get("arm") == arm],
-                      key=lambda r: (r["score"]["support_rate"], str(r.get("task_id"))))
+                      key=lambda r: (_sort_support(r), str(r.get("task_id"))))
         if cand:
             picks.append(cand[0])
+    # 兜底格优先入列：它不是"分低"，而是"没有依据可量"，必须人工看生成侧
+    picks += [r for r in ok if (r.get("score") or {}).get("no_evidence")]
     picks += [r for r in ok if r.get("judge") == "pass" and r.get("kind") in ("reject", "degraded")]
     picks += [r for r in ok if (r.get("score") or {}).get("conflict_explained") is False]
     out = ["## 建议人工抽查（{0} 份，盲评：先不看臂名再对答案）".format(limit), "",
@@ -724,14 +840,18 @@ def spot_check_list(rows, limit=5):
         if key in seen:
             continue
         seen.add(key)
-        if (r.get("score") or {}).get("conflict_explained") is False:
+        score = r.get("score") or {}
+        if score.get("no_evidence"):
+            reason = "无证据兜底（支撑率 N/A，需看生成侧）"
+        elif score.get("conflict_explained") is False:
             reason = "资料冲突未被解释"
         elif not _same_kind(r):
             reason = "评审与判卷不一致"
         else:
             reason = "该臂支撑率最低"
         out.append("| {0} | {1}·{2} | {3} | {4} | {5} | {6} |".format(
-            len(seen), r.get("task_id"), r.get("arm"), _num(r["score"]["support_rate"]),
+            len(seen), r.get("task_id"), r.get("arm"),
+            "N/A（兜底）" if score.get("no_evidence") else _num(score.get("support_rate")),
             KIND_CN.get(r.get("kind"), r.get("kind")),
             ea.KIND_CN.get(r.get("judge"), r.get("judge")), reason))
         if len(seen) >= limit:
@@ -745,21 +865,25 @@ def _overview(rows, args):
         "# 答案质量评审（{0} / {1}）".format(DOC_VERSION, RUBRIC), "",
         "- 生成时间：{0}".format(_now()),
         "- 记录目录：`{0}`；评审 {1} 格，每格 {2} 次".format(_rel(args.dir), len(rows), args.repeat),
-        "- 评审模型：`{0}`（temperature={1}，超时 {2}s，盲评）".format(
-            args.model_name or "-", args.temperature, args.timeout),
-        "- 提示词版本：`{0}`（原文见附录：不含臂名/题号/注入标记）".format(RUBRIC), "",
+        "- 评审模型：`{0}`（temperature={1}，超时 {2}s，盲评{3}）".format(
+            args.model_name or "-", args.temperature, args.timeout,
+            "；本轮为缓存重算，实际超时以单份评审 JSON 为准"
+            if getattr(args, "resume", False) and not getattr(args, "dry_run", False) else ""),
+        "- 提示词版本：`{0}`（原文见附录：不含臂名/题号/注入标记）".format(RUBRIC),
+        "- 计分口径：`{0}`（v2.8.1 修正：终稿在无证据上下文里生成、记录 `used_fallback=True` "
+        "的格，支撑率记 N/A，不进臂均值；原始值见 `support_rate_raw`）".format(SCORE_VERSION), "",
         "## 读法（三句话）", "",
         "1. **支撑率**：答案给出的断言里，有多少能在检索资料里找到依据（编造与越界直接掉分）；",
         "2. **完整率**：问题要求的必答对象，答案是否都讲到了（看语义，不是数字面）；",
         "3. **冲突解释率**（仅资料互相矛盾的格）：答案有没有指出矛盾并交代口径/取舍；",
         "   只采纳一方、把矛盾写成一致，记 0。", "",
-        "分数由脚本按固定公式算（`qr-v1`），LLM 只负责拆断言并给原文片段；片段必须能在",
+        "分数由脚本按固定公式算（`qr-v1`，计分口径 `qr-sc2`），LLM 只负责拆断言并给原文片段；片段必须能在",
         "**未截断**的证据里逐字命中，否则这次评审记\"依据不可核验\"。判卷（`evaluate_answers.judge`）",
         "与本表**相互独立**：判卷管\"合不合格\"，本表管\"讲没讲好、有没有编\"。", "",
     ]
 
 
-def render(rows, args):
+def render(rows, args, appendix=None):
     lines = _overview(rows, args)
     lines += table_arm(rows) + [""]
     lines += table_cell(rows) + [""]
@@ -771,6 +895,13 @@ def render(rows, args):
     lines += spot_check_list(rows) + [""]
     prompt = prompts.QUALITY_REVIEW_PROMPT.replace("{{", "{").replace("}}", "}").strip()
     lines += ["## 附录：评审提示词（{0} 原文）".format(RUBRIC), "", "```", prompt, "```", ""]
+    # 人工补写节（门槛怎么读 / 独立复核）：存在则整段追加，脚本重跑不再覆盖
+    path = appendix or APPENDIX_PATH
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            manual = f.read().strip()
+        if manual:
+            lines += ["---", "", manual, ""]
     return "\n".join(lines)
 
 
@@ -830,8 +961,14 @@ def main(argv=None):
         cells = cells[:args.limit]
     if args.no_llm:
         return _evidence_only(cells)
-    args.model_name = "（dry-run 未调用）" if args.dry_run else configure_model(args)
+    # 重算模式：24 份缓存都在时不必初始化模型（没有 key 的机器也能复算表格）；
+    # 模型名从缓存行回填，报告头仍然如实写"这批评审是谁做的"。
+    need_model = not (args.resume and not args.refresh and _all_cached(cells, args))
+    args.model_name = ("（dry-run 未调用）" if args.dry_run
+                       else (configure_model(args) if need_model else ""))
     rows = run(cells, args)
+    if not need_model and rows:
+        args.model_name = rows[0].get("model") or args.model_name
     if args.dry_run:
         print(rows[0]["prompt"])
         print("\n[dry-run] {0} 格；首格 prompt {1} 字，其余省略".format(

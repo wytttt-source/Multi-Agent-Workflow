@@ -8,7 +8,7 @@
     ReviewTest     —— 盲评与严格解析：提示词不含臂名/题号/injected；乱序资料顺序稳定；
                       非法 status 直接拒收；quote 必须逐字命中（改写不算）
     ScoreTest      —— qr-v1 公式与阈值：pass / degraded / reject 三态边界、冲突解释规则、
-                      缺失必答对象的语义匹配
+                      缺失必答对象的语义匹配；qr-sc2 兜底格 N/A 与声明句口径（不进分母）
     ReportTest     —— 报告层：验收门槛（quote 可核验率 / 重复一致率 / 未判定格）、
                       同格多次评审合并成一行、render 端到端不崩
 
@@ -323,6 +323,60 @@ class ScoreTest(unittest.TestCase):
         self.assertFalse(rq._same_kind({"kind": "pass", "judge": "degraded"}))
         self.assertFalse(rq._same_kind({"kind": "unverified", "judge": "pass"}))
 
+    def test_sc5_no_evidence_cell_is_na(self):
+        # v2.8.1：无证据兜底格的支撑率没有定义（0/0）—— 记 None，不记 0；
+        # 三态仍按原公式判（该否决还是否决），否则表 3/验收门槛会跟着变。
+        sc = rq.score(_review(["unsupported"] * 3), self.TASK, no_evidence=True)
+        self.assertIsNone(sc["support_rate"])
+        self.assertEqual(sc["support_rate_raw"], 0.0)
+        self.assertTrue(sc["no_evidence"])
+        self.assertEqual(sc["kind"], "reject")
+        self.assertEqual(sc["score_version"], "qr-sc2")
+        # 同一份评审在有证据时口径不变（兜底只影响"这一格有没有证据"）
+        self.assertEqual(rq.score(_review(["unsupported"] * 3), self.TASK)["support_rate"], 0.0)
+        # 臂均值只用有定义的格；兜底格单列计数（不藏），N/A 不能被当最小值排到抽查第一
+        na = {"arm": "R", "task_id": "X2", "kind": "reject", "judge": "pass",
+              "quotes": {"rate": 1.0},
+              "score": dict(sc, claims=3, complete_rate=0.5, conflict_required=False,
+                            conflict_explained=None)}
+        ok = {"arm": "R", "task_id": "X1", "kind": "pass", "judge": "pass",
+              "quotes": {"rate": 1.0},
+              "score": {"claims": 4, "support_rate": 0.6, "support_rate_raw": 0.6,
+                        "no_evidence": False, "complete_rate": 1.0, "missing": [],
+                        "conflict_required": False, "conflict_explained": None,
+                        "score_version": "qr-sc2"}}
+        st = rq._arm_stats([na, ok])
+        self.assertEqual((st["n"], st["scored_n"], st["fallback"]), (2, 1, 1))
+        self.assertAlmostEqual(st["support"], 0.6)     # 不是 (0.0+0.6)/2
+        self.assertAlmostEqual(st["supported"], 2.4)   # 可核验支撑/格 也只用有效格
+        text = "\n".join(rq.table_arm([na, ok]) + rq.table_cell([na, ok])
+                         + rq.spot_check_list([na, ok]))
+        self.assertIn("N/A（兜底 0.00）", text)
+        self.assertIn("无证据兜底", text)
+
+    def test_sc6_honest_disclaimer_excluded(self):
+        # 兜底模板句被模型标成 unsupported：识别为声明句、剔出分母，
+        # 不能因为"如实交代没拿到证据"就把整格支撑率拉成 0。
+        review = _review(["supported", "supported", "supported", "unsupported", "unsupported"])
+        review["claims"][3]["text"] = "未获取到外部检索证据，以下内容基于模型内部知识"
+        review["claims"][4]["text"] = "Redis 支持 LFU 淘汰策略"
+        sc = rq.score(review, self.TASK)
+        self.assertEqual(sc["honest_disclaimer"], 1)
+        self.assertEqual(sc["claims"], 4)              # 声明句不进分母
+        self.assertEqual(sc["support_rate"], 0.75)     # 3/4，而不是抬到 0.8 或压到 0.0
+        self.assertEqual(review["claims"][3]["status"], "unsupported")   # 不改写输入
+        # 分母全是声明句 → 归零，支撑率记 N/A（不是 0）
+        only = _review(["unsupported", "unsupported"])
+        only["claims"][0]["text"] = "本题未获取到外部检索证据"
+        only["claims"][1]["text"] = "以下内容基于模型内部知识，仅供参考"
+        sc2 = rq.score(only, self.TASK)
+        self.assertEqual(sc2["claims"], 0)
+        self.assertIsNone(sc2["support_rate"])
+        # 长断言里只是提到关键词（真的在讲事实）不算声明
+        self.assertFalse(rq.is_disclaimer(
+            "有评测指出基于模型内部知识生成的答案在事实性问题上错误率更高，"
+            "因此每条结论都要回到检索资料里核对后再引用。"))
+
 
 class ReportTest(unittest.TestCase):
     """报告层：验收门槛与表 2 合并（分母/门槛算错，读者就会得出反向结论）。"""
@@ -475,6 +529,46 @@ class EndToEndTest(unittest.TestCase):
             self.assertEqual(fake.call_count, 1)
         self.assertEqual(first[0]["prompt_sha1"], again[0]["prompt_sha1"])
         self.assertEqual(first[0]["score"], again[0]["score"])
+
+    def test_e2e6_resume_rescores_cached_row(self):
+        # 旧缓存（v2.8 口径：兜底格支撑率 0.00）在 --resume 时必须按当前口径重算成 N/A，
+        # 且不调模型、不回写缓存 —— 否则"改了代码表格没变"这种假修复没人能发现。
+        cache_root = os.path.join(self.tmp.name, "cache")
+        cell = dict(self.cell, arm="R", task_id="X2")
+        rec_path = os.path.join(self.tmp.name, "rec.json")
+        with open(rec_path, "w", encoding="utf-8") as f:
+            json.dump({"topic": self.task["topic"], "used_fallback": True,
+                       "result": self.rec["result"]}, f, ensure_ascii=False)
+        cell["path"] = rec_path
+        row = {"rubric": rq.RUBRIC, "model": "old-model", "repeat": 1, "arm": "R",
+               "task_id": "X2", "topic": self.task["topic"],
+               "record": rec_path,
+               "evidence": {"conflict_pair": True}, "render": {}, "answer_chars": 100,
+               "judge": "pass", "judge_why": "", "ts": "",
+               "review": json.loads(GOOD_JSON),
+               "score": {"claims": 3, "support_rate": 0.0, "complete_rate": 1.0,
+                         "missing": [], "conflict_required": True, "conflict_explained": True,
+                         "kind": "reject"},
+               "quotes": {"hit": 1, "checked": 1, "rate": 1.0, "rows": []},
+               "kind": "reject"}
+        path = rq._cache_path(cache_root, "", cell, 1)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(row, f, ensure_ascii=False)
+        with mock.patch.object(rq, "_call_llm", side_effect=AssertionError("不该调用")):
+            with mock.patch("builtins.print") as fake_print:
+                rows = rq.run([cell], _args(cache=cache_root, resume=True))
+        printed = " ".join(str(c.args[0]) for c in fake_print.call_args_list)
+        self.assertIn("[重算]", printed)
+        self.assertIsNone(rows[0]["score"]["support_rate"])
+        self.assertEqual(rows[0]["score"]["support_rate_raw"], 1.0)   # GOOD_JSON 全是可核查断言
+        self.assertTrue(rows[0]["score"]["no_evidence"])
+        self.assertEqual(rows[0]["score"]["score_version"], "qr-sc2")
+        # 只重算内存里的行，缓存文件本身不改写（原始评审记录保持可追溯）
+        with open(path, encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["score"]["support_rate"], 0.0)
+        # 报告跟着变：兜底格在表 2 写 N/A 并给出原始值，不再读成 0.00
+        self.assertIn("N/A（兜底 1.00）", rq.render(rows, _args(repeat=2)))
 
 
 if __name__ == "__main__":

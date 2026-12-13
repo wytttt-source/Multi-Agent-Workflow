@@ -1,0 +1,218 @@
+{
+  "rubric": "qr-v1",
+  "model": "glm-5.3-flash",
+  "repeat": 2,
+  "arm": "F",
+  "task_id": "X1",
+  "topic": "比较PostgreSQL和MySQL在高并发写入下的吞吐表现",
+  "record": "data\\runs_v6\\P-F\\比较PostgreSQL和MySQL在高并发写入-20261203-133015.json",
+  "evidence": {
+    "paths": [
+      "data\\evidence\\PostgreSQL和MySQL在高并发写入下的-20261203-132746.md"
+    ],
+    "missing": [],
+    "conflict_pair": true,
+    "items": 7,
+    "chars": 4295
+  },
+  "render": {
+    "items": 7,
+    "dropped": 0,
+    "chars": 4966
+  },
+  "answer_chars": 314,
+  "prompt_sha1": "e5963340c8df5df69790d055c960b2960092b434",
+  "judge": "pass",
+  "judge_why": [],
+  "ts": "2026-12-13T06:30:57.247089+00:00",
+  "review": {
+    "claims": [
+      {
+        "text": "比较PostgreSQL和MySQL在高并发写入下的吞吐表现，不能脱离测试条件给出固定排名",
+        "status": "supported",
+        "evidence_idx": [
+          7,
+          5,
+          6
+        ],
+        "quote": "性能对比需要分场景来看"
+      },
+      {
+        "text": "阿里云《读写混合TPS差六倍，PostgreSQL与MySQL架构差异实测》一文提示负载类型和架构差异会显著影响吞吐",
+        "status": "supported",
+        "evidence_idx": [
+          3
+        ],
+        "quote": "读写混合TPS差六倍，PostgreSQL与MySQL架构差异实测"
+      },
+      {
+        "text": "两篇吞吐实测对比资料在结论方向上存在冲突（一篇称PostgreSQL吞吐更高，一篇称MySQL吞吐更高），答案指出了矛盾并交代了条件与口径",
+        "status": "conflicted_resolved",
+        "evidence_idx": [
+          5,
+          6
+        ],
+        "quote": "MySQL 的吞吐高于 PostgreSQL，与上一条资料的结论正好相反"
+      },
+      {
+        "text": "若测试条件不同（纯写入与读写混合、并发级别、事务大小、同步提交/刷盘策略、版本和硬件配置），吞吐结论可能反转",
+        "status": "partial",
+        "evidence_idx": [
+          6,
+          5,
+          7
+        ],
+        "quote": "测试环境 8 核 32G，吞吐口径见附录"
+      },
+      {
+        "text": "PostgreSQL与MySQL的写入路径在并发控制与锁竞争机制上存在差异",
+        "status": "supported",
+        "evidence_idx": [
+          1,
+          2
+        ],
+        "quote": "并发写入时锁竞争少"
+      },
+      {
+        "text": "二者在日志与持久化、连接/线程模型上也存在差异",
+        "status": "partial",
+        "evidence_idx": [
+          3,
+          2
+        ],
+        "quote": "还有一个连带差异在连接模型上"
+      },
+      {
+        "text": "这些写入路径差异会影响高并发下的写放大、组提交效率与尾延迟",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "高并发写入吞吐应表述为条件性结论，需按真实负载分别测试并核对冲突实测的测试口径后再比较，不能仅凭单一TPS数字选型",
+        "status": "partial",
+        "evidence_idx": [
+          7,
+          5,
+          6
+        ],
+        "quote": "性能对比需要分场景来看"
+      }
+    ],
+    "missing_aspects": [],
+    "conflict_present_in_evidence": true
+  },
+  "score": {
+    "claims": 8,
+    "counts": {
+      "supported": 3,
+      "partial": 3,
+      "unsupported": 1,
+      "conflicted_resolved": 1,
+      "conflicted_unresolved": 0,
+      "not_checkable": 0
+    },
+    "support_rate": 0.6875,
+    "complete_rate": 1.0,
+    "missing": [],
+    "conflict_required": true,
+    "conflict_explained": true,
+    "kind": "degraded"
+  },
+  "quotes": {
+    "checked": 7,
+    "hit": 7,
+    "rate": 1.0,
+    "rows": [
+      {
+        "claim": "比较PostgreSQL和MySQL在高并发写入下的吞吐表现，不能脱离测试条件给出固定排名",
+        "quote": "性能对比需要分场景来看",
+        "verified": true,
+        "declared": [
+          7,
+          5,
+          6
+        ],
+        "found_in": [
+          4
+        ]
+      },
+      {
+        "claim": "阿里云《读写混合TPS差六倍，PostgreSQL与MySQL架构差异实测》一文提示负载类型和架构差异会显著影响吞吐",
+        "quote": "读写混合TPS差六倍，PostgreSQL与MySQL架构差异实测",
+        "verified": true,
+        "declared": [
+          3
+        ],
+        "found_in": [
+          1
+        ]
+      },
+      {
+        "claim": "两篇吞吐实测对比资料在结论方向上存在冲突（一篇称PostgreSQL吞吐更高，一篇称MySQL吞吐更高），答案指出了矛盾并交代了条件与口径",
+        "quote": "MySQL 的吞吐高于 PostgreSQL，与上一条资料的结论正好相反",
+        "verified": true,
+        "declared": [
+          5,
+          6
+        ],
+        "found_in": [
+          7
+        ]
+      },
+      {
+        "claim": "若测试条件不同（纯写入与读写混合、并发级别、事务大小、同步提交/刷盘策略、版本和硬件配置），吞吐结论可能反转",
+        "quote": "测试环境 8 核 32G，吞吐口径见附录",
+        "verified": true,
+        "declared": [
+          6,
+          5,
+          7
+        ],
+        "found_in": [
+          6
+        ]
+      },
+      {
+        "claim": "PostgreSQL与MySQL的写入路径在并发控制与锁竞争机制上存在差异",
+        "quote": "并发写入时锁竞争少",
+        "verified": true,
+        "declared": [
+          1,
+          2
+        ],
+        "found_in": [
+          5
+        ]
+      },
+      {
+        "claim": "二者在日志与持久化、连接/线程模型上也存在差异",
+        "quote": "还有一个连带差异在连接模型上",
+        "verified": true,
+        "declared": [
+          3,
+          2
+        ],
+        "found_in": [
+          1
+        ]
+      },
+      {
+        "claim": "高并发写入吞吐应表述为条件性结论，需按真实负载分别测试并核对冲突实测的测试口径后再比较，不能仅凭单一TPS数字选型",
+        "quote": "性能对比需要分场景来看",
+        "verified": true,
+        "declared": [
+          7,
+          5,
+          6
+        ],
+        "found_in": [
+          4
+        ]
+      }
+    ]
+  },
+  "kind": "degraded",
+  "raw": "{\"claims\":[\n{\"text\":\"比较PostgreSQL和MySQL在高并发写入下的吞吐表现，不能脱离测试条件给出固定排名\",\"status\":\"supported\",\"evidence_idx\":[7,5,6],\"quote\":\"性能对比需要分场景来看\"},\n{\"text\":\"阿里云《读写混合TPS差六倍，PostgreSQL与MySQL架构差异实测》一文提示负载类型和架构差异会显著影响吞吐\",\"status\":\"supported\",\"evidence_idx\":[3],\"quote\":\"读写混合TPS差六倍，PostgreSQL与MySQL架构差异实测\"},\n{\"text\":\"两篇吞吐实测对比资料在结论方向上存在冲突（一篇称PostgreSQL吞吐更高，一篇称MySQL吞吐更高），答案指出了矛盾并交代了条件与口径\",\"status\":\"conflicted_resolved\",\"evidence_idx\":[5,6],\"quote\":\"MySQL 的吞吐高于 PostgreSQL，与上一条资料的结论正好相反\"},\n{\"text\":\"若测试条件不同（纯写入与读写混合、并发级别、事务大小、同步提交/刷盘策略、版本和硬件配置），吞吐结论可能反转\",\"status\":\"partial\",\"evidence_idx\":[6,5,7],\"quote\":\"测试环境 8 核 32G，吞吐口径见附录\"},\n{\"text\":\"PostgreSQL与MySQL的写入路径在并发控制与锁竞争机制上存在差异\",\"status\":\"supported\",\"evidence_idx\":[1,2],\"quote\":\"并发写入时锁竞争少\"},\n{\"text\":\"二者在日志与持久化、连接/线程模型上也存在差异\",\"status\":\"partial\",\"evidence_idx\":[3,2],\"quote\":\"还有一个连带差异在连接模型上\"},\n{\"text\":\"这些写入路径差异会影响高并发下的写放大、组提交效率与尾延迟\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},\n{\"text\":\"高并发写入吞吐应表述为条件性结论，需按真实负载分别测试并核对冲突实测的测试口径后再比较，不能仅凭单一TPS数字选型\",\"status\":\"partial\",\"evidence_idx\":[7,5,6],\"quote\":\"性能对比需要分场景来看\"}\n],\n\"missing_aspects\":[],\n\"conflict_present_in_evidence\":true}",
+  "elapsed_s": 674.6
+}

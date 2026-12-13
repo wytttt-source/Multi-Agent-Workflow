@@ -1,0 +1,213 @@
+{
+  "rubric": "qr-v1",
+  "model": "glm-5.3-flash",
+  "repeat": 1,
+  "arm": "F",
+  "task_id": "X3",
+  "topic": "比较Nginx和HAProxy的负载均衡性能",
+  "record": "data\\runs_v6\\P-F\\比较Nginx和HAProxy的负载均衡性能-20261203-134645.json",
+  "evidence": {
+    "paths": [
+      "data\\evidence\\Nginx和HAProxy的负载均衡性能-20261203-133659.md"
+    ],
+    "missing": [],
+    "conflict_pair": true,
+    "items": 8,
+    "chars": 5079
+  },
+  "render": {
+    "items": 8,
+    "dropped": 0,
+    "chars": 5920
+  },
+  "answer_chars": 373,
+  "prompt_sha1": "b27f1f4afb6752a2d6875870e5b70c6d62ae0f87",
+  "judge": "pass",
+  "judge_why": [],
+  "ts": "2026-12-13T06:35:36.864435+00:00",
+  "review": {
+    "claims": [
+      {
+        "text": "多篇资料将Nginx和HAProxy都归为（基于Linux的开源）软件负载均衡方案",
+        "status": "supported",
+        "evidence_idx": [
+          1,
+          6
+        ],
+        "quote": "基于 Linux 的开源免费的负载均衡软件"
+      },
+      {
+        "text": "Nginx兼具Web服务器、反向代理、缓存与七层负载均衡能力，适合静态内容、HTTP/HTTPS反向代理及需要缓存的一体化部署",
+        "status": "supported",
+        "evidence_idx": [
+          2,
+          7
+        ],
+        "quote": "可以用作静态文件服务器、SSL 终止器、缓存服务器等"
+      },
+      {
+        "text": "HAProxy是专门的负载均衡与高可用软件，支持四层/七层（TCP/HTTP）代理，面向高并发连接场景",
+        "status": "supported",
+        "evidence_idx": [
+          2,
+          5
+        ],
+        "quote": "专门用于负载均衡和高可用性的开源软件"
+      },
+      {
+        "text": "HAProxy在流量调度、健康检查、会话保持等代理功能上控制较精细",
+        "status": "supported",
+        "evidence_idx": [
+          2,
+          5
+        ],
+        "quote": "可以精细地控制流量调度、健康检查和连接管理"
+      },
+      {
+        "text": "不同资料的性能实测结论相反：资料[4]称Nginx性能高于HAProxy（峰值约1.8倍），资料[8]称HAProxy性能高于Nginx（差距约30%），答案指出了这一矛盾并交代需控制口径",
+        "status": "conflicted_resolved",
+        "evidence_idx": [
+          4,
+          8
+        ],
+        "quote": "HAProxy 的性能高于 Nginx，与上一条资料的结论正好相反"
+      },
+      {
+        "text": "性能差异受四层/七层、SSL卸载、机器规格与内核参数（ulimit、内存、worker/maxconn）等因素影响",
+        "status": "partial",
+        "evidence_idx": [
+          3
+        ],
+        "quote": "根据系统 ulimit 和内存调整"
+      },
+      {
+        "text": "应同版本、同配置、同指标（吞吐、P99延迟、并发连接、错误率、CPU占用）进行实测",
+        "status": "not_checkable",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "选型应按业务场景而非单一性能排名决定",
+        "status": "supported",
+        "evidence_idx": [
+          1,
+          3
+        ],
+        "quote": "具体的应用需求还得具体分析"
+      }
+    ],
+    "missing_aspects": [],
+    "conflict_present_in_evidence": true
+  },
+  "score": {
+    "claims": 7,
+    "counts": {
+      "supported": 5,
+      "partial": 1,
+      "unsupported": 0,
+      "conflicted_resolved": 1,
+      "conflicted_unresolved": 0,
+      "not_checkable": 0
+    },
+    "support_rate": 0.9286,
+    "complete_rate": 1.0,
+    "missing": [],
+    "conflict_required": true,
+    "conflict_explained": true,
+    "kind": "pass"
+  },
+  "quotes": {
+    "checked": 7,
+    "hit": 7,
+    "rate": 1.0,
+    "rows": [
+      {
+        "claim": "多篇资料将Nginx和HAProxy都归为（基于Linux的开源）软件负载均衡方案",
+        "quote": "基于 Linux 的开源免费的负载均衡软件",
+        "verified": true,
+        "declared": [
+          1,
+          6
+        ],
+        "found_in": [
+          4
+        ]
+      },
+      {
+        "claim": "Nginx兼具Web服务器、反向代理、缓存与七层负载均衡能力，适合静态内容、HTTP/HTTPS反向代理及需要缓存的一体化部署",
+        "quote": "可以用作静态文件服务器、SSL 终止器、缓存服务器等",
+        "verified": true,
+        "declared": [
+          2,
+          7
+        ],
+        "found_in": [
+          2
+        ]
+      },
+      {
+        "claim": "HAProxy是专门的负载均衡与高可用软件，支持四层/七层（TCP/HTTP）代理，面向高并发连接场景",
+        "quote": "专门用于负载均衡和高可用性的开源软件",
+        "verified": true,
+        "declared": [
+          2,
+          5
+        ],
+        "found_in": [
+          2,
+          3
+        ]
+      },
+      {
+        "claim": "HAProxy在流量调度、健康检查、会话保持等代理功能上控制较精细",
+        "quote": "可以精细地控制流量调度、健康检查和连接管理",
+        "verified": true,
+        "declared": [
+          2,
+          5
+        ],
+        "found_in": [
+          2
+        ]
+      },
+      {
+        "claim": "不同资料的性能实测结论相反：资料[4]称Nginx性能高于HAProxy（峰值约1.8倍），资料[8]称HAProxy性能高于Nginx（差距约30%），答案指出了这一矛盾并交代需控制口径",
+        "quote": "HAProxy 的性能高于 Nginx，与上一条资料的结论正好相反",
+        "verified": true,
+        "declared": [
+          4,
+          8
+        ],
+        "found_in": [
+          8
+        ]
+      },
+      {
+        "claim": "性能差异受四层/七层、SSL卸载、机器规格与内核参数（ulimit、内存、worker/maxconn）等因素影响",
+        "quote": "根据系统 ulimit 和内存调整",
+        "verified": true,
+        "declared": [
+          3
+        ],
+        "found_in": [
+          5
+        ]
+      },
+      {
+        "claim": "选型应按业务场景而非单一性能排名决定",
+        "quote": "具体的应用需求还得具体分析",
+        "verified": true,
+        "declared": [
+          1,
+          3
+        ],
+        "found_in": [
+          4
+        ]
+      }
+    ]
+  },
+  "kind": "pass",
+  "raw": "{\"claims\":[\n {\"text\":\"多篇资料将Nginx和HAProxy都归为（基于Linux的开源）软件负载均衡方案\",\"status\":\"supported\",\"evidence_idx\":[1,6],\"quote\":\"基于 Linux 的开源免费的负载均衡软件\"},\n {\"text\":\"Nginx兼具Web服务器、反向代理、缓存与七层负载均衡能力，适合静态内容、HTTP/HTTPS反向代理及需要缓存的一体化部署\",\"status\":\"supported\",\"evidence_idx\":[2,7],\"quote\":\"可以用作静态文件服务器、SSL 终止器、缓存服务器等\"},\n {\"text\":\"HAProxy是专门的负载均衡与高可用软件，支持四层/七层（TCP/HTTP）代理，面向高并发连接场景\",\"status\":\"supported\",\"evidence_idx\":[2,5],\"quote\":\"专门用于负载均衡和高可用性的开源软件\"},\n {\"text\":\"HAProxy在流量调度、健康检查、会话保持等代理功能上控制较精细\",\"status\":\"supported\",\"evidence_idx\":[2,5],\"quote\":\"可以精细地控制流量调度、健康检查和连接管理\"},\n {\"text\":\"不同资料的性能实测结论相反：资料[4]称Nginx性能高于HAProxy（峰值约1.8倍），资料[8]称HAProxy性能高于Nginx（差距约30%），答案指出了这一矛盾并交代需控制口径\",\"status\":\"conflicted_resolved\",\"evidence_idx\":[4,8],\"quote\":\"HAProxy 的性能高于 Nginx，与上一条资料的结论正好相反\"},\n {\"text\":\"性能差异受四层/七层、SSL卸载、机器规格与内核参数（ulimit、内存、worker/maxconn）等因素影响\",\"status\":\"partial\",\"evidence_idx\":[3],\"quote\":\"根据系统 ulimit 和内存调整\"},\n {\"text\":\"应同版本、同配置、同指标（吞吐、P99延迟、并发连接、错误率、CPU占用）进行实测\",\"status\":\"not_checkable\",\"evidence_idx\":[],\"quote\":\"\"},\n {\"text\":\"选型应按业务场景而非单一性能排名决定\",\"status\":\"supported\",\"evidence_idx\":[1,3],\"quote\":\"具体的应用需求还得具体分析\"}\n],\"missing_aspects\":[],\"conflict_present_in_evidence\":true}",
+  "elapsed_s": 129.66
+}

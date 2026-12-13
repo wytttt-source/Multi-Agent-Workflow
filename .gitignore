@@ -47,6 +47,9 @@ logs/
 tmp_*.md
 tmp_*.txt
 tmp_*.log
+tmp_*.py
+tmp_*.out
+tmp_*.err
 data/_*.py
 data/_*.md
 data/_*.log

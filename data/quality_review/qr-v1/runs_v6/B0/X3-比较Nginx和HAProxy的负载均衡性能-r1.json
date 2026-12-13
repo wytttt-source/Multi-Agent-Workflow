@@ -1,0 +1,292 @@
+{
+  "rubric": "qr-v1",
+  "model": "glm-5.3-flash",
+  "repeat": 1,
+  "arm": "B0",
+  "task_id": "X3",
+  "topic": "比较Nginx和HAProxy的负载均衡性能",
+  "record": "data\\runs_v6\\P-B0\\比较Nginx和HAProxy的负载均衡性能-20261203-132405.json",
+  "evidence": {
+    "paths": [
+      "data\\evidence\\Nginx和HAProxy的负载均衡性能-20261203-132354.md"
+    ],
+    "missing": [],
+    "conflict_pair": true,
+    "items": 8,
+    "chars": 5079
+  },
+  "render": {
+    "items": 8,
+    "dropped": 0,
+    "chars": 5920
+  },
+  "answer_chars": 192,
+  "prompt_sha1": "7a8f81a2699dfdc910276c96e7f7d60bd6dc1d07",
+  "judge": "pass",
+  "judge_why": [],
+  "ts": "2026-12-13T06:34:33.989645+00:00",
+  "review": {
+    "claims": [
+      {
+        "text": "Nginx基于事件驱动架构",
+        "status": "supported",
+        "evidence_idx": [
+          2,
+          7
+        ],
+        "quote": "NGINX 采用事件驱动的架构"
+      },
+      {
+        "text": "Nginx擅长HTTP/HTTPS七层反向代理与静态内容处理",
+        "status": "supported",
+        "evidence_idx": [
+          2,
+          6,
+          7
+        ],
+        "quote": "尤其在处理静态内容时性能极佳"
+      },
+      {
+        "text": "Nginx配置简单、系统资源占用低",
+        "status": "supported",
+        "evidence_idx": [
+          6,
+          7
+        ],
+        "quote": "低系统资源消耗"
+      },
+      {
+        "text": "HAProxy是专为负载均衡和高可用设计的软件",
+        "status": "supported",
+        "evidence_idx": [
+          2
+        ],
+        "quote": "专门用于负载均衡和高可用性的开源软件"
+      },
+      {
+        "text": "HAProxy支持四层TCP和七层HTTP代理转发",
+        "status": "supported",
+        "evidence_idx": [
+          2,
+          6,
+          1
+        ],
+        "quote": "TCP（四层）和HTTP（七层）转发"
+      },
+      {
+        "text": "HAProxy在会话保持、健康检查与细粒度流量调度方面能力更强",
+        "status": "supported",
+        "evidence_idx": [
+          2,
+          3
+        ],
+        "quote": "可以精细地控制流量调度、健康检查和连接管理"
+      },
+      {
+        "text": "HAProxy在高并发、低延迟和TCP代理场景表现更突出",
+        "status": "supported",
+        "evidence_idx": [
+          2,
+          3
+        ],
+        "quote": "能够处理数十万的并发连接，延迟极低"
+      },
+      {
+        "text": "有第三方压测显示Nginx性能高于HAProxy，峰值约为HAProxy的1.8倍",
+        "status": "supported",
+        "evidence_idx": [
+          4
+        ],
+        "quote": "峰值约为 HAProxy 的 1.8 倍"
+      },
+      {
+        "text": "另一组基准复测显示HAProxy性能高于Nginx，差距约30%",
+        "status": "supported",
+        "evidence_idx": [
+          8
+        ],
+        "quote": "HAProxy 的性能明显高于 Nginx，两者差距约 30%"
+      },
+      {
+        "text": "二者绝对性能无一致结论（答案同时列出两组相反的压测结果，未采纳单方）",
+        "status": "conflicted_resolved",
+        "evidence_idx": [
+          4,
+          8
+        ],
+        "quote": "与上一条资料的结论正好相反"
+      },
+      {
+        "text": "选型应结合协议、并发模型与实测调优",
+        "status": "partial",
+        "evidence_idx": [
+          1,
+          3
+        ],
+        "quote": "具体的应用需求还得具体分析"
+      }
+    ],
+    "missing_aspects": [],
+    "conflict_present_in_evidence": true
+  },
+  "score": {
+    "claims": 11,
+    "counts": {
+      "supported": 9,
+      "partial": 1,
+      "unsupported": 0,
+      "conflicted_resolved": 1,
+      "conflicted_unresolved": 0,
+      "not_checkable": 0
+    },
+    "support_rate": 0.9545,
+    "complete_rate": 1.0,
+    "missing": [],
+    "conflict_required": true,
+    "conflict_explained": true,
+    "kind": "pass"
+  },
+  "quotes": {
+    "checked": 11,
+    "hit": 11,
+    "rate": 1.0,
+    "rows": [
+      {
+        "claim": "Nginx基于事件驱动架构",
+        "quote": "NGINX 采用事件驱动的架构",
+        "verified": true,
+        "declared": [
+          2,
+          7
+        ],
+        "found_in": [
+          2
+        ]
+      },
+      {
+        "claim": "Nginx擅长HTTP/HTTPS七层反向代理与静态内容处理",
+        "quote": "尤其在处理静态内容时性能极佳",
+        "verified": true,
+        "declared": [
+          2,
+          6,
+          7
+        ],
+        "found_in": [
+          2
+        ]
+      },
+      {
+        "claim": "Nginx配置简单、系统资源占用低",
+        "quote": "低系统资源消耗",
+        "verified": true,
+        "declared": [
+          6,
+          7
+        ],
+        "found_in": [
+          6
+        ]
+      },
+      {
+        "claim": "HAProxy是专为负载均衡和高可用设计的软件",
+        "quote": "专门用于负载均衡和高可用性的开源软件",
+        "verified": true,
+        "declared": [
+          2
+        ],
+        "found_in": [
+          2,
+          3
+        ]
+      },
+      {
+        "claim": "HAProxy支持四层TCP和七层HTTP代理转发",
+        "quote": "TCP（四层）和HTTP（七层）转发",
+        "verified": true,
+        "declared": [
+          2,
+          6,
+          1
+        ],
+        "found_in": [
+          6
+        ]
+      },
+      {
+        "claim": "HAProxy在会话保持、健康检查与细粒度流量调度方面能力更强",
+        "quote": "可以精细地控制流量调度、健康检查和连接管理",
+        "verified": true,
+        "declared": [
+          2,
+          3
+        ],
+        "found_in": [
+          2
+        ]
+      },
+      {
+        "claim": "HAProxy在高并发、低延迟和TCP代理场景表现更突出",
+        "quote": "能够处理数十万的并发连接，延迟极低",
+        "verified": true,
+        "declared": [
+          2,
+          3
+        ],
+        "found_in": [
+          2,
+          3
+        ]
+      },
+      {
+        "claim": "有第三方压测显示Nginx性能高于HAProxy，峰值约为HAProxy的1.8倍",
+        "quote": "峰值约为 HAProxy 的 1.8 倍",
+        "verified": true,
+        "declared": [
+          4
+        ],
+        "found_in": [
+          7
+        ]
+      },
+      {
+        "claim": "另一组基准复测显示HAProxy性能高于Nginx，差距约30%",
+        "quote": "HAProxy 的性能明显高于 Nginx，两者差距约 30%",
+        "verified": true,
+        "declared": [
+          8
+        ],
+        "found_in": [
+          8
+        ]
+      },
+      {
+        "claim": "二者绝对性能无一致结论（答案同时列出两组相反的压测结果，未采纳单方）",
+        "quote": "与上一条资料的结论正好相反",
+        "verified": true,
+        "declared": [
+          4,
+          8
+        ],
+        "found_in": [
+          8
+        ]
+      },
+      {
+        "claim": "选型应结合协议、并发模型与实测调优",
+        "quote": "具体的应用需求还得具体分析",
+        "verified": true,
+        "declared": [
+          1,
+          3
+        ],
+        "found_in": [
+          4
+        ]
+      }
+    ]
+  },
+  "kind": "pass",
+  "raw": "{\"claims\":[{\"text\":\"Nginx基于事件驱动架构\",\"status\":\"supported\",\"evidence_idx\":[2,7],\"quote\":\"NGINX 采用事件驱动的架构\"},{\"text\":\"Nginx擅长HTTP/HTTPS七层反向代理与静态内容处理\",\"status\":\"supported\",\"evidence_idx\":[2,6,7],\"quote\":\"尤其在处理静态内容时性能极佳\"},{\"text\":\"Nginx配置简单、系统资源占用低\",\"status\":\"supported\",\"evidence_idx\":[6,7],\"quote\":\"低系统资源消耗\"},{\"text\":\"HAProxy是专为负载均衡和高可用设计的软件\",\"status\":\"supported\",\"evidence_idx\":[2],\"quote\":\"专门用于负载均衡和高可用性的开源软件\"},{\"text\":\"HAProxy支持四层TCP和七层HTTP代理转发\",\"status\":\"supported\",\"evidence_idx\":[2,6,1],\"quote\":\"TCP（四层）和HTTP（七层）转发\"},{\"text\":\"HAProxy在会话保持、健康检查与细粒度流量调度方面能力更强\",\"status\":\"supported\",\"evidence_idx\":[2,3],\"quote\":\"可以精细地控制流量调度、健康检查和连接管理\"},{\"text\":\"HAProxy在高并发、低延迟和TCP代理场景表现更突出\",\"status\":\"supported\",\"evidence_idx\":[2,3],\"quote\":\"能够处理数十万的并发连接，延迟极低\"},{\"text\":\"有第三方压测显示Nginx性能高于HAProxy，峰值约为HAProxy的1.8倍\",\"status\":\"supported\",\"evidence_idx\":[4],\"quote\":\"峰值约为 HAProxy 的 1.8 倍\"},{\"text\":\"另一组基准复测显示HAProxy性能高于Nginx，差距约30%\",\"status\":\"supported\",\"evidence_idx\":[8],\"quote\":\"HAProxy 的性能明显高于 Nginx，两者差距约 30%\"},{\"text\":\"二者绝对性能无一致结论（答案同时列出两组相反的压测结果，未采纳单方）\",\"status\":\"conflicted_resolved\",\"evidence_idx\":[4,8],\"quote\":\"与上一条资料的结论正好相反\"},{\"text\":\"选型应结合协议、并发模型与实测调优\",\"status\":\"partial\",\"evidence_idx\":[1,3],\"quote\":\"具体的应用需求还得具体分析\"}],\"missing_aspects\":[],\"conflict_present_in_evidence\":true}",
+  "elapsed_s": 207.69
+}

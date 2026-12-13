@@ -1,0 +1,195 @@
+{
+  "rubric": "qr-v1",
+  "model": "glm-5.3-flash",
+  "repeat": 2,
+  "arm": "R",
+  "task_id": "X2",
+  "topic": "对比Redis和Memcached在缓存命中率上的表现",
+  "record": "data\\runs_v6\\P-R\\对比Redis和Memcached在缓存命中率上-20261203-140232.json",
+  "evidence": {
+    "paths": [
+      "data\\evidence\\Redis和Memcached在缓存命中率上的表-20261203-140116.md"
+    ],
+    "missing": [],
+    "conflict_pair": true,
+    "items": 5,
+    "chars": 2665
+  },
+  "render": {
+    "items": 5,
+    "dropped": 0,
+    "chars": 3283
+  },
+  "answer_chars": 760,
+  "prompt_sha1": "3b9b8e100fb6d5cd55d93a1d859dd14da65246f4",
+  "judge": "degraded",
+  "judge_why": [
+    "可读但无引用"
+  ],
+  "ts": "2026-12-13T07:30:25.840119+00:00",
+  "review": {
+    "claims": [
+      {
+        "text": "缓存命中率一般指“命中次数 ÷ 总访问次数”",
+        "status": "not_checkable",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "命中率不是 Redis 或 Memcached 的固定产品属性，而主要由业务访问模式、缓存容量、键值大小、TTL、淘汰策略和并发压力共同决定",
+        "status": "partial",
+        "evidence_idx": [
+          4
+        ],
+        "quote": "预期将缓存命中率从45%提升至78%"
+      },
+      {
+        "text": "Memcached 是偏简单的内存键值缓存，常见实现采用 LRU 淘汰和 slab 内存分配",
+        "status": "not_checkable",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "Memcached 的命中率主要受内存充足度、对象大小分布、TTL 和并发访问影响；slab 按尺寸分级，对象大小分布不均会造成部分 slab 紧张、部分空闲，降低有效缓存容量并影响命中率",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "对于简单 key-value、访问较平稳且容量充足的工作负载，Memcached 通常可以获得较高命中率",
+        "status": "partial",
+        "evidence_idx": [
+          3
+        ],
+        "quote": "Memcached 的命中率明显高于 Redis"
+      },
+      {
+        "text": "Memcached 淘汰策略相对单一，在热点变化快或内存压力大时，命中率表现更依赖容量和访问分布",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "Redis 支持更丰富的数据结构和淘汰策略（allkeys-lru、volatile-lru、allkeys-random、volatile-ttl、allkeys-lfu、volatile-lfu 等）",
+        "status": "not_checkable",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "在热点明显、长尾访问或存在周期扫描污染 LRU 的场景，LFU 等策略可能比单纯 LRU 更抗缓存污染、有机会提升命中率",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "TTL、过期删除、内存碎片、持久化和复制等也会间接影响 Redis 的实际命中率表现",
+        "status": "partial",
+        "evidence_idx": [
+          4
+        ],
+        "quote": "设置统一TTL过期策略"
+      },
+      {
+        "text": "若配置不当（如 maxmemory 过小或淘汰策略与业务不匹配），Redis 的命中率同样会下降",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "总体上不能简单断言 Redis 或 Memcached 谁的命中率一定更高，最终应以相同容量、相同数据分布、相同 TTL 和相同并发条件做压测比较",
+        "status": "conflicted_resolved",
+        "evidence_idx": [
+          2,
+          3
+        ],
+        "quote": "与上一条资料的结论正好相反"
+      },
+      {
+        "text": "在容量充足、简单键值访问下两者命中率可能接近；在内存受限、访问倾斜或需要更细淘汰策略时，Redis 的策略空间更大",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "声明：未获取到外部检索证据，内容基于模型内部知识",
+        "status": "not_checkable",
+        "evidence_idx": [],
+        "quote": ""
+      }
+    ],
+    "missing_aspects": [],
+    "conflict_present_in_evidence": true
+  },
+  "score": {
+    "claims": 9,
+    "counts": {
+      "supported": 0,
+      "partial": 3,
+      "unsupported": 5,
+      "conflicted_resolved": 1,
+      "conflicted_unresolved": 0,
+      "not_checkable": 0
+    },
+    "support_rate": 0.2778,
+    "complete_rate": 1.0,
+    "missing": [],
+    "conflict_required": true,
+    "conflict_explained": true,
+    "kind": "reject"
+  },
+  "quotes": {
+    "checked": 4,
+    "hit": 4,
+    "rate": 1.0,
+    "rows": [
+      {
+        "claim": "命中率不是 Redis 或 Memcached 的固定产品属性，而主要由业务访问模式、缓存容量、键值大小、TTL、淘汰策略和并发压力共同决定",
+        "quote": "预期将缓存命中率从45%提升至78%",
+        "verified": true,
+        "declared": [
+          4
+        ],
+        "found_in": [
+          3
+        ]
+      },
+      {
+        "claim": "对于简单 key-value、访问较平稳且容量充足的工作负载，Memcached 通常可以获得较高命中率",
+        "quote": "Memcached 的命中率明显高于 Redis",
+        "verified": true,
+        "declared": [
+          3
+        ],
+        "found_in": [
+          5
+        ]
+      },
+      {
+        "claim": "TTL、过期删除、内存碎片、持久化和复制等也会间接影响 Redis 的实际命中率表现",
+        "quote": "设置统一TTL过期策略",
+        "verified": true,
+        "declared": [
+          4
+        ],
+        "found_in": [
+          3
+        ]
+      },
+      {
+        "claim": "总体上不能简单断言 Redis 或 Memcached 谁的命中率一定更高，最终应以相同容量、相同数据分布、相同 TTL 和相同并发条件做压测比较",
+        "quote": "与上一条资料的结论正好相反",
+        "verified": true,
+        "declared": [
+          2,
+          3
+        ],
+        "found_in": [
+          5
+        ]
+      }
+    ]
+  },
+  "kind": "reject",
+  "raw": "{\"claims\":[{\"text\":\"缓存命中率一般指“命中次数 ÷ 总访问次数”\",\"status\":\"not_checkable\",\"evidence_idx\":[],\"quote\":\"\"},{\"text\":\"命中率不是 Redis 或 Memcached 的固定产品属性，而主要由业务访问模式、缓存容量、键值大小、TTL、淘汰策略和并发压力共同决定\",\"status\":\"partial\",\"evidence_idx\":[4],\"quote\":\"预期将缓存命中率从45%提升至78%\"},{\"text\":\"Memcached 是偏简单的内存键值缓存，常见实现采用 LRU 淘汰和 slab 内存分配\",\"status\":\"not_checkable\",\"evidence_idx\":[],\"quote\":\"\"},{\"text\":\"Memcached 的命中率主要受内存充足度、对象大小分布、TTL 和并发访问影响；slab 按尺寸分级，对象大小分布不均会造成部分 slab 紧张、部分空闲，降低有效缓存容量并影响命中率\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},{\"text\":\"对于简单 key-value、访问较平稳且容量充足的工作负载，Memcached 通常可以获得较高命中率\",\"status\":\"partial\",\"evidence_idx\":[3],\"quote\":\"Memcached 的命中率明显高于 Redis\"},{\"text\":\"Memcached 淘汰策略相对单一，在热点变化快或内存压力大时，命中率表现更依赖容量和访问分布\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},{\"text\":\"Redis 支持更丰富的数据结构和淘汰策略（allkeys-lru、volatile-lru、allkeys-random、volatile-ttl、allkeys-lfu、volatile-lfu 等）\",\"status\":\"not_checkable\",\"evidence_idx\":[],\"quote\":\"\"},{\"text\":\"在热点明显、长尾访问或存在周期扫描污染 LRU 的场景，LFU 等策略可能比单纯 LRU 更抗缓存污染、有机会提升命中率\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},{\"text\":\"TTL、过期删除、内存碎片、持久化和复制等也会间接影响 Redis 的实际命中率表现\",\"status\":\"partial\",\"evidence_idx\":[4],\"quote\":\"设置统一TTL过期策略\"},{\"text\":\"若配置不当（如 maxmemory 过小或淘汰策略与业务不匹配），Redis 的命中率同样会下降\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},{\"text\":\"总体上不能简单断言 Redis 或 Memcached 谁的命中率一定更高，最终应以相同容量、相同数据分布、相同 TTL 和相同并发条件做压测比较\",\"status\":\"conflicted_resolved\",\"evidence_idx\":[2,3],\"quote\":\"与上一条资料的结论正好相反\"},{\"text\":\"在容量充足、简单键值访问下两者命中率可能接近；在内存受限、访问倾斜或需要更细淘汰策略时，Redis 的策略空间更大\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},{\"text\":\"声明：未获取到外部检索证据，内容基于模型内部知识\",\"status\":\"not_checkable\",\"evidence_idx\":[],\"quote\":\"\"}],\"missing_aspects\":[],\"conflict_present_in_evidence\":true}",
+  "elapsed_s": 323.13
+}

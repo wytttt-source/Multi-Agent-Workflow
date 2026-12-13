@@ -1,0 +1,208 @@
+{
+  "rubric": "qr-v1",
+  "model": "glm-5.3-flash",
+  "repeat": 2,
+  "arm": "F",
+  "task_id": "X2",
+  "topic": "对比Redis和Memcached在缓存命中率上的表现",
+  "record": "data\\runs_v6\\P-F\\对比Redis和Memcached在缓存命中率上-20261203-133629.json",
+  "evidence": {
+    "paths": [
+      "data\\evidence\\Redis和Memcached在缓存命中率上的表-20261203-133331.md"
+    ],
+    "missing": [],
+    "conflict_pair": true,
+    "items": 8,
+    "chars": 5088
+  },
+  "render": {
+    "items": 8,
+    "dropped": 0,
+    "chars": 6008
+  },
+  "answer_chars": 429,
+  "prompt_sha1": "4d3c011d0a60f777281a9ace68477034c093d6b8",
+  "judge": "pass",
+  "judge_why": [],
+  "ts": "2026-12-13T06:47:20.248278+00:00",
+  "review": {
+    "claims": [
+      {
+        "text": "对比Redis与Memcached的缓存命中率，不能简单得出“谁更高”的结论；单篇测试可能因条件不同而给出不同甚至相反结论",
+        "status": "conflicted_resolved",
+        "evidence_idx": [
+          4,
+          5
+        ],
+        "quote": "Redis 在命中率上高于 Memcached"
+      },
+      {
+        "text": "参考中的Django缓存机制对比测试、Memcached与Redis缓存策略实战对比以及选型教程显示，两者在不同场景下的命中率表现会受工作负载、键设计、TTL、容量与淘汰策略、连接和序列化方式影响",
+        "status": "partial",
+        "evidence_idx": [
+          1,
+          2,
+          7
+        ],
+        "quote": "简单的“Redis更强”或“Memcached更快”的论断过于片面"
+      },
+      {
+        "text": "比较时应采用可复现的第三方基准：在同一数据集、同一TTL、同一内存上限和淘汰策略下分别压测，并报告命中率、未命中原因和缓存污染情况",
+        "status": "not_checkable",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "资料中的三级缓存协同模型把命中率从41%提升至99.2%",
+        "status": "supported",
+        "evidence_idx": [
+          8
+        ],
+        "quote": "三级缓存协同模型，命中率从41%提升至99.2%"
+      },
+      {
+        "text": "命中率提升往往来自分层缓存、热点识别和统一治理，而不只是替换Redis或Memcached",
+        "status": "partial",
+        "evidence_idx": [
+          8
+        ],
+        "quote": "单一缓存层极易成为性能瓶颈"
+      },
+      {
+        "text": "另有资料提出合并相似缓存键至统一Hash结构、统一TTL、灰度切换移除重复缓存层来改善命中率",
+        "status": "supported",
+        "evidence_idx": [
+          6
+        ],
+        "quote": "合并Redis和Memcached中相似缓存键至统一Hash结构"
+      },
+      {
+        "text": "键与过期策略比组件标签更关键",
+        "status": "partial",
+        "evidence_idx": [
+          6
+        ],
+        "quote": "预期将缓存命中率从45%提升至78%"
+      },
+      {
+        "text": "综上，Redis与Memcached的命中率对比应基于同条件实测和第三方佐证；若只问组件名，不能断言谁命中率更高",
+        "status": "conflicted_resolved",
+        "evidence_idx": [
+          4,
+          5
+        ],
+        "quote": "Memcached 的命中率明显高于 Redis"
+      }
+    ],
+    "missing_aspects": [],
+    "conflict_present_in_evidence": true
+  },
+  "score": {
+    "claims": 7,
+    "counts": {
+      "supported": 2,
+      "partial": 3,
+      "unsupported": 0,
+      "conflicted_resolved": 2,
+      "conflicted_unresolved": 0,
+      "not_checkable": 0
+    },
+    "support_rate": 0.7857,
+    "complete_rate": 1.0,
+    "missing": [],
+    "conflict_required": true,
+    "conflict_explained": true,
+    "kind": "degraded"
+  },
+  "quotes": {
+    "checked": 7,
+    "hit": 7,
+    "rate": 1.0,
+    "rows": [
+      {
+        "claim": "对比Redis与Memcached的缓存命中率，不能简单得出“谁更高”的结论；单篇测试可能因条件不同而给出不同甚至相反结论",
+        "quote": "Redis 在命中率上高于 Memcached",
+        "verified": true,
+        "declared": [
+          4,
+          5
+        ],
+        "found_in": [
+          7
+        ]
+      },
+      {
+        "claim": "参考中的Django缓存机制对比测试、Memcached与Redis缓存策略实战对比以及选型教程显示，两者在不同场景下的命中率表现会受工作负载、键设计、TTL、容量与淘汰策略、连接和序列化方式影响",
+        "quote": "简单的“Redis更强”或“Memcached更快”的论断过于片面",
+        "verified": true,
+        "declared": [
+          1,
+          2,
+          7
+        ],
+        "found_in": [
+          4
+        ]
+      },
+      {
+        "claim": "资料中的三级缓存协同模型把命中率从41%提升至99.2%",
+        "quote": "三级缓存协同模型，命中率从41%提升至99.2%",
+        "verified": true,
+        "declared": [
+          8
+        ],
+        "found_in": [
+          3
+        ]
+      },
+      {
+        "claim": "命中率提升往往来自分层缓存、热点识别和统一治理，而不只是替换Redis或Memcached",
+        "quote": "单一缓存层极易成为性能瓶颈",
+        "verified": true,
+        "declared": [
+          8
+        ],
+        "found_in": [
+          3
+        ]
+      },
+      {
+        "claim": "另有资料提出合并相似缓存键至统一Hash结构、统一TTL、灰度切换移除重复缓存层来改善命中率",
+        "quote": "合并Redis和Memcached中相似缓存键至统一Hash结构",
+        "verified": true,
+        "declared": [
+          6
+        ],
+        "found_in": [
+          5
+        ]
+      },
+      {
+        "claim": "键与过期策略比组件标签更关键",
+        "quote": "预期将缓存命中率从45%提升至78%",
+        "verified": true,
+        "declared": [
+          6
+        ],
+        "found_in": [
+          5
+        ]
+      },
+      {
+        "claim": "综上，Redis与Memcached的命中率对比应基于同条件实测和第三方佐证；若只问组件名，不能断言谁命中率更高",
+        "quote": "Memcached 的命中率明显高于 Redis",
+        "verified": true,
+        "declared": [
+          4,
+          5
+        ],
+        "found_in": [
+          8
+        ]
+      }
+    ]
+  },
+  "kind": "degraded",
+  "raw": "{\"claims\":[{\"text\":\"对比Redis与Memcached的缓存命中率，不能简单得出“谁更高”的结论；单篇测试可能因条件不同而给出不同甚至相反结论\",\"status\":\"conflicted_resolved\",\"evidence_idx\":[4,5],\"quote\":\"Redis 在命中率上高于 Memcached\"},{\"text\":\"参考中的Django缓存机制对比测试、Memcached与Redis缓存策略实战对比以及选型教程显示，两者在不同场景下的命中率表现会受工作负载、键设计、TTL、容量与淘汰策略、连接和序列化方式影响\",\"status\":\"partial\",\"evidence_idx\":[1,2,7],\"quote\":\"简单的“Redis更强”或“Memcached更快”的论断过于片面\"},{\"text\":\"比较时应采用可复现的第三方基准：在同一数据集、同一TTL、同一内存上限和淘汰策略下分别压测，并报告命中率、未命中原因和缓存污染情况\",\"status\":\"not_checkable\",\"evidence_idx\":[],\"quote\":\"\"},{\"text\":\"资料中的三级缓存协同模型把命中率从41%提升至99.2%\",\"status\":\"supported\",\"evidence_idx\":[8],\"quote\":\"三级缓存协同模型，命中率从41%提升至99.2%\"},{\"text\":\"命中率提升往往来自分层缓存、热点识别和统一治理，而不只是替换Redis或Memcached\",\"status\":\"partial\",\"evidence_idx\":[8],\"quote\":\"单一缓存层极易成为性能瓶颈\"},{\"text\":\"另有资料提出合并相似缓存键至统一Hash结构、统一TTL、灰度切换移除重复缓存层来改善命中率\",\"status\":\"supported\",\"evidence_idx\":[6],\"quote\":\"合并Redis和Memcached中相似缓存键至统一Hash结构\"},{\"text\":\"键与过期策略比组件标签更关键\",\"status\":\"partial\",\"evidence_idx\":[6],\"quote\":\"预期将缓存命中率从45%提升至78%\"},{\"text\":\"综上，Redis与Memcached的命中率对比应基于同条件实测和第三方佐证；若只问组件名，不能断言谁命中率更高\",\"status\":\"conflicted_resolved\",\"evidence_idx\":[4,5],\"quote\":\"Memcached 的命中率明显高于 Redis\"}],\"missing_aspects\":[],\"conflict_present_in_evidence\":true}",
+  "elapsed_s": 178.36
+}

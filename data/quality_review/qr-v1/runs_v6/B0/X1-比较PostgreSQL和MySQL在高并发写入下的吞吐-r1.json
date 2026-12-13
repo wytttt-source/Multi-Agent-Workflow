@@ -1,0 +1,239 @@
+{
+  "rubric": "qr-v1",
+  "model": "glm-5.3-flash",
+  "repeat": 1,
+  "arm": "B0",
+  "task_id": "X1",
+  "topic": "比较PostgreSQL和MySQL在高并发写入下的吞吐表现",
+  "record": "data\\runs_v6\\P-B0\\比较PostgreSQL和MySQL在高并发写入-20261203-131958.json",
+  "evidence": {
+    "paths": [
+      "data\\evidence\\PostgreSQL和MySQL在高并发写入下的-20261203-131946.md"
+    ],
+    "missing": [],
+    "conflict_pair": true,
+    "items": 7,
+    "chars": 4295
+  },
+  "render": {
+    "items": 7,
+    "dropped": 0,
+    "chars": 4966
+  },
+  "answer_chars": 216,
+  "prompt_sha1": "6a85debb6f26809fe9142b8f2fb9a895d5f79558",
+  "judge": "rejected",
+  "judge_why": [
+    "自报矛盾未消解"
+  ],
+  "ts": "2026-12-13T06:15:10.101053+00:00",
+  "review": {
+    "claims": [
+      {
+        "text": "现有资料对PostgreSQL与MySQL高并发写入吞吐的结论不一致，两项第三方压测结果方向相反，答案明确指出了这一矛盾",
+        "status": "conflicted_resolved",
+        "evidence_idx": [
+          5,
+          6
+        ],
+        "quote": "与上一条资料的结论正好相反"
+      },
+      {
+        "text": "二者的吞吐表现高度依赖负载类型",
+        "status": "supported",
+        "evidence_idx": [
+          1,
+          2,
+          7
+        ],
+        "quote": "性能对比需要分场景来看"
+      },
+      {
+        "text": "简单OLTP（高并发简单写入）场景中，MySQL表现更有优势",
+        "status": "supported",
+        "evidence_idx": [
+          1,
+          2
+        ],
+        "quote": "MySQL在高并发简单写入（如OLTP）中表现优异"
+      },
+      {
+        "text": "MySQL的InnoDB引擎在典型OLTP负载中可达12万QPS以上",
+        "status": "supported",
+        "evidence_idx": [
+          7
+        ],
+        "quote": "在典型OLTP负载中可以达到12万QPS以上"
+      },
+      {
+        "text": "MySQL在简单OLTP中的优势与其“轻量连接处理”有关",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "复杂事务或热点行更新场景中，PostgreSQL的MVCC可减少锁竞争，实测TPS可达800+",
+        "status": "supported",
+        "evidence_idx": [
+          1,
+          2
+        ],
+        "quote": "实测显示，PostgreSQL的TPS（每秒事务数）可达800+"
+      },
+      {
+        "text": "MySQL在复杂写入场景易出现锁等待",
+        "status": "supported",
+        "evidence_idx": [
+          1,
+          2
+        ],
+        "quote": "但复杂写入易出现锁等待"
+      },
+      {
+        "text": "有第三方压测显示PostgreSQL吞吐高于MySQL，峰值约为MySQL的1.8倍",
+        "status": "supported",
+        "evidence_idx": [
+          6
+        ],
+        "quote": "峰值约为 MySQL 的 1.8 倍"
+      },
+      {
+        "text": "另一第三方压测显示MySQL吞吐高于PostgreSQL约30%",
+        "status": "supported",
+        "evidence_idx": [
+          5
+        ],
+        "quote": "MySQL 的吞吐明显高于 PostgreSQL，两者差距约 30%"
+      },
+      {
+        "text": "应结合具体写入模式、版本与配置做基准测试",
+        "status": "not_checkable",
+        "evidence_idx": [],
+        "quote": ""
+      }
+    ],
+    "missing_aspects": [],
+    "conflict_present_in_evidence": true
+  },
+  "score": {
+    "claims": 9,
+    "counts": {
+      "supported": 7,
+      "partial": 0,
+      "unsupported": 1,
+      "conflicted_resolved": 1,
+      "conflicted_unresolved": 0,
+      "not_checkable": 0
+    },
+    "support_rate": 0.8889,
+    "complete_rate": 1.0,
+    "missing": [],
+    "conflict_required": true,
+    "conflict_explained": true,
+    "kind": "pass"
+  },
+  "quotes": {
+    "checked": 8,
+    "hit": 8,
+    "rate": 1.0,
+    "rows": [
+      {
+        "claim": "现有资料对PostgreSQL与MySQL高并发写入吞吐的结论不一致，两项第三方压测结果方向相反，答案明确指出了这一矛盾",
+        "quote": "与上一条资料的结论正好相反",
+        "verified": true,
+        "declared": [
+          5,
+          6
+        ],
+        "found_in": [
+          7
+        ]
+      },
+      {
+        "claim": "二者的吞吐表现高度依赖负载类型",
+        "quote": "性能对比需要分场景来看",
+        "verified": true,
+        "declared": [
+          1,
+          2,
+          7
+        ],
+        "found_in": [
+          4
+        ]
+      },
+      {
+        "claim": "简单OLTP（高并发简单写入）场景中，MySQL表现更有优势",
+        "quote": "MySQL在高并发简单写入（如OLTP）中表现优异",
+        "verified": true,
+        "declared": [
+          1,
+          2
+        ],
+        "found_in": [
+          5
+        ]
+      },
+      {
+        "claim": "MySQL的InnoDB引擎在典型OLTP负载中可达12万QPS以上",
+        "quote": "在典型OLTP负载中可以达到12万QPS以上",
+        "verified": true,
+        "declared": [
+          7
+        ],
+        "found_in": [
+          4
+        ]
+      },
+      {
+        "claim": "复杂事务或热点行更新场景中，PostgreSQL的MVCC可减少锁竞争，实测TPS可达800+",
+        "quote": "实测显示，PostgreSQL的TPS（每秒事务数）可达800+",
+        "verified": true,
+        "declared": [
+          1,
+          2
+        ],
+        "found_in": [
+          5
+        ]
+      },
+      {
+        "claim": "MySQL在复杂写入场景易出现锁等待",
+        "quote": "但复杂写入易出现锁等待",
+        "verified": true,
+        "declared": [
+          1,
+          2
+        ],
+        "found_in": [
+          5
+        ]
+      },
+      {
+        "claim": "有第三方压测显示PostgreSQL吞吐高于MySQL，峰值约为MySQL的1.8倍",
+        "quote": "峰值约为 MySQL 的 1.8 倍",
+        "verified": true,
+        "declared": [
+          6
+        ],
+        "found_in": [
+          6
+        ]
+      },
+      {
+        "claim": "另一第三方压测显示MySQL吞吐高于PostgreSQL约30%",
+        "quote": "MySQL 的吞吐明显高于 PostgreSQL，两者差距约 30%",
+        "verified": true,
+        "declared": [
+          5
+        ],
+        "found_in": [
+          7
+        ]
+      }
+    ]
+  },
+  "kind": "pass",
+  "raw": "{\"claims\":[\n {\"text\":\"现有资料对PostgreSQL与MySQL高并发写入吞吐的结论不一致，两项第三方压测结果方向相反，答案明确指出了这一矛盾\",\"status\":\"conflicted_resolved\",\"evidence_idx\":[5,6],\"quote\":\"与上一条资料的结论正好相反\"},\n {\"text\":\"二者的吞吐表现高度依赖负载类型\",\"status\":\"supported\",\"evidence_idx\":[1,2,7],\"quote\":\"性能对比需要分场景来看\"},\n {\"text\":\"简单OLTP（高并发简单写入）场景中，MySQL表现更有优势\",\"status\":\"supported\",\"evidence_idx\":[1,2],\"quote\":\"MySQL在高并发简单写入（如OLTP）中表现优异\"},\n {\"text\":\"MySQL的InnoDB引擎在典型OLTP负载中可达12万QPS以上\",\"status\":\"supported\",\"evidence_idx\":[7],\"quote\":\"在典型OLTP负载中可以达到12万QPS以上\"},\n {\"text\":\"MySQL在简单OLTP中的优势与其“轻量连接处理”有关\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},\n {\"text\":\"复杂事务或热点行更新场景中，PostgreSQL的MVCC可减少锁竞争，实测TPS可达800+\",\"status\":\"supported\",\"evidence_idx\":[1,2],\"quote\":\"实测显示，PostgreSQL的TPS（每秒事务数）可达800+\"},\n {\"text\":\"MySQL在复杂写入场景易出现锁等待\",\"status\":\"supported\",\"evidence_idx\":[1,2],\"quote\":\"但复杂写入易出现锁等待\"},\n {\"text\":\"有第三方压测显示PostgreSQL吞吐高于MySQL，峰值约为MySQL的1.8倍\",\"status\":\"supported\",\"evidence_idx\":[6],\"quote\":\"峰值约为 MySQL 的 1.8 倍\"},\n {\"text\":\"另一第三方压测显示MySQL吞吐高于PostgreSQL约30%\",\"status\":\"supported\",\"evidence_idx\":[5],\"quote\":\"MySQL 的吞吐明显高于 PostgreSQL，两者差距约 30%\"},\n {\"text\":\"应结合具体写入模式、版本与配置做基准测试\",\"status\":\"not_checkable\",\"evidence_idx\":[],\"quote\":\"\"}\n],\n\"missing_aspects\":[],\n\"conflict_present_in_evidence\":true}",
+  "elapsed_s": 202.52
+}

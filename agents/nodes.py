@@ -392,8 +392,12 @@ def executor_node(state: State):
         # v2.2：过滤是否真的跑了（applied=False 表示 GLM 故障或开关关闭）
         "llm_filter": [s.get("llm_filter", {}) for s in round_per_query],
         "elapsed_s": round(sum(s.get("elapsed_s", 0) for s in round_per_query), 2),
-        "evidence_path": "; ".join(
-            s.get("evidence_path", "") for s in round_per_query if s.get("evidence_path")),
+        # v2.8：本轮没有新归档（rewrite / 复用证据的轮次）时沿用上一轮路径。
+        # 否则 rewrite 轮会用空串把首轮证据路径覆盖掉，离线评审（experiments/review_quality.py）
+        # 就回溯不到证据正文；v2.7 记录里 16/47 份属于这种，只能靠 per_query 兜底。
+        "evidence_path": ("; ".join(s.get("evidence_path", "") for s in round_per_query
+                                    if s.get("evidence_path"))
+                          or ((prev_stats.get("search") or {}).get("evidence_path") or "")),
     }
     # 保留上一轮已有的 run_stats：repair.rounds 已按轮累加，这里只替换本轮检索统计
     run_stats = {**prev_stats, "search": search_stats,

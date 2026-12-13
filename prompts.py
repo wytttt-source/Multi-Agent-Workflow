@@ -161,3 +161,47 @@ TASK_DECOMPOSE_PROMPT = """
 
 当前主题：{topic}
 """
+# ================= 答案质量评审提示词（v2.8 / qr-v1） =================
+# 用途：离线评审终稿质量（experiments/review_quality.py），**不参与**运行时图。
+# 设计原则：LLM 只做「抽取 + 逐条标注」，分数由脚本按固定公式算 —— 各组同一把尺，
+# 且可离线复算、可单测（与 final_check「LLM 报标签、规则判分」的做法一致）。
+QUALITY_RUBRIC_VERSION = "qr-v1"
+QUALITY_REVIEW_PROMPT = """你是答案质量核查员。下面给出【问题】【检索资料】【待核查答案】。
+你的唯一任务：把答案拆成若干条「可核查的断言」，逐条判断检索资料是否支持它。
+不要评价文风、结构、篇幅，也不要给出总分或总体评语。
+
+【问题】
+{question}
+
+【问题要求覆盖的对象/方面】
+{required}
+
+【检索资料】
+{items}
+
+【待核查答案】
+{answer}
+
+判定规则（必须严格执行）：
+1. status 只能取以下六种：
+   - "supported"：资料明确写了这条断言，且方向一致；
+   - "partial"：资料只讲了一半（例如只给了其中一个对象的数据），或程度/范围有出入；
+   - "unsupported"：资料里没有这条事实、数字、结论，或与资料方向相反（含模型自行补充的知识）；
+   - "conflicted_resolved"：资料之间互相矛盾，且答案**指出了矛盾**并交代了适用条件、口径或取舍；
+   - "conflicted_unresolved"：资料之间互相矛盾，但答案只采纳一方、把矛盾当成一致、或含糊带过；
+   - "not_checkable"：过渡句、主观评价等无法用资料核对的内容。
+2. 只有资料确实互相矛盾时才用 conflicted_*；资料一致时不得使用。
+3. "资料没提到"不等于"错"：一般性背景说明可用 not_checkable；
+   但一旦给出具体数字、结论、对比或因果，就必须能在资料里找到依据，否则记 unsupported。
+4. quote 必须是资料原文中**逐字连续出现**的片段（不超过 40 字）；
+   找不到原文就写空串 ""，禁止改写、拼接或自行总结。
+5. evidence_idx 填资料编号（可多个）；资料中找不到依据时填 []。
+6. missing_aspects 只填"问题要求讲、但答案完全没讲"的对象/方面；
+   讲了一半的写进对应断言的 partial，不要重复填进 missing_aspects。
+7. conflict_present_in_evidence：资料之间是否存在"同一指标、方向相反"的结论。
+
+只输出一个 JSON 对象（不要 Markdown 代码块、不要任何解释文字）：
+{{"claims":[{{"text":"...","status":"supported","evidence_idx":[1],"quote":"..."}}],
+ "missing_aspects":["..."],
+ "conflict_present_in_evidence":false}}
+"""

@@ -1,0 +1,313 @@
+{
+  "rubric": "qr-v1",
+  "model": "glm-5.3-flash",
+  "repeat": 1,
+  "arm": "R",
+  "task_id": "X1",
+  "topic": "比较PostgreSQL和MySQL在高并发写入下的吞吐表现",
+  "record": "data\\runs_v6\\P-R\\比较PostgreSQL和MySQL在高并发写入-20261203-135833.json",
+  "evidence": {
+    "paths": [
+      "data\\evidence\\PostgreSQL和MySQL在高并发写入下的-20261203-135402.md"
+    ],
+    "missing": [],
+    "conflict_pair": true,
+    "items": 7,
+    "chars": 4295
+  },
+  "render": {
+    "items": 7,
+    "dropped": 0,
+    "chars": 4966
+  },
+  "answer_chars": 893,
+  "prompt_sha1": "0657e83169911a0589116b98963fb7ae83f34b3d",
+  "judge": "pass",
+  "judge_why": [],
+  "ts": "2026-12-13T06:56:27.025980+00:00",
+  "review": {
+    "claims": [
+      {
+        "text": "在高并发写入场景下，PostgreSQL 与 MySQL 的吞吐不能简单概括为'谁绝对更快'，不同测试报告结论方向不一，必须分场景看。",
+        "status": "conflicted_resolved",
+        "evidence_idx": [
+          5,
+          6
+        ],
+        "quote": "PostgreSQL 的吞吐高于 MySQL，在并发写入场景优势更明显"
+      },
+      {
+        "text": "测试结果会受到版本、硬件、缓冲池大小、数据是否内存命中、事务复杂度、连接模型和参数调优等因素影响。",
+        "status": "partial",
+        "evidence_idx": [
+          1,
+          3
+        ],
+        "quote": "还有一个连带差异在连接模型上"
+      },
+      {
+        "text": "有的报告发现内存命中型场景两者吞吐相当、磁盘 IO 型场景 PostgreSQL 大幅领先。",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "也有深度对比认为大多数工作负载差异不超过 30%，连接模型与 MVCC 实现差异比单一 TPS 数字更值得关注。",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "MySQL 采用 Server 层加 InnoDB 存储引擎的多引擎架构。",
+        "status": "supported",
+        "evidence_idx": [
+          3
+        ],
+        "quote": "MySQL是多引擎架构，核心是Server层加存储引擎层"
+      },
+      {
+        "text": "MySQL 默认一个连接一个线程、线程较轻量但共享进程内存，线程池与轻量连接处理在部分配置下更有优势。",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "MySQL 在高并发简单写入（OLTP）场景中表现优异。",
+        "status": "supported",
+        "evidence_idx": [
+          1,
+          2
+        ],
+        "quote": "MySQL在高并发简单写入（如OLTP）中表现优异"
+      },
+      {
+        "text": "MySQL 8.4 的 InnoDB 在典型 OLTP 负载中可达 12 万 QPS 以上。",
+        "status": "supported",
+        "evidence_idx": [
+          7
+        ],
+        "quote": "在典型OLTP负载中可以达到12万QPS以上"
+      },
+      {
+        "text": "简单 CRUD 与主键查询中 MySQL 与 PostgreSQL 的性能差距约在 5% 以内。",
+        "status": "supported",
+        "evidence_idx": [
+          7
+        ],
+        "quote": "两者的性能差距在5%以内"
+      },
+      {
+        "text": "GitHub 上的深度对比把'高并发写入、简单 CRUD'列为 MySQL 推荐场景，理由是线程模型轻量、写入路径短、运维成熟。",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "OSCHINA 转述的测试指出 MySQL 性能易受负载波动影响，在写入密集和混合负载下未必总能保持稳定领先。",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "PostgreSQL 采用单引擎一体化架构。",
+        "status": "supported",
+        "evidence_idx": [
+          3
+        ],
+        "quote": "PG是单引擎架构，整个数据库是一个统一系统"
+      },
+      {
+        "text": "PostgreSQL 默认一个连接一个进程，连接开销较大，高并发下通常依赖连接池，会削弱裸连接数场景的表现。",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "在写入密集和混合负载测试中，PostgreSQL 被报道为吞吐显著高于 MySQL，部分测试达到数倍优势。",
+        "status": "partial",
+        "evidence_idx": [
+          1,
+          6
+        ],
+        "quote": "PostgreSQL 的吞吐高于 MySQL，在并发写入场景优势更明显"
+      },
+      {
+        "text": "PostgreSQL 在写入密集和混合负载测试中延迟更低且分布更稳。",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "PostgreSQL 的 MVCC vacuum 运维模型与 MySQL 的 purge 不同，选型需考虑长期运维成本。",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "若高并发写入主要是大量简单短事务且连接池成熟，MySQL 可能更合适。",
+        "status": "partial",
+        "evidence_idx": [
+          1,
+          2
+        ],
+        "quote": "MySQL在高并发简单写入（如OLTP）中表现更优"
+      },
+      {
+        "text": "若写入伴随复杂事务、混合负载或磁盘 IO 压力，PostgreSQL 往往表现出更高、更稳的吞吐，但需连接池和调优配合。",
+        "status": "partial",
+        "evidence_idx": [
+          1,
+          2,
+          6
+        ],
+        "quote": "复杂事务场景（如热点行更新）性能比MySQL高一个数量级"
+      }
+    ],
+    "missing_aspects": [],
+    "conflict_present_in_evidence": true
+  },
+  "score": {
+    "claims": 18,
+    "counts": {
+      "supported": 5,
+      "partial": 4,
+      "unsupported": 8,
+      "conflicted_resolved": 1,
+      "conflicted_unresolved": 0,
+      "not_checkable": 0
+    },
+    "support_rate": 0.4444,
+    "complete_rate": 1.0,
+    "missing": [],
+    "conflict_required": true,
+    "conflict_explained": true,
+    "kind": "reject"
+  },
+  "quotes": {
+    "checked": 10,
+    "hit": 10,
+    "rate": 1.0,
+    "rows": [
+      {
+        "claim": "在高并发写入场景下，PostgreSQL 与 MySQL 的吞吐不能简单概括为'谁绝对更快'，不同测试报告结论方向不一，必须分场景看。",
+        "quote": "PostgreSQL 的吞吐高于 MySQL，在并发写入场景优势更明显",
+        "verified": true,
+        "declared": [
+          5,
+          6
+        ],
+        "found_in": [
+          6
+        ]
+      },
+      {
+        "claim": "测试结果会受到版本、硬件、缓冲池大小、数据是否内存命中、事务复杂度、连接模型和参数调优等因素影响。",
+        "quote": "还有一个连带差异在连接模型上",
+        "verified": true,
+        "declared": [
+          1,
+          3
+        ],
+        "found_in": [
+          1
+        ]
+      },
+      {
+        "claim": "MySQL 采用 Server 层加 InnoDB 存储引擎的多引擎架构。",
+        "quote": "MySQL是多引擎架构，核心是Server层加存储引擎层",
+        "verified": true,
+        "declared": [
+          3
+        ],
+        "found_in": [
+          1
+        ]
+      },
+      {
+        "claim": "MySQL 在高并发简单写入（OLTP）场景中表现优异。",
+        "quote": "MySQL在高并发简单写入（如OLTP）中表现优异",
+        "verified": true,
+        "declared": [
+          1,
+          2
+        ],
+        "found_in": [
+          5
+        ]
+      },
+      {
+        "claim": "MySQL 8.4 的 InnoDB 在典型 OLTP 负载中可达 12 万 QPS 以上。",
+        "quote": "在典型OLTP负载中可以达到12万QPS以上",
+        "verified": true,
+        "declared": [
+          7
+        ],
+        "found_in": [
+          4
+        ]
+      },
+      {
+        "claim": "简单 CRUD 与主键查询中 MySQL 与 PostgreSQL 的性能差距约在 5% 以内。",
+        "quote": "两者的性能差距在5%以内",
+        "verified": true,
+        "declared": [
+          7
+        ],
+        "found_in": [
+          4
+        ]
+      },
+      {
+        "claim": "PostgreSQL 采用单引擎一体化架构。",
+        "quote": "PG是单引擎架构，整个数据库是一个统一系统",
+        "verified": true,
+        "declared": [
+          3
+        ],
+        "found_in": [
+          1
+        ]
+      },
+      {
+        "claim": "在写入密集和混合负载测试中，PostgreSQL 被报道为吞吐显著高于 MySQL，部分测试达到数倍优势。",
+        "quote": "PostgreSQL 的吞吐高于 MySQL，在并发写入场景优势更明显",
+        "verified": true,
+        "declared": [
+          1,
+          6
+        ],
+        "found_in": [
+          6
+        ]
+      },
+      {
+        "claim": "若高并发写入主要是大量简单短事务且连接池成熟，MySQL 可能更合适。",
+        "quote": "MySQL在高并发简单写入（如OLTP）中表现更优",
+        "verified": true,
+        "declared": [
+          1,
+          2
+        ],
+        "found_in": [
+          2
+        ]
+      },
+      {
+        "claim": "若写入伴随复杂事务、混合负载或磁盘 IO 压力，PostgreSQL 往往表现出更高、更稳的吞吐，但需连接池和调优配合。",
+        "quote": "复杂事务场景（如热点行更新）性能比MySQL高一个数量级",
+        "verified": true,
+        "declared": [
+          1,
+          2,
+          6
+        ],
+        "found_in": [
+          5
+        ]
+      }
+    ]
+  },
+  "kind": "reject",
+  "raw": "{\"claims\":[\n{\"text\":\"在高并发写入场景下，PostgreSQL 与 MySQL 的吞吐不能简单概括为'谁绝对更快'，不同测试报告结论方向不一，必须分场景看。\",\"status\":\"conflicted_resolved\",\"evidence_idx\":[5,6],\"quote\":\"PostgreSQL 的吞吐高于 MySQL，在并发写入场景优势更明显\"},\n{\"text\":\"测试结果会受到版本、硬件、缓冲池大小、数据是否内存命中、事务复杂度、连接模型和参数调优等因素影响。\",\"status\":\"partial\",\"evidence_idx\":[1,3],\"quote\":\"还有一个连带差异在连接模型上\"},\n{\"text\":\"有的报告发现内存命中型场景两者吞吐相当、磁盘 IO 型场景 PostgreSQL 大幅领先。\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},\n{\"text\":\"也有深度对比认为大多数工作负载差异不超过 30%，连接模型与 MVCC 实现差异比单一 TPS 数字更值得关注。\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},\n{\"text\":\"MySQL 采用 Server 层加 InnoDB 存储引擎的多引擎架构。\",\"status\":\"supported\",\"evidence_idx\":[3],\"quote\":\"MySQL是多引擎架构，核心是Server层加存储引擎层\"},\n{\"text\":\"MySQL 默认一个连接一个线程、线程较轻量但共享进程内存，线程池与轻量连接处理在部分配置下更有优势。\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},\n{\"text\":\"MySQL 在高并发简单写入（OLTP）场景中表现优异。\",\"status\":\"supported\",\"evidence_idx\":[1,2],\"quote\":\"MySQL在高并发简单写入（如OLTP）中表现优异\"},\n{\"text\":\"MySQL 8.4 的 InnoDB 在典型 OLTP 负载中可达 12 万 QPS 以上。\",\"status\":\"supported\",\"evidence_idx\":[7],\"quote\":\"在典型OLTP负载中可以达到12万QPS以上\"},\n{\"text\":\"简单 CRUD 与主键查询中 MySQL 与 PostgreSQL 的性能差距约在 5% 以内。\",\"status\":\"supported\",\"evidence_idx\":[7],\"quote\":\"两者的性能差距在5%以内\"},\n{\"text\":\"GitHub 上的深度对比把'高并发写入、简单 CRUD'列为 MySQL 推荐场景，理由是线程模型轻量、写入路径短、运维成熟。\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},\n{\"text\":\"OSCHINA 转述的测试指出 MySQL 性能易受负载波动影响，在写入密集和混合负载下未必总能保持稳定领先。\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},\n{\"text\":\"PostgreSQL 采用单引擎一体化架构。\",\"status\":\"supported\",\"evidence_idx\":[3],\"quote\":\"PG是单引擎架构，整个数据库是一个统一系统\"},\n{\"text\":\"PostgreSQL 默认一个连接一个进程，连接开销较大，高并发下通常依赖连接池，会削弱裸连接数场景的表现。\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},\n{\"text\":\"在写入密集和混合负载测试中，PostgreSQL 被报道为吞吐显著高于 MySQL，部分测试达到数倍优势。\",\"status\":\"partial\",\"evidence_idx\":[1,6],\"quote\":\"PostgreSQL 的吞吐高于 MySQL，在并发写入场景优势更明显\"},\n{\"text\":\"PostgreSQL 在写入密集和混合负载测试中延迟更低且分布更稳。\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},\n{\"text\":\"PostgreSQL 的 MVCC vacuum 运维模型与 MySQL 的 purge 不同，选型需考虑长期运维成本。\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},\n{\"text\":\"若高并发写入主要是大量简单短事务且连接池成熟，MySQL 可能更合适。\",\"status\":\"partial\",\"evidence_idx\":[1,2],\"quote\":\"MySQL在高并发简单写入（如OLTP）中表现更优\"},\n{\"text\":\"若写入伴随复杂事务、混合负载或磁盘 IO 压力，PostgreSQL 往往表现出更高、更稳的吞吐，但需连接池和调优配合。\",\"status\":\"partial\",\"evidence_idx\":[1,2,6],\"quote\":\"复杂事务场景（如热点行更新）性能比MySQL高一个数量级\"}\n],\n\"missing_aspects\":[],\n\"conflict_present_in_evidence\":true}",
+  "elapsed_s": 402.29
+}

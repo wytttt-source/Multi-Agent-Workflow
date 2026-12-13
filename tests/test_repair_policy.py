@@ -12,6 +12,7 @@
     GatePrecedenceTest     —— 截断/过短等硬事实优先于「分解不合理」（G1~G2）
     CoverageHintTest       —— 裁判提示词的覆盖率口径与判定口径同步（M1~M2）
     FreeReflectPromptTest  —— 重写长度口径高于门控阈值（L1）
+    EvidencePathCarryTest  —— 无新归档的轮次沿用上轮证据路径（V1~V3；v2.8 离线评审依赖它）
 
 不调用真实 LLM、不联网、不写 data/。
 运行方式：
@@ -722,6 +723,45 @@ class FreeReflectPromptTest(unittest.TestCase):
             rendered = tpl.format(topic="细胞", context="资料", min_chars=min_chars)
             self.assertIn(str(min_chars), rendered)
         self.assertGreater(min_chars, nodes.PASS_MIN_CHARS)
+
+
+class EvidencePathCarryTest(unittest.TestCase):
+    """v2.8：没有新归档的轮次不能把证据路径刷成空串（离线评审要靠它回溯原文）。
+
+    v2.7 记录里 16/47 份属于这种：rewrite 轮 per_query=[]，旧实现写入空串，
+    覆盖掉首轮路径 → experiments/review_quality.py 只剩 per_query 兜底。
+    """
+
+    PREV = {"search": {"evidence_path": "data\\evidence\\first.md",
+                       "per_query": [{"evidence_path": "data\\evidence\\first.md"}]}}
+
+    def test_v1_rewrite_round_keeps_previous_path(self):
+        state = _state(repair_path="rewrite", replan_count=1, run_stats=dict(self.PREV))
+        with mock.patch.object(nodes, "safe_llm_invoke", return_value="重写后的正文"):
+            out = nodes.executor_node(state)
+        stats = out["run_stats"]["search"]
+        self.assertTrue(stats["skipped"])
+        # 本轮零检索：per_query 只保留上一轮的累计项，不能被清空也不能重复计数
+        self.assertEqual(stats["per_query"], self.PREV["search"]["per_query"])
+        self.assertEqual(stats["evidence_path"], "data\\evidence\\first.md")
+
+    def test_v2_round_with_own_archive_overrides_previous(self):
+        stats = {"evidence_path": "data/evidence/second.md", "raw": 1, "gated": 1,
+                 "filtered": 1, "providers": ["tavily"], "elapsed_s": 0.1}
+        with mock.patch.object(nodes, "search_with_evidence",
+                               return_value=("=== 检索 ===\n正文", ["站点 | https://a.com/1"],
+                                             [{"title": "站点", "url": "https://a.com/1"}], stats)), \
+                mock.patch.object(nodes, "safe_llm_invoke", return_value="答复正文"):
+            out = nodes.executor_node(_state(run_stats=dict(self.PREV)))
+        self.assertEqual(out["run_stats"]["search"]["evidence_path"], "data/evidence/second.md")
+
+    def test_v3_no_previous_path_stays_empty(self):
+        stats = {"raw": 1, "gated": 1, "filtered": 1, "providers": [], "elapsed_s": 0.1}
+        with mock.patch.object(nodes, "search_with_evidence",
+                               return_value=("", [], [], stats)), \
+                mock.patch.object(nodes, "safe_llm_invoke", return_value="兜底正文"):
+            out = nodes.executor_node(_state())
+        self.assertEqual(out["run_stats"]["search"]["evidence_path"], "")
 
 
 if __name__ == "__main__":

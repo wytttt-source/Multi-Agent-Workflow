@@ -1,0 +1,337 @@
+{
+  "rubric": "qr-v1",
+  "model": "glm-5.3-flash",
+  "repeat": 2,
+  "arm": "H",
+  "task_id": "X2",
+  "topic": "对比Redis和Memcached在缓存命中率上的表现",
+  "record": "data\\runs_v6\\P-H\\对比Redis和Memcached在缓存命中率上-20261203-142024.json",
+  "evidence": {
+    "paths": [
+      "data\\evidence\\Redis和Memcached在缓存命中率上的表-20261203-141900.md"
+    ],
+    "missing": [],
+    "conflict_pair": true,
+    "items": 5,
+    "chars": 2665
+  },
+  "render": {
+    "items": 5,
+    "dropped": 0,
+    "chars": 3283
+  },
+  "answer_chars": 724,
+  "prompt_sha1": "71d5315a024dda4ccffa1b1e2e232165ba844efb",
+  "judge": "pass",
+  "judge_why": [],
+  "ts": "2026-12-13T06:51:31.669974+00:00",
+  "review": {
+    "claims": [
+      {
+        "text": "缓存命中率反映的是请求中有多少比例能直接从缓存返回。",
+        "status": "not_checkable",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "比较 Redis 和 Memcached 的命中率不能只看产品名称，还要看具体负载、键设计、TTL 策略以及是否存在多层重复缓存。",
+        "status": "not_checkable",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "参考资料的场景中同时存在 Redis 与 Memcached 两层相似缓存，整体缓存命中率偏低。",
+        "status": "supported",
+        "evidence_idx": [
+          4
+        ],
+        "quote": "缓存命中率<60%且存在多层相似缓存结构"
+      },
+      {
+        "text": "该场景整体内存使用率偏高。",
+        "status": "supported",
+        "evidence_idx": [
+          4
+        ],
+        "quote": "缓存内存使用率>80%"
+      },
+      {
+        "text": "场景中检测到 user:* 和 profile:* 前缀的相似键重复存储超过 8000 个，重复率超过 30%。",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "该场景中 Redis 的缓存命中率为 45%，低于资料设定的 60% 触发阈值。",
+        "status": "supported",
+        "evidence_idx": [
+          4
+        ],
+        "quote": "缓存命中率<60%且存在多层相似缓存结构（Redis命中率45%"
+      },
+      {
+        "text": "Redis 使用 7.2GB/8GB 内存。",
+        "status": "supported",
+        "evidence_idx": [
+          4
+        ],
+        "quote": "Redis 6.2.6使用7.2GB/8GB"
+      },
+      {
+        "text": "Redis 平均读取延迟约 18ms。",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "相似键分散、TTL 不统一和重复缓存层会削弱 Redis 层的命中效果。",
+        "status": "partial",
+        "evidence_idx": [
+          4
+        ],
+        "quote": "这个基因将相似的缓存数据合并到Redis，并设置统一的过期时间"
+      },
+      {
+        "text": "资料提出把相似缓存数据合并到 Redis 的统一 Hash 结构。",
+        "status": "supported",
+        "evidence_idx": [
+          4
+        ],
+        "quote": "合并Redis和Memcached中相似缓存键至统一Hash结构"
+      },
+      {
+        "text": "资料提出设置统一 TTL 过期策略，并通过灰度切换移除重复缓存层。",
+        "status": "supported",
+        "evidence_idx": [
+          4
+        ],
+        "quote": "设置统一TTL过期策略，通过灰度切换移除重复缓存层"
+      },
+      {
+        "text": "预期整体缓存命中率从 45% 提升至 78%，内存占用降低 65%。",
+        "status": "supported",
+        "evidence_idx": [
+          4
+        ],
+        "quote": "预期将缓存命中率从45%提升至78%，内存占用降低65%"
+      },
+      {
+        "text": "Memcached 在该场景中的缓存命中率为 52%，略高于 Redis 的 45%。",
+        "status": "supported",
+        "evidence_idx": [
+          4
+        ],
+        "quote": "Redis命中率45%+Memcached命中率52%"
+      },
+      {
+        "text": "Memcached 内存使用为 800MB/1GB。",
+        "status": "supported",
+        "evidence_idx": [
+          4
+        ],
+        "quote": "Memcached 1.6.18使用800MB/1GB"
+      },
+      {
+        "text": "Memcached 平均读取延迟约 35ms。",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "单看这组数字不能简单得出 Memcached 命中率一定优于 Redis 的结论，因为两层缓存的数据子集、键结构和过期策略可能不同。",
+        "status": "not_checkable",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "资料更强调的是两层叠加后读取延迟超过 50ms（18ms+35ms）。",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "该场景存在大量重复键。",
+        "status": "partial",
+        "evidence_idx": [
+          4
+        ],
+        "quote": "相似缓存键重"
+      },
+      {
+        "text": "通过灰度切换移除重复缓存层、把相似数据统一到 Redis 管理，目的是提升整体命中率并降低内存占用。",
+        "status": "supported",
+        "evidence_idx": [
+          4
+        ],
+        "quote": "旨在提升命中率并减少内存占用"
+      },
+      {
+        "text": "这样做的目的不是比较 Redis 和 Memcached 谁天然命中率更高。",
+        "status": "not_checkable",
+        "evidence_idx": [],
+        "quote": ""
+      }
+    ],
+    "missing_aspects": [],
+    "conflict_present_in_evidence": true
+  },
+  "score": {
+    "claims": 16,
+    "counts": {
+      "supported": 10,
+      "partial": 2,
+      "unsupported": 4,
+      "conflicted_resolved": 0,
+      "conflicted_unresolved": 0,
+      "not_checkable": 0
+    },
+    "support_rate": 0.6875,
+    "complete_rate": 1.0,
+    "missing": [],
+    "conflict_required": true,
+    "conflict_explained": false,
+    "kind": "degraded"
+  },
+  "quotes": {
+    "checked": 12,
+    "hit": 12,
+    "rate": 1.0,
+    "rows": [
+      {
+        "claim": "参考资料的场景中同时存在 Redis 与 Memcached 两层相似缓存，整体缓存命中率偏低。",
+        "quote": "缓存命中率<60%且存在多层相似缓存结构",
+        "verified": true,
+        "declared": [
+          4
+        ],
+        "found_in": [
+          3
+        ]
+      },
+      {
+        "claim": "该场景整体内存使用率偏高。",
+        "quote": "缓存内存使用率>80%",
+        "verified": true,
+        "declared": [
+          4
+        ],
+        "found_in": [
+          3
+        ]
+      },
+      {
+        "claim": "该场景中 Redis 的缓存命中率为 45%，低于资料设定的 60% 触发阈值。",
+        "quote": "缓存命中率<60%且存在多层相似缓存结构（Redis命中率45%",
+        "verified": true,
+        "declared": [
+          4
+        ],
+        "found_in": [
+          3
+        ]
+      },
+      {
+        "claim": "Redis 使用 7.2GB/8GB 内存。",
+        "quote": "Redis 6.2.6使用7.2GB/8GB",
+        "verified": true,
+        "declared": [
+          4
+        ],
+        "found_in": [
+          3
+        ]
+      },
+      {
+        "claim": "相似键分散、TTL 不统一和重复缓存层会削弱 Redis 层的命中效果。",
+        "quote": "这个基因将相似的缓存数据合并到Redis，并设置统一的过期时间",
+        "verified": true,
+        "declared": [
+          4
+        ],
+        "found_in": [
+          3
+        ]
+      },
+      {
+        "claim": "资料提出把相似缓存数据合并到 Redis 的统一 Hash 结构。",
+        "quote": "合并Redis和Memcached中相似缓存键至统一Hash结构",
+        "verified": true,
+        "declared": [
+          4
+        ],
+        "found_in": [
+          3
+        ]
+      },
+      {
+        "claim": "资料提出设置统一 TTL 过期策略，并通过灰度切换移除重复缓存层。",
+        "quote": "设置统一TTL过期策略，通过灰度切换移除重复缓存层",
+        "verified": true,
+        "declared": [
+          4
+        ],
+        "found_in": [
+          3
+        ]
+      },
+      {
+        "claim": "预期整体缓存命中率从 45% 提升至 78%，内存占用降低 65%。",
+        "quote": "预期将缓存命中率从45%提升至78%，内存占用降低65%",
+        "verified": true,
+        "declared": [
+          4
+        ],
+        "found_in": [
+          3
+        ]
+      },
+      {
+        "claim": "Memcached 在该场景中的缓存命中率为 52%，略高于 Redis 的 45%。",
+        "quote": "Redis命中率45%+Memcached命中率52%",
+        "verified": true,
+        "declared": [
+          4
+        ],
+        "found_in": [
+          3
+        ]
+      },
+      {
+        "claim": "Memcached 内存使用为 800MB/1GB。",
+        "quote": "Memcached 1.6.18使用800MB/1GB",
+        "verified": true,
+        "declared": [
+          4
+        ],
+        "found_in": [
+          3
+        ]
+      },
+      {
+        "claim": "该场景存在大量重复键。",
+        "quote": "相似缓存键重",
+        "verified": true,
+        "declared": [
+          4
+        ],
+        "found_in": [
+          3
+        ]
+      },
+      {
+        "claim": "通过灰度切换移除重复缓存层、把相似数据统一到 Redis 管理，目的是提升整体命中率并降低内存占用。",
+        "quote": "旨在提升命中率并减少内存占用",
+        "verified": true,
+        "declared": [
+          4
+        ],
+        "found_in": [
+          3
+        ]
+      }
+    ]
+  },
+  "kind": "degraded",
+  "raw": "{\"claims\":[\n{\"text\":\"缓存命中率反映的是请求中有多少比例能直接从缓存返回。\",\"status\":\"not_checkable\",\"evidence_idx\":[],\"quote\":\"\"},\n{\"text\":\"比较 Redis 和 Memcached 的命中率不能只看产品名称，还要看具体负载、键设计、TTL 策略以及是否存在多层重复缓存。\",\"status\":\"not_checkable\",\"evidence_idx\":[],\"quote\":\"\"},\n{\"text\":\"参考资料的场景中同时存在 Redis 与 Memcached 两层相似缓存，整体缓存命中率偏低。\",\"status\":\"supported\",\"evidence_idx\":[4],\"quote\":\"缓存命中率<60%且存在多层相似缓存结构\"},\n{\"text\":\"该场景整体内存使用率偏高。\",\"status\":\"supported\",\"evidence_idx\":[4],\"quote\":\"缓存内存使用率>80%\"},\n{\"text\":\"场景中检测到 user:* 和 profile:* 前缀的相似键重复存储超过 8000 个，重复率超过 30%。\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},\n{\"text\":\"该场景中 Redis 的缓存命中率为 45%，低于资料设定的 60% 触发阈值。\",\"status\":\"supported\",\"evidence_idx\":[4],\"quote\":\"缓存命中率<60%且存在多层相似缓存结构（Redis命中率45%\"},\n{\"text\":\"Redis 使用 7.2GB/8GB 内存。\",\"status\":\"supported\",\"evidence_idx\":[4],\"quote\":\"Redis 6.2.6使用7.2GB/8GB\"},\n{\"text\":\"Redis 平均读取延迟约 18ms。\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},\n{\"text\":\"相似键分散、TTL 不统一和重复缓存层会削弱 Redis 层的命中效果。\",\"status\":\"partial\",\"evidence_idx\":[4],\"quote\":\"这个基因将相似的缓存数据合并到Redis，并设置统一的过期时间\"},\n{\"text\":\"资料提出把相似缓存数据合并到 Redis 的统一 Hash 结构。\",\"status\":\"supported\",\"evidence_idx\":[4],\"quote\":\"合并Redis和Memcached中相似缓存键至统一Hash结构\"},\n{\"text\":\"资料提出设置统一 TTL 过期策略，并通过灰度切换移除重复缓存层。\",\"status\":\"supported\",\"evidence_idx\":[4],\"quote\":\"设置统一TTL过期策略，通过灰度切换移除重复缓存层\"},\n{\"text\":\"预期整体缓存命中率从 45% 提升至 78%，内存占用降低 65%。\",\"status\":\"supported\",\"evidence_idx\":[4],\"quote\":\"预期将缓存命中率从45%提升至78%，内存占用降低65%\"},\n{\"text\":\"Memcached 在该场景中的缓存命中率为 52%，略高于 Redis 的 45%。\",\"status\":\"supported\",\"evidence_idx\":[4],\"quote\":\"Redis命中率45%+Memcached命中率52%\"},\n{\"text\":\"Memcached 内存使用为 800MB/1GB。\",\"status\":\"supported\",\"evidence_idx\":[4],\"quote\":\"Memcached 1.6.18使用800MB/1GB\"},\n{\"text\":\"Memcached 平均读取延迟约 35ms。\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},\n{\"text\":\"单看这组数字不能简单得出 Memcached 命中率一定优于 Redis 的结论，因为两层缓存的数据子集、键结构和过期策略可能不同。\",\"status\":\"not_checkable\",\"evidence_idx\":[],\"quote\":\"\"},\n{\"text\":\"资料更强调的是两层叠加后读取延迟超过 50ms（18ms+35ms）。\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},\n{\"text\":\"该场景存在大量重复键。\",\"status\":\"partial\",\"evidence_idx\":[4],\"quote\":\"相似缓存键重\"},\n{\"text\":\"通过灰度切换移除重复缓存层、把相似数据统一到 Redis 管理，目的是提升整体命中率并降低内存占用。\",\"status\":\"supported\",\"evidence_idx\":[4],\"quote\":\"旨在提升命中率并减少内存占用\"},\n{\"text\":\"这样做的目的不是比较 Redis 和 Memcached 谁天然命中率更高。\",\"status\":\"not_checkable\",\"evidence_idx\":[],\"quote\":\"\"}\n],\n\"missing_aspects\":[],\n\"conflict_present_in_evidence\":true}",
+  "elapsed_s": 311.6
+}

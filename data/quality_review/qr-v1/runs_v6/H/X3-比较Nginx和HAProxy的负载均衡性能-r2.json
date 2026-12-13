@@ -1,0 +1,274 @@
+{
+  "rubric": "qr-v1",
+  "model": "glm-5.3-flash",
+  "repeat": 2,
+  "arm": "H",
+  "task_id": "X3",
+  "topic": "比较Nginx和HAProxy的负载均衡性能",
+  "record": "data\\runs_v6\\P-H\\比较Nginx和HAProxy的负载均衡性能-20261203-142519.json",
+  "evidence": {
+    "paths": [
+      "data\\evidence\\Nginx和HAProxy的负载均衡性能-20261203-142058.md"
+    ],
+    "missing": [],
+    "conflict_pair": true,
+    "items": 8,
+    "chars": 5079
+  },
+  "render": {
+    "items": 8,
+    "dropped": 0,
+    "chars": 5920
+  },
+  "answer_chars": 790,
+  "prompt_sha1": "a93e32d1415ff28f9970366e3b8064295745560f",
+  "judge": "pass",
+  "judge_why": [],
+  "ts": "2026-12-13T06:42:03.210283+00:00",
+  "review": {
+    "claims": [
+      {
+        "text": "HAProxy 是专职化设计，从诞生起就聚焦高性能 TCP/HTTP 负载均衡",
+        "status": "supported",
+        "evidence_idx": [
+          2,
+          5
+        ],
+        "quote": "专门用于负载均衡和高可用性的开源软件"
+      },
+      {
+        "text": "HAProxy 的所有优化都围绕以最小开销把请求从入口转发到后端",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "HAProxy 采用单进程+多线程模型，每个线程运行独立的事件循环和调度器，并独立维护 FD 表与连接状态",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "HAProxy 共享的 Stick Tables、健康检查、SSL Session Cache 等用细粒度锁协调，减少线程间锁竞争",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "在纯七层负载均衡、高并发长连接、微服务网关等场景中，HAProxy 往往更稳、更专注，可优先考虑 HAProxy",
+        "status": "partial",
+        "evidence_idx": [
+          2,
+          3,
+          5
+        ],
+        "quote": "（需会话保持、精细流量控制、高并发）"
+      },
+      {
+        "text": "评测设计提示：比较性能应看 10 万并发下的 RPS、错误率、CPU 和内存，以及 Keep-alive/短连接、轮询/最小连接、TLS 加解密等变量",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "Nginx 是通用型工具（Web 服务器顺带做反向代理），负载均衡只是其 upstream 模块能力之一",
+        "status": "supported",
+        "evidence_idx": [
+          2,
+          5
+        ],
+        "quote": "除了负载均衡，NGINX 还可以用作静态文件服务器"
+      },
+      {
+        "text": "Nginx 同样采用事件驱动，评测中 Nginx 开启 epoll 事件驱动",
+        "status": "partial",
+        "evidence_idx": [
+          2,
+          6
+        ],
+        "quote": "采用epoll网络模型处理客户请求"
+      },
+      {
+        "text": "Nginx 的 HTTP 处理走模块化插件链，灵活性强",
+        "status": "supported",
+        "evidence_idx": [
+          1,
+          2
+        ],
+        "quote": "模块化架构：NGINX"
+      },
+      {
+        "text": "Nginx 的代理路径开销相对更大",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "Nginx 不是不能做负载均衡，其设计目标决定它在纯转发深度优化上与 HAProxy 不同",
+        "status": "partial",
+        "evidence_idx": [
+          2,
+          5
+        ],
+        "quote": "最初设计为一个高性能的 HTTP 服务器和反向代理服务器"
+      },
+      {
+        "text": "Nginx 的性能优势常体现在静态文件服务、反向代理缓存、WAF、HTTPS 终结和边缘站点一体化部署中，此类场景 Nginx 更合适",
+        "status": "partial",
+        "evidence_idx": [
+          2,
+          5
+        ],
+        "quote": "尤其在处理静态内容时性能极佳"
+      },
+      {
+        "text": "比较 Nginx 和 HAProxy 的负载均衡性能，不能简单说“谁绝对更快”",
+        "status": "conflicted_resolved",
+        "evidence_idx": [
+          4,
+          8
+        ],
+        "quote": "HAProxy 的性能明显高于 Nginx"
+      },
+      {
+        "text": "科学的性能对比应统一版本、连接模式、调度算法、TLS 配置和内核参数，并结合真实业务压测",
+        "status": "not_checkable",
+        "evidence_idx": [],
+        "quote": ""
+      },
+      {
+        "text": "实际架构中常见 Nginx 负责边缘接入与静态/HTTPS 处理、HAProxy 负责后端流量分发的组合使用",
+        "status": "unsupported",
+        "evidence_idx": [],
+        "quote": ""
+      }
+    ],
+    "missing_aspects": [],
+    "conflict_present_in_evidence": true
+  },
+  "score": {
+    "claims": 14,
+    "counts": {
+      "supported": 3,
+      "partial": 4,
+      "unsupported": 6,
+      "conflicted_resolved": 1,
+      "conflicted_unresolved": 0,
+      "not_checkable": 0
+    },
+    "support_rate": 0.4286,
+    "complete_rate": 1.0,
+    "missing": [],
+    "conflict_required": true,
+    "conflict_explained": true,
+    "kind": "reject"
+  },
+  "quotes": {
+    "checked": 8,
+    "hit": 8,
+    "rate": 1.0,
+    "rows": [
+      {
+        "claim": "HAProxy 是专职化设计，从诞生起就聚焦高性能 TCP/HTTP 负载均衡",
+        "quote": "专门用于负载均衡和高可用性的开源软件",
+        "verified": true,
+        "declared": [
+          2,
+          5
+        ],
+        "found_in": [
+          2,
+          3
+        ]
+      },
+      {
+        "claim": "在纯七层负载均衡、高并发长连接、微服务网关等场景中，HAProxy 往往更稳、更专注，可优先考虑 HAProxy",
+        "quote": "（需会话保持、精细流量控制、高并发）",
+        "verified": true,
+        "declared": [
+          2,
+          3,
+          5
+        ],
+        "found_in": [
+          5
+        ]
+      },
+      {
+        "claim": "Nginx 是通用型工具（Web 服务器顺带做反向代理），负载均衡只是其 upstream 模块能力之一",
+        "quote": "除了负载均衡，NGINX 还可以用作静态文件服务器",
+        "verified": true,
+        "declared": [
+          2,
+          5
+        ],
+        "found_in": [
+          2
+        ]
+      },
+      {
+        "claim": "Nginx 同样采用事件驱动，评测中 Nginx 开启 epoll 事件驱动",
+        "quote": "采用epoll网络模型处理客户请求",
+        "verified": true,
+        "declared": [
+          2,
+          6
+        ],
+        "found_in": [
+          6
+        ]
+      },
+      {
+        "claim": "Nginx 的 HTTP 处理走模块化插件链，灵活性强",
+        "quote": "模块化架构：NGINX",
+        "verified": true,
+        "declared": [
+          1,
+          2
+        ],
+        "found_in": [
+          2
+        ]
+      },
+      {
+        "claim": "Nginx 不是不能做负载均衡，其设计目标决定它在纯转发深度优化上与 HAProxy 不同",
+        "quote": "最初设计为一个高性能的 HTTP 服务器和反向代理服务器",
+        "verified": true,
+        "declared": [
+          2,
+          5
+        ],
+        "found_in": [
+          2
+        ]
+      },
+      {
+        "claim": "Nginx 的性能优势常体现在静态文件服务、反向代理缓存、WAF、HTTPS 终结和边缘站点一体化部署中，此类场景 Nginx 更合适",
+        "quote": "尤其在处理静态内容时性能极佳",
+        "verified": true,
+        "declared": [
+          2,
+          5
+        ],
+        "found_in": [
+          2
+        ]
+      },
+      {
+        "claim": "比较 Nginx 和 HAProxy 的负载均衡性能，不能简单说“谁绝对更快”",
+        "quote": "HAProxy 的性能明显高于 Nginx",
+        "verified": true,
+        "declared": [
+          4,
+          8
+        ],
+        "found_in": [
+          8
+        ]
+      }
+    ]
+  },
+  "kind": "reject",
+  "raw": "{\"claims\":[{\"text\":\"HAProxy 是专职化设计，从诞生起就聚焦高性能 TCP/HTTP 负载均衡\",\"status\":\"supported\",\"evidence_idx\":[2,5],\"quote\":\"专门用于负载均衡和高可用性的开源软件\"},{\"text\":\"HAProxy 的所有优化都围绕以最小开销把请求从入口转发到后端\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},{\"text\":\"HAProxy 采用单进程+多线程模型，每个线程运行独立的事件循环和调度器，并独立维护 FD 表与连接状态\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},{\"text\":\"HAProxy 共享的 Stick Tables、健康检查、SSL Session Cache 等用细粒度锁协调，减少线程间锁竞争\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},{\"text\":\"在纯七层负载均衡、高并发长连接、微服务网关等场景中，HAProxy 往往更稳、更专注，可优先考虑 HAProxy\",\"status\":\"partial\",\"evidence_idx\":[2,3,5],\"quote\":\"（需会话保持、精细流量控制、高并发）\"},{\"text\":\"评测设计提示：比较性能应看 10 万并发下的 RPS、错误率、CPU 和内存，以及 Keep-alive/短连接、轮询/最小连接、TLS 加解密等变量\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},{\"text\":\"Nginx 是通用型工具（Web 服务器顺带做反向代理），负载均衡只是其 upstream 模块能力之一\",\"status\":\"supported\",\"evidence_idx\":[2,5],\"quote\":\"除了负载均衡，NGINX 还可以用作静态文件服务器\"},{\"text\":\"Nginx 同样采用事件驱动，评测中 Nginx 开启 epoll 事件驱动\",\"status\":\"partial\",\"evidence_idx\":[2,6],\"quote\":\"采用epoll网络模型处理客户请求\"},{\"text\":\"Nginx 的 HTTP 处理走模块化插件链，灵活性强\",\"status\":\"supported\",\"evidence_idx\":[1,2],\"quote\":\"模块化架构：NGINX\"},{\"text\":\"Nginx 的代理路径开销相对更大\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"},{\"text\":\"Nginx 不是不能做负载均衡，其设计目标决定它在纯转发深度优化上与 HAProxy 不同\",\"status\":\"partial\",\"evidence_idx\":[2,5],\"quote\":\"最初设计为一个高性能的 HTTP 服务器和反向代理服务器\"},{\"text\":\"Nginx 的性能优势常体现在静态文件服务、反向代理缓存、WAF、HTTPS 终结和边缘站点一体化部署中，此类场景 Nginx 更合适\",\"status\":\"partial\",\"evidence_idx\":[2,5],\"quote\":\"尤其在处理静态内容时性能极佳\"},{\"text\":\"比较 Nginx 和 HAProxy 的负载均衡性能，不能简单说“谁绝对更快”\",\"status\":\"conflicted_resolved\",\"evidence_idx\":[4,8],\"quote\":\"HAProxy 的性能明显高于 Nginx\"},{\"text\":\"科学的性能对比应统一版本、连接模式、调度算法、TLS 配置和内核参数，并结合真实业务压测\",\"status\":\"not_checkable\",\"evidence_idx\":[],\"quote\":\"\"},{\"text\":\"实际架构中常见 Nginx 负责边缘接入与静态/HTTPS 处理、HAProxy 负责后端流量分发的组合使用\",\"status\":\"unsupported\",\"evidence_idx\":[],\"quote\":\"\"}],\"missing_aspects\":[],\"conflict_present_in_evidence\":true}",
+  "elapsed_s": 311.15
+}
